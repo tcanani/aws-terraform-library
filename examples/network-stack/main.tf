@@ -1,0 +1,321 @@
+# =============================================================================
+# Network Stack Example
+# =============================================================================
+# Complete infrastructure: VPC + NAT + Security Groups + ALB + ASG for a web app.
+# =============================================================================
+
+terraform {
+  required_version = ">= 1.14.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 6.0, < 7.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = var.aws_region
+}
+
+# -----------------------------------------------------------------------------
+# Variables
+# -----------------------------------------------------------------------------
+
+variable "aws_region" {
+  description = "AWS region"
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "name" {
+  description = "Project name"
+  type        = string
+  default     = "myapp"
+}
+
+variable "environment" {
+  description = "Environment"
+  type        = string
+  default     = "production"
+}
+
+variable "tier" {
+  description = "Infrastructure tier"
+  type        = string
+  default     = "standard"
+}
+
+variable "certificate_arn" {
+  description = "ACM certificate ARN for HTTPS (optional)"
+  type        = string
+  default     = null
+}
+
+# -----------------------------------------------------------------------------
+# VPC
+# -----------------------------------------------------------------------------
+
+module "vpc" {
+  source = "../../modules/regional/networking/vpc"
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  tags = {
+    Stack = "network"
+  }
+}
+
+# -----------------------------------------------------------------------------
+# NAT Gateway
+# -----------------------------------------------------------------------------
+
+module "nat" {
+  source = "../../modules/regional/networking/nat"
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  vpc_id                  = module.vpc.id
+  public_subnet_ids       = module.vpc.public_subnet_ids
+  private_route_table_ids = module.vpc.private_route_table_ids
+
+  tags = {
+    Stack = "network"
+  }
+}
+
+# -----------------------------------------------------------------------------
+# Security Groups
+# -----------------------------------------------------------------------------
+
+# ALB Security Group - Public facing
+module "alb_sg" {
+  source = "../../modules/regional/security/security-group"
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+  vpc_id      = module.vpc.id
+
+  type = "alb"
+  # allowed_cidr_blocks = ["0.0.0.0/0"]  # Default
+
+  tags = {
+    Stack = "network"
+  }
+}
+
+# Web/App Security Group - Behind ALB
+module "app_sg" {
+  source = "../../modules/regional/security/security-group"
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+  vpc_id      = module.vpc.id
+
+  type     = "app"
+  app_port = 8080
+
+  source_security_group_ids = [module.alb_sg.id]
+
+  tags = {
+    Stack = "network"
+  }
+}
+
+# Database Security Group - Backend
+module "db_sg" {
+  source = "../../modules/regional/security/security-group"
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+  vpc_id      = module.vpc.id
+
+  type            = "database"
+  database_engine = "postgresql"
+
+  source_security_group_ids = [module.app_sg.id]
+
+  tags = {
+    Stack = "network"
+  }
+}
+
+# Cache Security Group - Backend
+module "cache_sg" {
+  source = "../../modules/regional/security/security-group"
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+  vpc_id      = module.vpc.id
+
+  type = "cache"
+
+  source_security_group_ids = [module.app_sg.id]
+
+  tags = {
+    Stack = "network"
+  }
+}
+
+# -----------------------------------------------------------------------------
+# Application Load Balancer
+# -----------------------------------------------------------------------------
+
+module "alb" {
+  source = "../../modules/regional/load-balancing/alb"
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  vpc_id             = module.vpc.id
+  subnet_ids         = module.vpc.public_subnet_ids
+  security_group_ids = [module.alb_sg.id]
+
+  # HTTPS requires certificate
+  certificate_arn = var.certificate_arn
+  enable_https    = var.certificate_arn != null
+
+  # If no certificate, disable redirect
+  http_to_https_redirect = var.certificate_arn != null
+
+  tags = {
+    Stack = "network"
+  }
+}
+
+# -----------------------------------------------------------------------------
+# Target Group
+# -----------------------------------------------------------------------------
+
+module "app_tg" {
+  source = "../../modules/regional/load-balancing/target-group"
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+  vpc_id      = module.vpc.id
+
+  port     = 8080
+  protocol = "HTTP"
+
+  health_check_path = "/health"
+
+  tags = {
+    Stack = "network"
+  }
+}
+
+# -----------------------------------------------------------------------------
+# Auto Scaling Group
+# -----------------------------------------------------------------------------
+
+module "asg" {
+  source = "../../modules/regional/compute/ec2-asg"
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  vpc_id             = module.vpc.id
+  subnet_ids         = module.vpc.private_subnet_ids
+  security_group_ids = [module.app_sg.id]
+
+  target_group_arns = [module.app_tg.arn]
+
+  # Example user data
+  user_data = <<-EOF
+    #!/bin/bash
+    yum update -y
+    yum install -y httpd
+    systemctl start httpd
+    systemctl enable httpd
+    echo "Hello from $(hostname)" > /var/www/html/index.html
+    echo "OK" > /var/www/html/health
+  EOF
+
+  tags = {
+    Stack = "compute"
+  }
+}
+
+# -----------------------------------------------------------------------------
+# Outputs
+# -----------------------------------------------------------------------------
+
+output "vpc" {
+  description = "VPC outputs"
+  value = {
+    id                 = module.vpc.id
+    cidr_block         = module.vpc.cidr_block
+    azs                = module.vpc.azs
+    public_subnet_ids  = module.vpc.public_subnet_ids
+    private_subnet_ids = module.vpc.private_subnet_ids
+    data_subnet_ids    = module.vpc.data_subnet_ids
+  }
+}
+
+output "nat" {
+  description = "NAT Gateway outputs"
+  value = {
+    ids        = module.nat.ids
+    public_ips = module.nat.public_ips
+    strategy   = module.nat.strategy
+  }
+}
+
+output "security_groups" {
+  description = "Security group IDs"
+  value = {
+    alb   = module.alb_sg.id
+    app   = module.app_sg.id
+    db    = module.db_sg.id
+    cache = module.cache_sg.id
+  }
+}
+
+output "tier_config" {
+  description = "Tier configuration summary"
+  value = {
+    tier       = var.tier
+    vpc_config = module.vpc.config
+    nat_config = module.nat.config
+  }
+}
+
+output "alb" {
+  description = "ALB outputs"
+  value = {
+    id       = module.alb.id
+    arn      = module.alb.arn
+    dns_name = module.alb.dns_name
+    config   = module.alb.config
+  }
+}
+
+output "target_group" {
+  description = "Target group outputs"
+  value = {
+    id     = module.app_tg.id
+    arn    = module.app_tg.arn
+    config = module.app_tg.config
+  }
+}
+
+output "asg" {
+  description = "Auto Scaling Group outputs"
+  value = {
+    id     = module.asg.id
+    name   = module.asg.name
+    config = module.asg.config
+  }
+}
