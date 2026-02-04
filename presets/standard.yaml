@@ -1,0 +1,153 @@
+# =============================================================================
+# STANDARD TIER
+# =============================================================================
+# Balanced cost/performance for production workloads.
+# Estimated cost: ~$650/month (us-east-1)
+# =============================================================================
+
+name: standard
+description: "Balanced cost/performance for production workloads"
+estimated_monthly_cost: 650
+
+# -----------------------------------------------------------------------------
+# Networking
+# -----------------------------------------------------------------------------
+networking:
+  vpc_azs: 3
+  nat_strategy: "ha"               # single | ha | per_az
+  vpc_endpoints:
+    - s3
+    - ecr.api
+    - ecr.dkr
+    - ssm
+    - secretsmanager
+    - kms
+  enable_flow_logs: true
+  flow_logs_destination: "s3"
+  flow_logs_retention_days: 30
+
+# -----------------------------------------------------------------------------
+# Compute
+# -----------------------------------------------------------------------------
+compute:
+  instance_types:
+    - "t3.medium"
+    - "t3.large"
+  asg_min: 2
+  asg_max: 6
+  enable_spot: false
+  enable_detailed_monitoring: true
+  root_volume_size: 30
+  root_volume_type: "gp3"
+
+# -----------------------------------------------------------------------------
+# Load Balancing
+# -----------------------------------------------------------------------------
+load_balancing:
+  alb_idle_timeout: 60
+  enable_deletion_protection: true
+  ssl_policy: "ELBSecurityPolicy-TLS13-1-2-2021-06"
+
+# -----------------------------------------------------------------------------
+# Database (RDS Aurora)
+# -----------------------------------------------------------------------------
+database:
+  rds:
+    engine: "aurora-postgresql"
+    engine_mode: "serverless-v2"
+    min_capacity: 0.5
+    max_capacity: 8
+    multi_az: true
+    backup_retention_days: 30
+    deletion_protection: true
+    performance_insights: true
+    performance_insights_retention: 7
+    storage_encrypted: true
+
+# -----------------------------------------------------------------------------
+# Cache (ElastiCache Redis)
+# -----------------------------------------------------------------------------
+cache:
+  redis:
+    node_type: "cache.t3.small"
+    num_cache_nodes: 2
+    multi_az: true
+    at_rest_encryption: true
+    transit_encryption: true
+    snapshot_retention_days: 7
+
+# -----------------------------------------------------------------------------
+# Storage (S3)
+# -----------------------------------------------------------------------------
+storage:
+  s3:
+    versioning: true
+    encryption: "aws:kms"
+    block_public_access: true
+    lifecycle_rules:
+      - name: "transition-to-ia"
+        enabled: true
+        transition_days: 60
+        storage_class: "STANDARD_IA"
+      - name: "transition-to-glacier"
+        enabled: true
+        transition_days: 180
+        storage_class: "GLACIER"
+
+# -----------------------------------------------------------------------------
+# CDN (CloudFront)
+# -----------------------------------------------------------------------------
+cdn:
+  cloudfront:
+    enabled: true
+    price_class: "PriceClass_200"  # NA + EU + Asia
+    http_version: "http2and3"
+    minimum_protocol_version: "TLSv1.2_2021"
+
+# -----------------------------------------------------------------------------
+# Security
+# -----------------------------------------------------------------------------
+security:
+  waf:
+    enabled: true
+    managed_rules:
+      - "AWSManagedRulesCommonRuleSet"
+      - "AWSManagedRulesKnownBadInputsRuleSet"
+    rate_limit: 2000
+  kms:
+    key_rotation: true
+    deletion_window_days: 14
+  guardduty:
+    enabled: true
+  securityhub:
+    enabled: true
+
+# -----------------------------------------------------------------------------
+# Observability
+# -----------------------------------------------------------------------------
+observability:
+  cloudwatch:
+    log_retention_days: 30
+    enable_container_insights: true
+  alarms:
+    cpu_threshold: 75
+    memory_threshold: 75
+    error_rate_threshold: 5
+    latency_threshold_ms: 1000
+  xray:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Backup
+# -----------------------------------------------------------------------------
+backup:
+  enabled: true
+  retention_days: 30
+  cross_region: false
+  schedule: "cron(0 5 ? * * *)"
+
+# -----------------------------------------------------------------------------
+# Multi-Region
+# -----------------------------------------------------------------------------
+multi_region:
+  enabled: false

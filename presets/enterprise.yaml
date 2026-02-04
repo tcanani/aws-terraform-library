@@ -1,0 +1,207 @@
+# =============================================================================
+# ENTERPRISE TIER
+# =============================================================================
+# High-availability configuration with multi-region DR.
+# Estimated cost: ~$2000/month (us-east-1 + us-west-2)
+# =============================================================================
+
+name: enterprise
+description: "High-availability with multi-region disaster recovery"
+estimated_monthly_cost: 2000
+
+# -----------------------------------------------------------------------------
+# Networking
+# -----------------------------------------------------------------------------
+networking:
+  vpc_azs: 3
+  nat_strategy: "per_az"           # single | ha | per_az
+  vpc_endpoints:
+    - s3
+    - ecr.api
+    - ecr.dkr
+    - ssm
+    - secretsmanager
+    - kms
+    - logs
+    - monitoring
+    - sns
+    - sqs
+  enable_flow_logs: true
+  flow_logs_destination: "both"    # s3 + cloudwatch
+  flow_logs_retention_days: 90
+
+# -----------------------------------------------------------------------------
+# Compute
+# -----------------------------------------------------------------------------
+compute:
+  instance_types:
+    - "m5.large"
+    - "m5.xlarge"
+    - "c5.large"
+  asg_min: 3
+  asg_max: 10
+  enable_spot: true
+  spot_allocation_strategy: "capacity-optimized"
+  on_demand_base_capacity: 2
+  enable_detailed_monitoring: true
+  root_volume_size: 50
+  root_volume_type: "gp3"
+
+# -----------------------------------------------------------------------------
+# Load Balancing
+# -----------------------------------------------------------------------------
+load_balancing:
+  alb_idle_timeout: 120
+  enable_deletion_protection: true
+  ssl_policy: "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  enable_access_logs: true
+
+# -----------------------------------------------------------------------------
+# Database (RDS Aurora)
+# -----------------------------------------------------------------------------
+database:
+  rds:
+    engine: "aurora-postgresql"
+    engine_mode: "provisioned"     # provisioned for more control
+    instance_class: "db.r5.large"
+    instances: 2                   # primary + replica
+    multi_az: true
+    backup_retention_days: 90
+    deletion_protection: true
+    performance_insights: true
+    performance_insights_retention: 31  # days (max free)
+    storage_encrypted: true
+    copy_tags_to_snapshot: true
+    enable_global_database: true   # for cross-region
+
+# -----------------------------------------------------------------------------
+# Cache (ElastiCache Redis)
+# -----------------------------------------------------------------------------
+cache:
+  redis:
+    node_type: "cache.r5.large"
+    cluster_mode: true
+    num_node_groups: 2
+    replicas_per_node_group: 1
+    multi_az: true
+    at_rest_encryption: true
+    transit_encryption: true
+    snapshot_retention_days: 14
+    enable_global_datastore: true  # for cross-region
+
+# -----------------------------------------------------------------------------
+# Storage (S3)
+# -----------------------------------------------------------------------------
+storage:
+  s3:
+    versioning: true
+    encryption: "aws:kms"
+    block_public_access: true
+    cross_region_replication: true
+    lifecycle_rules:
+      - name: "transition-to-ia"
+        enabled: true
+        transition_days: 30
+        storage_class: "STANDARD_IA"
+      - name: "transition-to-glacier"
+        enabled: true
+        transition_days: 90
+        storage_class: "GLACIER"
+      - name: "expire-old-versions"
+        enabled: true
+        noncurrent_version_expiration_days: 365
+
+# -----------------------------------------------------------------------------
+# CDN (CloudFront)
+# -----------------------------------------------------------------------------
+cdn:
+  cloudfront:
+    enabled: true
+    price_class: "PriceClass_All"  # Global
+    http_version: "http2and3"
+    minimum_protocol_version: "TLSv1.2_2021"
+    enable_logging: true
+    enable_origin_failover: true
+
+# -----------------------------------------------------------------------------
+# Security
+# -----------------------------------------------------------------------------
+security:
+  waf:
+    enabled: true
+    managed_rules:
+      - "AWSManagedRulesCommonRuleSet"
+      - "AWSManagedRulesKnownBadInputsRuleSet"
+      - "AWSManagedRulesSQLiRuleSet"
+      - "AWSManagedRulesLinuxRuleSet"
+      - "AWSManagedRulesBotControlRuleSet"
+    rate_limit: 5000
+    enable_logging: true
+  kms:
+    key_rotation: true
+    deletion_window_days: 30
+    multi_region: true
+  guardduty:
+    enabled: true
+    enable_s3_protection: true
+    enable_eks_protection: false   # no EKS in this library
+  securityhub:
+    enabled: true
+    standards:
+      - "aws-foundational-security-best-practices"
+      - "cis-aws-foundations-benchmark"
+
+# -----------------------------------------------------------------------------
+# Observability
+# -----------------------------------------------------------------------------
+observability:
+  cloudwatch:
+    log_retention_days: 90
+    enable_container_insights: true
+  alarms:
+    cpu_threshold: 70
+    memory_threshold: 70
+    error_rate_threshold: 1
+    latency_threshold_ms: 500
+    enable_anomaly_detection: true
+  xray:
+    enabled: true
+    sampling_rate: 0.1
+  dashboards:
+    - "infrastructure"
+    - "application"
+    - "security"
+
+# -----------------------------------------------------------------------------
+# Backup
+# -----------------------------------------------------------------------------
+backup:
+  enabled: true
+  retention_days: 90
+  cross_region: true
+  cross_region_destination: "us-west-2"
+  schedule: "cron(0 */4 ? * * *)"  # Every 4 hours
+  enable_continuous_backup: true   # Point-in-time recovery
+
+# -----------------------------------------------------------------------------
+# Multi-Region
+# -----------------------------------------------------------------------------
+multi_region:
+  enabled: true
+  primary_region: "us-east-1"
+  secondary_region: "us-west-2"
+  dns:
+    routing_policy: "failover"     # simple | weighted | latency | failover
+    health_check:
+      enabled: true
+      path: "/health"
+      interval: 30
+      failure_threshold: 3
+  replication:
+    rds: true
+    redis: true
+    s3: true
+    secrets: true
+  failover:
+    automatic: true
+    promotion_tier: 1
