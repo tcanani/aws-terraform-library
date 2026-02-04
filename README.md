@@ -87,4 +87,4 @@ aws-terraform-library/
 
 ## License
 
-Proprietary - Copyright 2026 Thiago Canani / 56Bit Ltd. All rights reserved.
+Proprietary - Copyright 2026 Thiago Canani. All rights reserved.
