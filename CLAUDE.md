@@ -253,5 +253,5 @@ go test -v ./...
 
 ## Licenca
 
-Copyright 2026 Thiago Canani / 56Bit Ltd. Todos os direitos reservados.
+Copyright 2026 Thiago Canani. Todos os direitos reservados.
 Uso proprietario - nao distribuir sem autorizacao.
