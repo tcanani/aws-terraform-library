@@ -1,0 +1,84 @@
+# =============================================================================
+# Target Group Module - Locals (Tier Resolution)
+# =============================================================================
+
+locals {
+  # ---------------------------------------------------------------------------
+  # Tier Defaults
+  # ---------------------------------------------------------------------------
+  tier_defaults = {
+    starter = {
+      health_check_interval = 30
+      health_check_timeout  = 10
+      healthy_threshold     = 2
+      unhealthy_threshold   = 3
+      deregistration_delay  = 30
+    }
+    standard = {
+      health_check_interval = 15
+      health_check_timeout  = 5
+      healthy_threshold     = 2
+      unhealthy_threshold   = 2
+      deregistration_delay  = 60
+    }
+    enterprise = {
+      health_check_interval = 10
+      health_check_timeout  = 5
+      healthy_threshold     = 2
+      unhealthy_threshold   = 2
+      deregistration_delay  = 120
+    }
+  }
+
+  defaults = {
+    health_check_interval = 30
+    health_check_timeout  = 10
+    healthy_threshold     = 2
+    unhealthy_threshold   = 3
+    deregistration_delay  = 30
+  }
+
+  tier_config = var.tier != null ? local.tier_defaults[var.tier] : local.defaults
+
+  # ---------------------------------------------------------------------------
+  # Resolved Configuration
+  # ---------------------------------------------------------------------------
+  health_check_interval = coalesce(var.health_check_interval, local.tier_config.health_check_interval)
+  health_check_timeout  = coalesce(var.health_check_timeout, local.tier_config.health_check_timeout)
+  healthy_threshold     = coalesce(var.healthy_threshold, local.tier_config.healthy_threshold)
+  unhealthy_threshold   = coalesce(var.unhealthy_threshold, local.tier_config.unhealthy_threshold)
+  deregistration_delay  = coalesce(var.deregistration_delay, local.tier_config.deregistration_delay)
+
+  # Health check protocol defaults to target protocol
+  health_check_protocol = coalesce(var.health_check_protocol, var.protocol)
+
+  # ---------------------------------------------------------------------------
+  # Naming
+  # ---------------------------------------------------------------------------
+  name_prefix = "${var.name}-${var.environment}"
+  tg_name     = "${local.name_prefix}-tg"
+
+  # Target group name has max 32 chars
+  tg_name_truncated = substr(local.tg_name, 0, min(32, length(local.tg_name)))
+
+  # ---------------------------------------------------------------------------
+  # Listener Rule
+  # ---------------------------------------------------------------------------
+  create_listener_rule = var.listener_arn != null && var.listener_rule_conditions != null
+
+  has_path_pattern = local.create_listener_rule && length(var.listener_rule_conditions.path_patterns) > 0
+  has_host_header  = local.create_listener_rule && length(var.listener_rule_conditions.host_headers) > 0
+
+  # ---------------------------------------------------------------------------
+  # Tags
+  # ---------------------------------------------------------------------------
+  default_tags = {
+    Project     = var.name
+    Environment = var.environment
+    ManagedBy   = "terraform"
+    Module      = "target-group"
+    Tier        = var.tier != null ? var.tier : "custom"
+  }
+
+  tags = merge(local.default_tags, var.tags)
+}
