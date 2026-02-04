@@ -1,0 +1,43 @@
+# ElastiCache Global Datastore Module
+
+Creates an ElastiCache Global Datastore for cross-region Redis replication with sub-second latency.
+
+## Features
+
+- Global Replication Group from existing primary
+- Secondary replication group in target region
+- Encryption support with per-region KMS keys
+
+## Usage
+
+```hcl
+# Primary Redis (us-east-1)
+module "primary_cache" {
+  source = "path/to/modules/regional/data/elasticache-redis"
+  # ... primary config
+}
+
+# Global Datastore with secondary (us-west-2)
+module "global_cache" {
+  source = "path/to/modules/cross-region/elasticache-global-datastore"
+
+  providers = {
+    aws = aws.secondary
+  }
+
+  name        = "myapp"
+  environment = "production"
+
+  primary_replication_group_id = module.primary_cache.id
+
+  secondary_subnet_group_name  = module.secondary_network.cache_subnet_group_name
+  secondary_security_group_ids = [module.secondary_network.cache_security_group_id]
+  secondary_node_type          = "cache.r6g.large"
+  secondary_kms_key_id         = module.secondary_kms.key_arn
+}
+```
+
+## Notes
+
+- Primary replication group must have cluster mode enabled or be a single-shard setup
+- Caller must configure provider aliases for the secondary region
