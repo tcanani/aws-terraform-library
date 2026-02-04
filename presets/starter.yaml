@@ -1,0 +1,138 @@
+# =============================================================================
+# STARTER TIER
+# =============================================================================
+# Cost-optimized configuration for MVPs, POCs, and small projects.
+# Estimated cost: ~$200/month (us-east-1)
+# =============================================================================
+
+name: starter
+description: "Cost-optimized for MVPs and small projects"
+estimated_monthly_cost: 200
+
+# -----------------------------------------------------------------------------
+# Networking
+# -----------------------------------------------------------------------------
+networking:
+  vpc_azs: 2
+  nat_strategy: "single"           # single | ha | per_az
+  vpc_endpoints:
+    - s3
+  enable_flow_logs: true
+  flow_logs_destination: "s3"      # s3 | cloudwatch | both
+  flow_logs_retention_days: 7
+
+# -----------------------------------------------------------------------------
+# Compute
+# -----------------------------------------------------------------------------
+compute:
+  instance_types:
+    - "t3.small"
+    - "t3.medium"
+  asg_min: 1
+  asg_max: 2
+  enable_spot: false
+  enable_detailed_monitoring: false
+  root_volume_size: 20
+  root_volume_type: "gp3"
+
+# -----------------------------------------------------------------------------
+# Load Balancing
+# -----------------------------------------------------------------------------
+load_balancing:
+  alb_idle_timeout: 60
+  enable_deletion_protection: false
+  ssl_policy: "ELBSecurityPolicy-TLS13-1-2-2021-06"
+
+# -----------------------------------------------------------------------------
+# Database (RDS Aurora)
+# -----------------------------------------------------------------------------
+database:
+  rds:
+    engine: "aurora-postgresql"
+    engine_mode: "serverless-v2"
+    min_capacity: 0.5
+    max_capacity: 2
+    multi_az: false
+    backup_retention_days: 7
+    deletion_protection: false
+    performance_insights: false
+    storage_encrypted: true
+
+# -----------------------------------------------------------------------------
+# Cache (ElastiCache Redis)
+# -----------------------------------------------------------------------------
+cache:
+  redis:
+    node_type: "cache.t3.micro"
+    num_cache_nodes: 1
+    multi_az: false
+    at_rest_encryption: true
+    transit_encryption: true
+    snapshot_retention_days: 1
+
+# -----------------------------------------------------------------------------
+# Storage (S3)
+# -----------------------------------------------------------------------------
+storage:
+  s3:
+    versioning: true
+    encryption: "aws:kms"
+    block_public_access: true
+    lifecycle_rules:
+      - name: "transition-to-ia"
+        enabled: true
+        transition_days: 90
+        storage_class: "STANDARD_IA"
+
+# -----------------------------------------------------------------------------
+# CDN (CloudFront)
+# -----------------------------------------------------------------------------
+cdn:
+  cloudfront:
+    enabled: true
+    price_class: "PriceClass_100"  # NA + EU only
+    http_version: "http2and3"
+    minimum_protocol_version: "TLSv1.2_2021"
+
+# -----------------------------------------------------------------------------
+# Security
+# -----------------------------------------------------------------------------
+security:
+  waf:
+    enabled: false
+  kms:
+    key_rotation: true
+    deletion_window_days: 7
+  guardduty:
+    enabled: true
+  securityhub:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Observability
+# -----------------------------------------------------------------------------
+observability:
+  cloudwatch:
+    log_retention_days: 7
+    enable_container_insights: false
+  alarms:
+    cpu_threshold: 80
+    memory_threshold: 80
+    error_rate_threshold: 10
+  xray:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Backup
+# -----------------------------------------------------------------------------
+backup:
+  enabled: true
+  retention_days: 7
+  cross_region: false
+  schedule: "cron(0 5 ? * * *)"  # Daily at 5 AM UTC
+
+# -----------------------------------------------------------------------------
+# Multi-Region
+# -----------------------------------------------------------------------------
+multi_region:
+  enabled: false
