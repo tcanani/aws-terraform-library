@@ -10,12 +10,12 @@
 
 ### Problema que resolve
 
-Criar infraestrutura AWS do zero e repetitivo, propenso a erros de seguranca, e dificil de escalar. Esta biblioteca oferece modulos pre-configurados com diferentes niveis de robustez (tiers) para atender desde MVPs ate enterprise.
+Criar infraestrutura AWS do zero é repetitivo, propenso a erros de segurança, e difícil de escalar. Esta biblioteca oferece módulos pré-configurados com diferentes níveis de robustez (tiers) para atender desde MVPs até enterprise.
 
-### Publico-alvo
+### Público-alvo
 
 - DevOps Engineers que precisam provisionar infra AWS
-- Consultores que atendem multiplos clientes
+- Consultores que atendem múltiplos clientes
 - Times que querem infraestrutura production-ready sem reinventar a roda
 
 ---
@@ -24,7 +24,7 @@ Criar infraestrutura AWS do zero e repetitivo, propenso a erros de seguranca, e 
 
 ### Stack
 
-| Componente | Tecnologia | Versao |
+| Componente | Tecnologia | Versão |
 |------------|------------|--------|
 | IaC | Terraform | >= 1.14.0 |
 | Provider AWS | hashicorp/aws | >= 6.0, < 7.0 |
@@ -37,12 +37,12 @@ Criar infraestrutura AWS do zero e repetitivo, propenso a erros de seguranca, e 
 ```
 aws-terraform-library/
 |
-+-- modules/                    # Modulos atomicos
++-- modules/                    # Módulos atômicos
 |   +-- global/                 # Recursos globais (IAM, Route53, CloudFront)
 |   +-- regional/               # Recursos regionais (VPC, EC2, RDS)
-|   +-- cross-region/           # Replicacao cross-region
+|   +-- cross-region/           # Replicação cross-region
 |
-+-- compositions/               # Combinacoes de modulos
++-- compositions/               # Combinações de módulos
 |   +-- network-stack/
 |   +-- web-tier/
 |   +-- data-tier/
@@ -51,13 +51,13 @@ aws-terraform-library/
 |   +-- standalone-web-app/
 |   +-- multi-account-foundation/
 |
-+-- presets/                    # Configuracoes de tier
++-- presets/                    # Configurações de tier
 |   +-- starter.yaml
 |   +-- standard.yaml
 |   +-- enterprise.yaml
 |
 +-- examples/                   # Exemplos de uso
-+-- docs/                       # Documentacao
++-- docs/                       # Documentação
 +-- tests/                      # Testes (terratest)
 ```
 
@@ -65,11 +65,11 @@ aws-terraform-library/
 
 | Tier | Custo | HA | WAF | Multi-Region |
 |------|-------|-----|-----|--------------|
-| Starter | ~$200/mes | Single-AZ | Nao | Nao |
-| Standard | ~$650/mes | Multi-AZ | Basico | Nao |
-| Enterprise | ~$2000/mes | Multi-AZ | Completo | Sim |
+| Starter | ~$200/mês | Single-AZ | Não | Não |
+| Standard | ~$650/mês | Multi-AZ | Básico | Não |
+| Enterprise | ~$2000/mês | Multi-AZ | Completo | Sim |
 
-Usuarios podem escolher um tier ou customizar features individualmente.
+Usuários podem escolher um tier ou customizar features individualmente.
 
 ### Account Modes
 
@@ -78,30 +78,30 @@ Usuarios podem escolher um tier ou customizar features individualmente.
 
 ---
 
-## Convencoes
+## Convenções
 
-### Codigo Terraform
+### Código Terraform
 
-- **Versao:** Terraform >= 1.14.0
-- **Formato:** `terraform fmt` obrigatorio
-- **Validacao:** `terraform validate` deve passar
+- **Versão:** Terraform >= 1.14.0
+- **Formato:** `terraform fmt` obrigatório
+- **Validação:** `terraform validate` deve passar
 - **Naming:** snake_case para resources e variables
-- **Commits:** Mensagens em ingles, descritivas
+- **Commits:** Mensagens em inglês, descritivas
 - **Branches:** `feature/nome`, `fix/nome`
 
-### Estrutura de Modulo
+### Estrutura de Módulo
 
 ```
 modules/regional/networking/vpc/
 +-- main.tf           # Recursos principais
 +-- variables.tf      # Inputs (com defaults para tiers)
 +-- outputs.tf        # Outputs padronizados
-+-- versions.tf       # Constraints de versao
-+-- locals.tf         # Logica de tier/customizacao
++-- versions.tf       # Constraints de versão
++-- locals.tf         # Lógica de tier/customização
 +-- README.md         # Gerado por terraform-docs
 ```
 
-### Variaveis Obrigatorias em Todo Modulo
+### Variáveis Obrigatórias em Todo Módulo
 
 ```hcl
 variable "name" {
@@ -127,7 +127,7 @@ variable "tags" {
 }
 ```
 
-### Outputs Obrigatorios em Todo Modulo
+### Outputs Obrigatórios em Todo Módulo
 
 ```hcl
 output "id" { }
@@ -137,76 +137,108 @@ output "name" { }
 
 ---
 
-## Comportamentos Automaticos
+## Comportamentos Automáticos
 
 Durante o desenvolvimento, o Claude deve:
 
-### Ao criar modulos:
-- Seguir estrutura padrao (main.tf, variables.tf, outputs.tf, versions.tf)
+### Ao criar módulos:
+- Seguir estrutura padrão (main.tf, variables.tf, outputs.tf, versions.tf)
 - Incluir suporte a tiers via locals
-- Documentar todas as variaveis
+- Documentar todas as variáveis
 - Criar exemplo de uso
 
-### Ao modificar modulos existentes:
-- Manter backward compatibility quando possivel
+### Ao modificar módulos existentes:
+- Manter backward compatibility quando possível
 - Se breaking change, documentar em CHANGELOG
 - Atualizar README via terraform-docs
 
-### Ao identificar padrao reutilizavel:
-- Extrair para modulo separado
-- Considerar se e global, regional, ou cross-region
+### Ao identificar padrão reutilizável:
+- Extrair para módulo separado
+- Considerar se é global, regional, ou cross-region
 
-### Ao tomar decisoes tecnicas:
-- Registrar em "Decisoes Tecnicas" abaixo
-- Considerar impacto nos tres tiers
+### Ao tomar decisões técnicas:
+- Registrar em "Decisões Técnicas" abaixo
+- Considerar impacto nos três tiers
 
 ---
 
-## Referencias
+## Especialistas (via claude-workspace)
 
-Para decisoes de arquitetura e patterns, consulte o workspace pai:
+Este projeto tem acesso aos especialistas do workspace pai via `/consult`. Eles podem ser consultados **sem sair do projeto** para dúvidas pontuais durante o desenvolvimento.
+
+**Uso:** `/consult [especialista] [tema]` ou "consulte [especialista] sobre [tema]"
+
+| Nome | Quando usar neste projeto |
+|------|--------------------------|
+| **Neo** | Decisões de arquitetura Terraform, patterns de módulos, trade-offs |
+| **Xavier** | Aprender conceitos Terraform/HCL, entender patterns AWS |
+| **Morpheus** | Revalidar escopo, questionar premissas do sistema de tiers |
+| **Alfred** | Custos reais dos tiers, pricing para clientes |
+| **Draper** | Posicionamento da biblioteca, documentação de marketing |
+
+**Exemplos:**
+```
+/consult neo melhor pattern para módulos com multi-region
+/consult xavier como funciona state locking com DynamoDB
+/consult alfred custo real do tier Enterprise numa conta AWS
+```
+
+**Consulta rápida vs. Sessão de planejamento:**
+- Pergunta pontual → `/consult` aqui no projeto
+- Mudança de rumo, redesign, novo PRD → Voltar ao workspace
+
+---
+
+## Referências
+
+Para decisões de arquitetura e patterns, consulte o workspace pai:
 
 - **PRD Original:** `~/Projetos/GitHub/claude-workspace/docs/prd-aws-terraform-library.md`
-- **Stack Producao:** `~/Projetos/GitHub/claude-workspace/references/stack-production.md`
-- **KTO-Platform (referencia):** `~/Projetos/GitHub/kto-platform/`
+- **Stack Produção:** `~/Projetos/GitHub/claude-workspace/references/stack-production.md`
+- **KTO-Platform (referência):** `~/Projetos/GitHub/kto-platform/`
 
 ---
 
-## Memoria do Projeto
+## Memória do Projeto
 
-### Decisoes Tecnicas
+### Decisões Técnicas
 
-#### [2026-02-04] Versoes iniciais
-**Contexto:** Definir versoes de Terraform e providers para o projeto
-**Decisao:** Terraform >= 1.14.0, AWS Provider >= 6.0 < 7.0
-**Alternativas:** Versoes mais antigas para compatibilidade
+#### [2026-02-04] Versões iniciais
+**Contexto:** Definir versões de Terraform e providers para o projeto
+**Decisão:** Terraform >= 1.14.0, AWS Provider >= 6.0 < 7.0
+**Alternativas:** Versões mais antigas para compatibilidade
 **Resultado:** Pendente - projeto iniciando
 
-#### [2026-02-04] Estrutura de modulos em 3 camadas
-**Contexto:** Organizar modulos por escopo
-**Decisao:** global/ (IAM, Route53), regional/ (VPC, EC2), cross-region/ (replicacao)
-**Alternativas:** Estrutura plana, estrutura por servico AWS
+#### [2026-02-04] Estrutura de módulos em 3 camadas
+**Contexto:** Organizar módulos por escopo
+**Decisão:** global/ (IAM, Route53), regional/ (VPC, EC2), cross-region/ (replicação)
+**Alternativas:** Estrutura plana, estrutura por serviço AWS
 **Resultado:** Pendente
 
 #### [2026-02-04] Sistema de tiers via locals
-**Contexto:** Permitir presets e customizacao
-**Decisao:** Usar locals.tf para resolver tier defaults com override de variaveis
-**Alternativas:** Modulos separados por tier, tfvars por tier
+**Contexto:** Permitir presets e customização
+**Decisão:** Usar locals.tf para resolver tier defaults com override de variáveis
+**Alternativas:** Módulos separados por tier, tfvars por tier
 **Resultado:** Pendente
 
 ---
 
 ## Quando Voltar ao Workspace
 
-| Situacao | Acao |
-|----------|------|
-| Mudanca de requisitos/escopo | Workspace: revalidar PRD |
-| Duvida sobre arquitetura | Workspace: consultar Neo |
-| Adicionar servico AWS nao planejado | Workspace: validar antes |
+Para **consultas rápidas** a especialistas, use `/consult` (funciona daqui). Para **sessões completas de planejamento**, volte ao workspace:
 
-**Caminho de volta:**
+| Situação | Ação |
+|----------|------|
+| Mudança de requisitos/escopo | → Workspace: sessão com Morpheus |
+| Redesenhar arquitetura de módulos | → Workspace: sessão com Neo |
+| Reavaliar viabilidade/custos dos tiers | → Workspace: sessão com Alfred |
+| Adicionar serviço AWS não planejado | → Workspace: validar antes |
+
+**Para tudo que é execução** (novos módulos, fixes, testes) → Continuar aqui.
+
 ```bash
 cd ~/Projetos/GitHub/claude-workspace
+claude
 ```
 
 ---
@@ -216,10 +248,10 @@ cd ~/Projetos/GitHub/claude-workspace
 ### Em progresso
 - [ ] Phase 0: Foundation
 
-### Proximos passos
-1. Criar modulo _common (tags, naming)
-2. Criar versions.tf padrao
-3. Criar primeiro modulo (vpc)
+### Próximos passos
+1. Criar módulo _common (tags, naming)
+2. Criar versions.tf padrão
+3. Criar primeiro módulo (vpc)
 4. Setup CI com terraform-docs
 
 ### Bloqueios
@@ -227,10 +259,10 @@ cd ~/Projetos/GitHub/claude-workspace
 
 ---
 
-## Comandos Uteis
+## Comandos Úteis
 
 ```bash
-# Formatar codigo
+# Formatar código
 terraform fmt -recursive
 
 # Validar sintaxe
@@ -239,7 +271,7 @@ terraform validate
 # Gerar docs
 terraform-docs markdown . > README.md
 
-# Inicializar modulo para teste
+# Inicializar módulo para teste
 cd examples/standalone-starter
 terraform init
 terraform plan
@@ -251,7 +283,7 @@ go test -v ./...
 
 ---
 
-## Licenca
+## Licença
 
 Copyright 2026 Thiago Canani. Todos os direitos reservados.
-Uso proprietario - nao distribuir sem autorizacao.
+Uso proprietário - não distribuir sem autorização.
