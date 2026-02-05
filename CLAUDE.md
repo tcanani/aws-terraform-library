@@ -162,29 +162,30 @@ Durante o desenvolvimento, o Claude deve:
 
 ---
 
-## Especialistas (via claude-workspace)
+## Especialistas (Skills Globais)
 
-Este projeto tem acesso aos especialistas do workspace pai via `/consult`. Eles podem ser consultados **sem sair do projeto** para dúvidas pontuais durante o desenvolvimento.
+Os especialistas do workspace estão disponíveis como **skills globais** — funcionam aqui sem configuração adicional.
 
-**Uso:** `/consult [especialista] [tema]` ou "consulte [especialista] sobre [tema]"
+| Comando | Quando usar neste projeto |
+|---------|--------------------------|
+| `/neo [tema]` | Decisões de arquitetura Terraform, patterns de módulos, trade-offs |
+| `/xavier [tema]` | Aprender conceitos Terraform/HCL, entender patterns AWS |
+| `/morpheus [tema]` | Revalidar escopo, questionar premissas do sistema de tiers |
+| `/alfred [tema]` | Custos reais dos tiers, pricing para clientes |
+| `/draper [tema]` | Posicionamento da biblioteca, documentação de marketing |
 
-| Nome | Quando usar neste projeto |
-|------|--------------------------|
-| **Neo** | Decisões de arquitetura Terraform, patterns de módulos, trade-offs |
-| **Xavier** | Aprender conceitos Terraform/HCL, entender patterns AWS |
-| **Morpheus** | Revalidar escopo, questionar premissas do sistema de tiers |
-| **Alfred** | Custos reais dos tiers, pricing para clientes |
-| **Draper** | Posicionamento da biblioteca, documentação de marketing |
+### Gatilhos — quando sugerir especialistas
 
-**Exemplos:**
-```
-/consult neo melhor pattern para módulos com multi-region
-/consult xavier como funciona state locking com DynamoDB
-/consult alfred custo real do tier Enterprise numa conta AWS
-```
+| Situação detectada | Ação |
+|--------------------|------|
+| Dúvida sobre pattern Terraform ou design de módulo | → Sugerir `/neo` |
+| Quer entender conceito HCL, AWS, ou IaC | → Sugerir `/xavier` |
+| Questiona escopo ou premissas dos tiers | → Sugerir `/morpheus` |
+| Pergunta sobre custos dos tiers ou pricing | → Sugerir `/alfred` |
+| Precisa de copy para README ou posicionamento | → Sugerir `/draper` |
 
 **Consulta rápida vs. Sessão de planejamento:**
-- Pergunta pontual → `/consult` aqui no projeto
+- Pergunta pontual → use a skill aqui no projeto
 - Mudança de rumo, redesign, novo PRD → Voltar ao workspace
 
 ---
@@ -225,7 +226,7 @@ Para decisões de arquitetura e patterns, consulte o workspace pai:
 
 ## Quando Voltar ao Workspace
 
-Para **consultas rápidas** a especialistas, use `/consult` (funciona daqui). Para **sessões completas de planejamento**, volte ao workspace:
+Para **consultas rápidas** a especialistas, use as skills globais (`/neo`, `/xavier`, etc.). Para **sessões completas de planejamento**, volte ao workspace:
 
 | Situação | Ação |
 |----------|------|
