@@ -1,9 +1,9 @@
 # PRD: AWS Terraform Library
 
-> **Status:** Complete (Phases 0-6)
+> **Status:** Complete (Phases 0-7)
 > **Autor:** Thiago Canani (com Neo)
 > **Data:** 2026-02-04
-> **Versão:** 1.1 (atualizado 2026-02-06)
+> **Versão:** 1.2 (atualizado 2026-02-06)
 
 ---
 
@@ -92,7 +92,7 @@ A nova biblioteca incorpora os aprendizados do KTO-Platform com:
 - [x] CDN: CloudFront + WAF
 - [x] Secrets: Secrets Manager
 - [x] Observability: CloudWatch Logs, Alarms, Dashboards
-- [ ] Backup: AWS Backup (same-region)
+- [x] Backup: AWS Backup (vault, plan, cross-region, cross-account) — Phase 7
 - [x] Account baseline: IAM roles, GuardDuty, CloudTrail
 - [x] Presets: Starter, Standard, Enterprise
 - [x] Modos: Standalone e Multi-Account
@@ -100,14 +100,18 @@ A nova biblioteca incorpora os aprendizados do KTO-Platform com:
 
 **Incluso (Post-MVP):**
 - [x] Multi-region com failover (Enterprise) — Phase 6
-- [ ] ECS Fargate como alternativa a EC2
-- [ ] Transit Gateway para multi-account
-- [ ] Cross-region backup
+- [x] ECS Fargate (ECR, ECS Cluster, ECS Service, VPC Endpoints) — Phase 7
+- [x] Transit Gateway para multi-account — Phase 7
+- [x] Cross-region backup — Phase 7
+- [x] Serverless (Lambda, API Gateway, DynamoDB) — Phase 7
+- [x] Messaging (SNS, SQS, EventBridge) — Phase 7
+- [x] Security compliance (Security Hub, Config Rules, SSO) — Phase 7
+- [x] Additional infrastructure (NLB, EFS, RDS Instance, Route53 Zones) — Phase 7
 - [ ] Lambda@Edge para CloudFront
 - [ ] GitHub Actions workflows prontos
 
 **Fora do escopo:**
-- EKS/Kubernetes (complexidade, projeto separado)
+- EKS/Kubernetes (complexidade, no backlog para futuro)
 - Servicos especificos (MSK, OpenSearch, etc - podem ser adicionados depois)
 - Multi-cloud (Azure, GCP)
 - Terragrunt (manter simplicidade)
@@ -276,20 +280,25 @@ Criterios de aceite:
 ```
 aws-terraform-library/
 |
-+-- modules/                          # Modulos atomicos
-|   +-- global/                       # Recursos globais (IAM, Route53, CloudFront)
-|   +-- regional/                     # Recursos regionais (VPC, EC2, RDS)
-|   +-- cross-region/                 # Replicacao (S3 CRR, RDS replica)
++-- modules/                          # 52 modulos atomicos
+|   +-- _common/                      # Utilitarios (naming, tags)
+|   +-- global/                       # Recursos globais (IAM, Route53, CloudFront, SSO)
+|   +-- regional/                     # Recursos regionais (VPC, EC2, ECS, RDS, Lambda, etc)
+|   +-- cross-region/                 # Replicacao (S3 CRR, RDS replica, Backup)
 |
-+-- compositions/                     # Combinacoes de modulos
-|   +-- network-stack/
-|   +-- web-tier/
-|   +-- data-tier/
-|   +-- security-baseline/
++-- compositions/                     # 8 combinacoes de modulos
+|   +-- network-stack/                # VPC + NAT + Security Groups
+|   +-- web-tier/                     # ALB + Target Group + EC2 ASG
+|   +-- data-tier/                    # RDS Aurora + ElastiCache + Secrets Manager
+|   +-- security-baseline/            # Account Baseline + GuardDuty + CloudTrail + Security Hub + Config
+|   +-- container-tier/               # ECR + ECS Cluster + ECS Service + VPC Endpoints
+|   +-- serverless-tier/              # Lambda + API Gateway + DynamoDB
+|   +-- backup-stack/                 # Backup Vault + Plan + Cross-Region
+|   +-- messaging-stack/              # SNS + SQS + EventBridge
 |
-+-- blueprints/                       # Arquiteturas completas
-|   +-- standalone-web-app/
-|   +-- multi-account-foundation/
++-- blueprints/                       # 2 arquiteturas completas
+|   +-- standalone-web-app/           # Network + Web + Data + Observability + Backup
+|   +-- multi-account-foundation/     # Organizations + Security + SSO + Security Hub
 |
 +-- presets/                          # Configuracoes de tier
 |   +-- starter.yaml
@@ -434,6 +443,7 @@ enable_waf = true
 | **Phase 4** | Compositions + Blueprints + Presets | Completo |
 | **Phase 5** | Multi-Account (Organizations, GuardDuty, CloudTrail) | Completo |
 | **Phase 6** | Multi-Region / Cross-Region (Enterprise) | Completo |
+| **Phase 7** | Enterprise Readiness (24 modules, 4 compositions, updates) | Completo |
 
 ### Rollback
 
@@ -504,7 +514,19 @@ Phase 6: Multi-Region (Enterprise)     [2 semanas]
 +-- route53-failover
 +-- Testes de failover
 
-Total estimado: 10-11 semanas
+Phase 7: Enterprise Readiness          [1 semana]
++-- IAM (iam-role, iam-policy, sso-permission-set)
++-- Messaging (sns-topic, sqs-queue, eventbridge)
++-- Backup (backup-vault, backup-plan, backup-cross-region, backup-cross-account)
++-- DNS (route53-zones)
++-- Containers (ecr, ecs-cluster, ecs-service, vpc-endpoints)
++-- Networking (transit-gateway, nlb)
++-- Serverless (lambda, api-gateway, dynamodb, rds-instance)
++-- Storage + Security (efs, security-hub, config-rules)
++-- Compositions (container-tier, serverless-tier, backup-stack, messaging-stack)
++-- Updates (security-baseline, standalone-web-app, multi-account-foundation, presets)
+
+Total estimado: 11-12 semanas
 ```
 
 ---
@@ -516,7 +538,7 @@ Total estimado: 10-11 semanas
 - [x] Terragrunt? **Nao**
 - [x] State backend? **S3 + DynamoDB**
 - [x] Documentacao? **Auto + Manual**
-- [x] EC2 vs ECS? **EC2 primeiro, ECS como opcao futura**
+- [x] EC2 vs ECS? **Ambos suportados (EC2 ASG + ECS Fargate)**
 - [x] Multi-region? **Enterprise tier only**
 - [x] Nome do projeto/repositorio? **aws-terraform-library**
 - [x] Licenca? **Proprietaria (Copyright 2026 Thiago Canani)**
@@ -539,6 +561,7 @@ Total estimado: 10-11 semanas
 |--------|------|-------|----------|
 | 1.0 | 2026-02-04 | Thiago + Neo | Versao inicial |
 | 1.1 | 2026-02-06 | Thiago | Status atualizado: all phases complete, scope checkboxes, directory tree, open questions |
+| 1.2 | 2026-02-06 | Thiago | Phase 7 complete: 24 new modules, 4 new compositions, blueprint/preset updates. Total: 52 modules, 8 compositions |
 
 ---
 
@@ -550,5 +573,5 @@ Total estimado: 10-11 semanas
 | AWS Provider | 5.x / 6.x | 6.x (range) | Multi-region melhorado, features novas |
 | Terragrunt | Sim / Nao | Nao | Manter simplicidade, menos dependencias |
 | State backend | S3+DDB / TF Cloud / Spacelift | S3+DDB | Padrao, sem vendor lock-in |
-| Compute default | EC2 / ECS Fargate | EC2 | Mais simples, familiar, ECS como opcao |
+| Compute default | EC2 / ECS Fargate | Both | EC2 ASG para VMs, ECS Fargate para containers, Lambda para serverless |
 | Multi-region | Todos tiers / Enterprise only | Enterprise | Complexidade justificada so em HA critica |
