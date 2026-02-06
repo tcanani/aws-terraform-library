@@ -19,5 +19,6 @@ locals {
   # ---------------------------------------------------------------------------
   # Alarm Actions
   # ---------------------------------------------------------------------------
-  alarm_actions = var.alarm_sns_topic_arn != null ? [var.alarm_sns_topic_arn] : []
+  alarm_sns_arn = var.create_alarm_sns_topic ? module.alarm_sns_topic[0].arn : var.alarm_sns_topic_arn
+  alarm_actions = local.alarm_sns_arn != null ? [local.alarm_sns_arn] : []
 }

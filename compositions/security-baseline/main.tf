@@ -63,3 +63,38 @@ module "cloudtrail" {
 
   tags = local.tags
 }
+
+# -----------------------------------------------------------------------------
+# Security Hub
+# -----------------------------------------------------------------------------
+
+module "security_hub" {
+  source = "../../modules/regional/security/security-hub"
+  count  = var.enable_security_hub ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  standards = var.security_hub_standards
+
+  tags = local.tags
+}
+
+# -----------------------------------------------------------------------------
+# AWS Config Rules
+# -----------------------------------------------------------------------------
+
+module "config_rules" {
+  source = "../../modules/regional/security/config-rules"
+  count  = var.enable_config_rules ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  s3_bucket_name = var.config_s3_bucket_name
+  managed_rules  = var.config_managed_rules
+
+  tags = local.tags
+}

@@ -220,6 +220,46 @@ variable "kms_key_arn" {
 }
 
 # -----------------------------------------------------------------------------
+# Backup
+# -----------------------------------------------------------------------------
+
+variable "enable_backup" {
+  description = "Enable backup stack for database and other resources"
+  type        = bool
+  default     = false
+}
+
+variable "backup_schedule" {
+  description = "Backup schedule in AWS cron or rate expression"
+  type        = string
+  default     = null
+}
+
+variable "backup_selections" {
+  description = "List of backup selections defining which resources to back up"
+  type = list(object({
+    name      = string
+    resources = optional(list(string), [])
+    selection_tags = optional(list(object({
+      type  = string
+      key   = string
+      value = string
+    })), [])
+  }))
+  default = []
+}
+
+# -----------------------------------------------------------------------------
+# Alarm SNS Topic
+# -----------------------------------------------------------------------------
+
+variable "create_alarm_sns_topic" {
+  description = "Create a dedicated SNS topic for alarm notifications"
+  type        = bool
+  default     = false
+}
+
+# -----------------------------------------------------------------------------
 # Tags
 # -----------------------------------------------------------------------------
 

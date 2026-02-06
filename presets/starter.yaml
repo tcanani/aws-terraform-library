@@ -132,6 +132,110 @@ backup:
   schedule: "cron(0 5 ? * * *)"  # Daily at 5 AM UTC
 
 # -----------------------------------------------------------------------------
+# Containers
+# -----------------------------------------------------------------------------
+containers:
+  ecr:
+    image_tag_mutability: "MUTABLE"
+    scan_on_push: true
+    encryption_type: "AES256"
+    max_image_count: 20
+  ecs_cluster:
+    container_insights: false
+    capacity_providers:
+      - "FARGATE"
+  ecs_service:
+    cpu: 256
+    memory: 512
+    desired_count: 1
+    enable_autoscaling: false
+    enable_circuit_breaker: true
+
+# -----------------------------------------------------------------------------
+# Serverless
+# -----------------------------------------------------------------------------
+serverless:
+  lambda:
+    memory_size: 128
+    timeout: 30
+    tracing_mode: "PassThrough"
+    log_retention_days: 7
+  api_gateway:
+    auto_deploy: true
+    enable_access_logs: false
+    throttling_burst_limit: 100
+    throttling_rate_limit: 50
+  dynamodb:
+    billing_mode: "PAY_PER_REQUEST"
+    enable_pitr: false
+    enable_encryption: true
+    enable_autoscaling: false
+
+# -----------------------------------------------------------------------------
+# Messaging
+# -----------------------------------------------------------------------------
+messaging:
+  sns:
+    enable_encryption: false
+  sqs:
+    enable_encryption: false
+    message_retention_seconds: 345600      # 4 days
+    visibility_timeout_seconds: 30
+    create_dlq: false
+  eventbridge:
+    create_custom_bus: false
+
+# -----------------------------------------------------------------------------
+# Backup (Extended)
+# -----------------------------------------------------------------------------
+backup_extended:
+  vault:
+    use_custom_kms: false
+    enable_vault_lock: false
+  plan:
+    schedule: "cron(0 5 ? * * *)"          # Daily at 5 AM UTC
+    delete_after_days: 7
+    enable_continuous_backup: false
+  cross_region:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Additional Security
+# -----------------------------------------------------------------------------
+additional_security:
+  security_hub:
+    enabled: false
+  config_rules:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Additional Networking
+# -----------------------------------------------------------------------------
+additional_networking:
+  transit_gateway:
+    enabled: false
+  vpc_endpoints:
+    gateway_endpoints:
+      - "s3"
+    interface_endpoints: []
+  nlb:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Additional Storage
+# -----------------------------------------------------------------------------
+additional_storage:
+  efs:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# IAM
+# -----------------------------------------------------------------------------
+iam:
+  sso_permission_set:
+    session_duration: "PT1H"
+
+# -----------------------------------------------------------------------------
 # Multi-Region
 # -----------------------------------------------------------------------------
 multi_region:

@@ -113,17 +113,42 @@ output "security_group_ids" {
 }
 
 # -----------------------------------------------------------------------------
+# Backup
+# -----------------------------------------------------------------------------
+
+output "backup_vault_arn" {
+  description = "Backup vault ARN"
+  value       = var.enable_backup ? module.backup[0].vault_arn : null
+}
+
+output "backup_plan_id" {
+  description = "Backup plan ID"
+  value       = var.enable_backup ? module.backup[0].plan_id : null
+}
+
+# -----------------------------------------------------------------------------
+# Alarm SNS Topic
+# -----------------------------------------------------------------------------
+
+output "alarm_sns_topic_arn" {
+  description = "SNS topic ARN for alarm notifications"
+  value       = var.create_alarm_sns_topic ? module.alarm_sns_topic[0].arn : var.alarm_sns_topic_arn
+}
+
+# -----------------------------------------------------------------------------
 # Configuration Summary
 # -----------------------------------------------------------------------------
 
 output "config" {
   description = "Resolved configuration summary for this blueprint"
   value = {
-    blueprint   = "standalone-web-app"
-    tier        = var.tier
-    environment = var.environment
-    network     = module.network.config
-    web         = module.web.config
-    data        = module.data.config
+    blueprint      = "standalone-web-app"
+    tier           = var.tier
+    environment    = var.environment
+    network        = module.network.config
+    web            = module.web.config
+    data           = module.data.config
+    backup_enabled = var.enable_backup
+    alarm_sns      = var.create_alarm_sns_topic
   }
 }
