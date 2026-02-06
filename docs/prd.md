@@ -1,9 +1,9 @@
 # PRD: AWS Terraform Library
 
-> **Status:** Draft
+> **Status:** Complete (Phases 0-6)
 > **Autor:** Thiago Canani (com Neo)
 > **Data:** 2026-02-04
-> **Versão:** 1.0
+> **Versão:** 1.1 (atualizado 2026-02-06)
 
 ---
 
@@ -84,22 +84,22 @@ A nova biblioteca incorpora os aprendizados do KTO-Platform com:
 ### 2.3 Escopo
 
 **Incluso (MVP):**
-- [ ] Modulos core: VPC, NAT, Security Groups, KMS
-- [ ] Compute: EC2 + ASG, Launch Template
-- [ ] Load Balancing: ALB, Target Groups
-- [ ] Data: RDS Aurora, ElastiCache Redis
-- [ ] Storage: S3 com encryption
-- [ ] CDN: CloudFront + WAF
-- [ ] Secrets: Secrets Manager
-- [ ] Observability: CloudWatch Logs, Alarms, Dashboards
+- [x] Modulos core: VPC, NAT, Security Groups, KMS
+- [x] Compute: EC2 + ASG, Launch Template
+- [x] Load Balancing: ALB, Target Groups
+- [x] Data: RDS Aurora, ElastiCache Redis
+- [x] Storage: S3 com encryption
+- [x] CDN: CloudFront + WAF
+- [x] Secrets: Secrets Manager
+- [x] Observability: CloudWatch Logs, Alarms, Dashboards
 - [ ] Backup: AWS Backup (same-region)
-- [ ] Account baseline: IAM roles, GuardDuty, CloudTrail
-- [ ] Presets: Starter, Standard, Enterprise
-- [ ] Modos: Standalone e Multi-Account
-- [ ] Documentacao: terraform-docs + manual
+- [x] Account baseline: IAM roles, GuardDuty, CloudTrail
+- [x] Presets: Starter, Standard, Enterprise
+- [x] Modos: Standalone e Multi-Account
+- [x] Documentacao: terraform-docs + manual
 
 **Incluso (Post-MVP):**
-- [ ] Multi-region com failover (Enterprise)
+- [x] Multi-region com failover (Enterprise) — Phase 6
 - [ ] ECS Fargate como alternativa a EC2
 - [ ] Transit Gateway para multi-account
 - [ ] Cross-region backup
@@ -290,7 +290,6 @@ aws-terraform-library/
 +-- blueprints/                       # Arquiteturas completas
 |   +-- standalone-web-app/
 |   +-- multi-account-foundation/
-|   +-- multi-account-workload/
 |
 +-- presets/                          # Configuracoes de tier
 |   +-- starter.yaml
@@ -298,22 +297,14 @@ aws-terraform-library/
 |   +-- enterprise.yaml
 |
 +-- examples/                         # Exemplos de uso
-|   +-- standalone-starter/
-|   +-- standalone-standard/
-|   +-- multi-account-standard/
+|   +-- vpc-basic/
+|   +-- network-stack/
 |
-+-- scripts/                          # Utilitarios
-|   +-- preset_to_tfvars.py
-|   +-- validate_config.py
++-- docs/                             # Documentacao
+|   +-- prd.md
+|   +-- backlog.md
 |
-+-- docs/                             # Documentacao manual
-|   +-- getting-started.md
-|   +-- tier-comparison.md
-|   +-- architecture.md
-|
-+-- tests/                            # Testes automatizados
-    +-- unit/
-    +-- integration/
++-- tests/                            # Testes automatizados (planejado)
 ```
 
 ### 6.2 Diagrama - Standalone Standard
@@ -434,15 +425,15 @@ enable_waf = true
 
 ### Fases
 
-| Fase | Escopo | Criterio de Sucesso |
-|------|--------|---------------------|
-| **Phase 0** | Foundation (convencoes, setup, _common) | Repositorio estruturado |
-| **Phase 1** | Core Modules (VPC, NAT, KMS, SG, EC2, ALB) | Deploy EC2 funcionando |
-| **Phase 2** | Data + Storage (RDS, Redis, S3, Secrets) | App completa rodando |
-| **Phase 3** | Edge + Security (CloudFront, WAF, ACM) | HTTPS + CDN funcionando |
-| **Phase 4** | Compositions + Blueprints | Standalone deploy E2E |
-| **Phase 5** | Multi-Account | Organizations funcionando |
-| **Phase 6** | Multi-Region (Enterprise) | Failover funcionando |
+| Fase | Escopo | Status |
+|------|--------|--------|
+| **Phase 0** | Foundation (convencoes, setup, _common) | Completo |
+| **Phase 1** | Core Modules (VPC, NAT, KMS, SG, EC2, ALB) | Completo |
+| **Phase 2** | Data + Storage (RDS, Redis, S3, Secrets) | Completo |
+| **Phase 3** | Edge + Security (CloudFront, WAF, ACM) + Observability | Completo |
+| **Phase 4** | Compositions + Blueprints + Presets | Completo |
+| **Phase 5** | Multi-Account (Organizations, GuardDuty, CloudTrail) | Completo |
+| **Phase 6** | Multi-Region / Cross-Region (Enterprise) | Completo |
 
 ### Rollback
 
@@ -527,8 +518,8 @@ Total estimado: 10-11 semanas
 - [x] Documentacao? **Auto + Manual**
 - [x] EC2 vs ECS? **EC2 primeiro, ECS como opcao futura**
 - [x] Multi-region? **Enterprise tier only**
-- [ ] Nome do projeto/repositorio?
-- [ ] Licenca? (MIT, Apache 2.0, proprietary?)
+- [x] Nome do projeto/repositorio? **aws-terraform-library**
+- [x] Licenca? **Proprietaria (Copyright 2026 Thiago Canani)**
 - [ ] Publicar como open-source?
 
 ---
@@ -547,6 +538,7 @@ Total estimado: 10-11 semanas
 | Versao | Data | Autor | Mudancas |
 |--------|------|-------|----------|
 | 1.0 | 2026-02-04 | Thiago + Neo | Versao inicial |
+| 1.1 | 2026-02-06 | Thiago | Status atualizado: all phases complete, scope checkboxes, directory tree, open questions |
 
 ---
 
