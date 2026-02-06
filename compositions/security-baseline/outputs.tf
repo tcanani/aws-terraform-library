@@ -60,17 +60,49 @@ output "cloudtrail_log_group_name" {
 }
 
 # -----------------------------------------------------------------------------
+# Security Hub
+# -----------------------------------------------------------------------------
+
+output "security_hub_id" {
+  description = "Security Hub account ID"
+  value       = var.enable_security_hub ? module.security_hub[0].id : null
+}
+
+output "security_hub_arn" {
+  description = "Security Hub ARN"
+  value       = var.enable_security_hub ? module.security_hub[0].arn : null
+}
+
+# -----------------------------------------------------------------------------
+# Config Rules
+# -----------------------------------------------------------------------------
+
+output "config_rules_id" {
+  description = "Config recorder ID"
+  value       = var.enable_config_rules ? module.config_rules[0].id : null
+}
+
+output "config_rules_config" {
+  description = "AWS Config resolved configuration"
+  value       = var.enable_config_rules ? module.config_rules[0].config : null
+}
+
+# -----------------------------------------------------------------------------
 # Configuration Summary
 # -----------------------------------------------------------------------------
 
 output "config" {
   description = "Resolved configuration for this security baseline"
   value = {
-    tier               = var.tier
-    account_baseline   = module.account_baseline.config
-    guardduty_enabled  = var.create_guardduty
-    guardduty          = var.create_guardduty ? module.guardduty[0].config : null
-    cloudtrail_enabled = var.create_cloudtrail
-    cloudtrail         = var.create_cloudtrail ? module.cloudtrail[0].config : null
+    tier                 = var.tier
+    account_baseline     = module.account_baseline.config
+    guardduty_enabled    = var.create_guardduty
+    guardduty            = var.create_guardduty ? module.guardduty[0].config : null
+    cloudtrail_enabled   = var.create_cloudtrail
+    cloudtrail           = var.create_cloudtrail ? module.cloudtrail[0].config : null
+    security_hub_enabled = var.enable_security_hub
+    security_hub         = var.enable_security_hub ? module.security_hub[0].config : null
+    config_rules_enabled = var.enable_config_rules
+    config_rules         = var.enable_config_rules ? module.config_rules[0].config : null
   }
 }

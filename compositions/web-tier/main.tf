@@ -81,9 +81,9 @@ module "asg" {
   security_group_ids = [var.app_security_group_id]
 
   # AMI and instance type
-  ami_id        = var.ami_id
-  instance_type = local.instance_type
-  key_name      = var.key_name
+  ami_id         = var.ami_id
+  instance_types = [local.instance_type]
+  key_name       = var.key_name
 
   # ASG sizing
   min_size         = local.min_size

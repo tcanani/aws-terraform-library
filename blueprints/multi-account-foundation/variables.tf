@@ -105,6 +105,54 @@ variable "sns_topic_arn" {
 }
 
 # -----------------------------------------------------------------------------
+# SSO Permission Sets
+# -----------------------------------------------------------------------------
+
+variable "enable_sso" {
+  description = "Enable SSO permission sets"
+  type        = bool
+  default     = false
+}
+
+variable "sso_instance_arn" {
+  description = "ARN of the SSO instance (required if enable_sso is true)"
+  type        = string
+  default     = null
+}
+
+variable "sso_permission_sets" {
+  description = "Map of SSO permission sets to create"
+  type = map(object({
+    description         = optional(string)
+    session_duration    = optional(string)
+    managed_policy_arns = optional(list(string), [])
+    inline_policy       = optional(string)
+    account_assignments = optional(list(object({
+      account_id     = string
+      principal_type = optional(string, "GROUP")
+      principal_id   = string
+    })), [])
+  }))
+  default = {}
+}
+
+# -----------------------------------------------------------------------------
+# Security Hub Aggregation
+# -----------------------------------------------------------------------------
+
+variable "enable_security_hub_aggregation" {
+  description = "Enable Security Hub with organization admin and cross-region aggregation"
+  type        = bool
+  default     = false
+}
+
+variable "security_hub_admin_account_id" {
+  description = "AWS account ID to designate as Security Hub admin"
+  type        = string
+  default     = null
+}
+
+# -----------------------------------------------------------------------------
 # Tags
 # -----------------------------------------------------------------------------
 

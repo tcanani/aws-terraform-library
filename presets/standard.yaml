@@ -147,6 +147,124 @@ backup:
   schedule: "cron(0 5 ? * * *)"
 
 # -----------------------------------------------------------------------------
+# Containers
+# -----------------------------------------------------------------------------
+containers:
+  ecr:
+    image_tag_mutability: "IMMUTABLE"
+    scan_on_push: true
+    encryption_type: "AES256"
+    max_image_count: 50
+  ecs_cluster:
+    container_insights: true
+    capacity_providers:
+      - "FARGATE"
+      - "FARGATE_SPOT"
+  ecs_service:
+    cpu: 512
+    memory: 1024
+    desired_count: 2
+    enable_autoscaling: true
+    min_count: 2
+    max_count: 6
+    enable_circuit_breaker: true
+
+# -----------------------------------------------------------------------------
+# Serverless
+# -----------------------------------------------------------------------------
+serverless:
+  lambda:
+    memory_size: 256
+    timeout: 60
+    tracing_mode: "PassThrough"
+    log_retention_days: 30
+  api_gateway:
+    auto_deploy: true
+    enable_access_logs: true
+    throttling_burst_limit: 500
+    throttling_rate_limit: 200
+  dynamodb:
+    billing_mode: "PAY_PER_REQUEST"
+    enable_pitr: true
+    enable_encryption: true
+    enable_autoscaling: false
+
+# -----------------------------------------------------------------------------
+# Messaging
+# -----------------------------------------------------------------------------
+messaging:
+  sns:
+    enable_encryption: true
+  sqs:
+    enable_encryption: true
+    message_retention_seconds: 1209600     # 14 days
+    visibility_timeout_seconds: 60
+    create_dlq: true
+    max_receive_count: 5
+  eventbridge:
+    create_custom_bus: true
+
+# -----------------------------------------------------------------------------
+# Backup (Extended)
+# -----------------------------------------------------------------------------
+backup_extended:
+  vault:
+    use_custom_kms: false
+    enable_vault_lock: false
+  plan:
+    schedule: "cron(0 5 ? * * *)"
+    delete_after_days: 30
+    enable_continuous_backup: false
+  cross_region:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Additional Security
+# -----------------------------------------------------------------------------
+additional_security:
+  security_hub:
+    enabled: true
+    standards:
+      - "aws-foundational-security-best-practices"
+  config_rules:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Additional Networking
+# -----------------------------------------------------------------------------
+additional_networking:
+  transit_gateway:
+    enabled: false
+  vpc_endpoints:
+    gateway_endpoints:
+      - "s3"
+      - "dynamodb"
+    interface_endpoints:
+      - "ecr.api"
+      - "ecr.dkr"
+      - "ssm"
+      - "secretsmanager"
+      - "kms"
+  nlb:
+    enabled: false
+
+# -----------------------------------------------------------------------------
+# Additional Storage
+# -----------------------------------------------------------------------------
+additional_storage:
+  efs:
+    performance_mode: "generalPurpose"
+    throughput_mode: "bursting"
+    encrypted: true
+
+# -----------------------------------------------------------------------------
+# IAM
+# -----------------------------------------------------------------------------
+iam:
+  sso_permission_set:
+    session_duration: "PT4H"
+
+# -----------------------------------------------------------------------------
 # Multi-Region
 # -----------------------------------------------------------------------------
 multi_region:

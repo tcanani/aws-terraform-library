@@ -57,3 +57,49 @@ module "security_baseline" {
 
   depends_on = [module.organization]
 }
+
+# -----------------------------------------------------------------------------
+# SSO Permission Sets
+# -----------------------------------------------------------------------------
+
+module "sso_permission_set" {
+  source   = "../../modules/global/iam/sso-permission-set"
+  for_each = var.enable_sso ? var.sso_permission_sets : {}
+
+  name        = "${var.name}-${each.key}"
+  environment = var.environment
+  tier        = var.tier
+
+  instance_arn        = var.sso_instance_arn
+  description         = each.value.description
+  session_duration    = each.value.session_duration
+  managed_policy_arns = each.value.managed_policy_arns
+  inline_policy       = each.value.inline_policy
+  account_assignments = each.value.account_assignments
+
+  tags = local.tags
+
+  depends_on = [module.organization]
+}
+
+# -----------------------------------------------------------------------------
+# Security Hub (Organization Aggregation)
+# -----------------------------------------------------------------------------
+
+module "security_hub" {
+  source = "../../modules/regional/security/security-hub"
+  count  = var.enable_security_hub_aggregation ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  enable_organization_admin = true
+  admin_account_id          = var.security_hub_admin_account_id
+
+  enable_finding_aggregator = true
+
+  tags = local.tags
+
+  depends_on = [module.organization]
+}
