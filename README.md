@@ -8,7 +8,11 @@ Modular Infrastructure as Code library for AWS with a tier-based configuration s
 - **Three Abstraction Levels** — Modules (atomic) → Compositions (combined) → Blueprints (full architectures)
 - **Account Modes** — Standalone (single account) or Multi-Account (AWS Organizations)
 - **Multi-Region** — Cross-region replication and DNS failover for Enterprise tier
-- **Security-First** — Encryption at rest/in transit, WAF, GuardDuty, CloudTrail, IMDSv2, S3 public access block
+- **Security-First** — Encryption at rest/in transit, WAF, GuardDuty, CloudTrail, Security Hub, Config Rules, IMDSv2, S3 public access block
+- **Container Ready** — ECR, ECS Fargate with autoscaling, VPC endpoints for private deployments
+- **Serverless** — Lambda, API Gateway (HTTP API), DynamoDB with global tables
+- **Enterprise Backup** — AWS Backup with cross-region and cross-account replication
+- **Messaging** — SNS, SQS with DLQ, EventBridge for event-driven architectures
 
 ## Quick Start
 
@@ -102,6 +106,11 @@ module "database" {
 | **CloudTrail** | Single-region, S3 only | Multi-region, CloudWatch, Insights | Multi-region, data events, Insights |
 | **GuardDuty** | Basic | + S3 protection | + Malware, runtime, Lambda |
 | **Password Policy** | 14 chars, no expiry | 14 chars, 90-day expiry | 16 chars, 60-day expiry |
+| **ECS Fargate** | 1 task (256 CPU) | 2 tasks, autoscaling | 3 tasks, autoscaling |
+| **Lambda** | 128 MB, 30s | 256 MB, X-Ray | 512 MB, VPC support |
+| **Backup** | 7 days | 30 days | 90 days + cross-region |
+| **Security Hub** | Best Practices | + CIS Benchmarks | + PCI DSS + aggregation |
+| **Transit Gateway** | Single VPC | Multi-VPC | Cross-account (RAM) |
 | **Deletion Protection** | No | No | Yes |
 | **Multi-Region** | No | No | Yes (failover) |
 
@@ -112,7 +121,7 @@ All tier defaults can be overridden individually. Set `tier = null` for fully cu
 ```
 aws-terraform-library/
 │
-├── modules/                          # 28 atomic modules
+├── modules/                          # 52 atomic modules
 │   ├── _common/                      # Shared utilities
 │   │   ├── naming/                   #   Resource naming conventions
 │   │   └── tags/                     #   Standard tag generation
@@ -123,21 +132,40 @@ aws-terraform-library/
 │   │   │   └── account-baseline/     #   IAM password policy, EBS encryption, IMDSv2
 │   │   ├── cdn/
 │   │   │   └── cloudfront-alb/       #   CloudFront distribution for ALB origin
-│   │   └── dns/
-│   │       └── route53-failover/     #   DNS failover with health checks
+│   │   ├── dns/
+│   │   │   ├── route53-failover/     #   DNS failover with health checks
+│   │   │   └── route53-zones/        #   Hosted zones (public/private) with query logging
+│   │   └── iam/
+│   │       ├── iam-role/             #   IAM roles with policy attachments
+│   │       ├── iam-policy/           #   Reusable IAM policies
+│   │       └── sso-permission-set/   #   AWS SSO permission sets with account assignments
 │   │
 │   ├── regional/                     # Region-scoped resources
 │   │   ├── compute/
-│   │   │   └── ec2-asg/              #   Launch template + Auto Scaling Group
+│   │   │   ├── ec2-asg/              #   Launch template + Auto Scaling Group
+│   │   │   ├── ecr/                  #   ECR repositories with lifecycle policies
+│   │   │   ├── ecs-cluster/          #   ECS clusters with capacity providers
+│   │   │   ├── ecs-service/          #   ECS Fargate services with autoscaling
+│   │   │   ├── lambda/               #   Lambda functions with execution roles
+│   │   │   └── api-gateway/          #   HTTP API Gateway with routes/integrations
 │   │   ├── data/
 │   │   │   ├── rds-aurora/           #   Aurora PostgreSQL/MySQL (serverless or provisioned)
-│   │   │   └── elasticache-redis/    #   Redis with replication or cluster mode
+│   │   │   ├── rds-instance/         #   RDS instances with parameter groups
+│   │   │   ├── elasticache-redis/    #   Redis with replication or cluster mode
+│   │   │   └── dynamodb/             #   DynamoDB with autoscaling and global tables
 │   │   ├── load-balancing/
 │   │   │   ├── alb/                  #   Application Load Balancer
-│   │   │   └── target-group/         #   ALB target group with health checks
+│   │   │   ├── target-group/         #   ALB target group with health checks
+│   │   │   └── nlb/                  #   Network Load Balancer (TCP/UDP/TLS)
+│   │   ├── messaging/
+│   │   │   ├── sns-topic/            #   SNS topics with KMS encryption
+│   │   │   ├── sqs-queue/            #   SQS queues with DLQ support
+│   │   │   └── eventbridge/          #   EventBridge bus with rules and targets
 │   │   ├── networking/
 │   │   │   ├── vpc/                  #   VPC with public/private/data subnets
-│   │   │   └── nat/                  #   NAT Gateway (single, HA, or per-AZ)
+│   │   │   ├── nat/                  #   NAT Gateway (single, HA, or per-AZ)
+│   │   │   ├── transit-gateway/      #   Transit Gateway with VPC attachments and RAM
+│   │   │   └── vpc-endpoints/        #   Gateway and interface VPC endpoints
 │   │   ├── observability/
 │   │   │   ├── cloudwatch-logs/      #   Log groups with metric filters
 │   │   │   ├── cloudwatch-alarms/    #   Pre-built alarms (ALB, EC2, RDS, Redis)
@@ -150,25 +178,36 @@ aws-terraform-library/
 │   │   │   ├── acm/                  #   SSL certificates with DNS validation
 │   │   │   ├── waf/                  #   WAFv2 with managed rules and rate limiting
 │   │   │   ├── guardduty/            #   Threat detection with org delegation
-│   │   │   └── cloudtrail/           #   Audit logging with S3 and CloudWatch
+│   │   │   ├── cloudtrail/           #   Audit logging with S3 and CloudWatch
+│   │   │   ├── backup-vault/         #   AWS Backup vaults with vault lock
+│   │   │   ├── backup-plan/          #   Backup plans with schedules and selections
+│   │   │   ├── security-hub/         #   Security Hub with standards subscriptions
+│   │   │   └── config-rules/         #   AWS Config recorder with managed rules
 │   │   └── storage/
-│   │       └── s3-bucket/            #   S3 with versioning, encryption, lifecycle
+│   │       ├── s3-bucket/            #   S3 with versioning, encryption, lifecycle
+│   │       └── efs/                  #   EFS file systems with mount targets
 │   │
 │   └── cross-region/                 # Multi-region replication
 │       ├── rds-global-cluster/       #   Aurora Global Database
 │       ├── elasticache-global-datastore/ # ElastiCache Global Datastore
 │       ├── s3-replication/           #   S3 Cross-Region Replication
-│       └── secrets-replication/      #   Secrets Manager multi-region replication
+│       ├── secrets-replication/      #   Secrets Manager multi-region replication
+│       ├── backup-cross-region/      #   Cross-region backup replication
+│       └── backup-cross-account/     #   Cross-account backup sharing
 │
-├── compositions/                     # 4 module combinations
+├── compositions/                     # 8 module combinations
 │   ├── network-stack/                #   VPC + NAT + Security Groups
 │   ├── web-tier/                     #   ALB + Target Group + EC2 ASG
 │   ├── data-tier/                    #   RDS Aurora + ElastiCache + Secrets Manager
-│   └── security-baseline/            #   Account Baseline + GuardDuty + CloudTrail
+│   ├── security-baseline/            #   Account Baseline + GuardDuty + CloudTrail + Security Hub + Config
+│   ├── container-tier/               #   ECR + ECS Cluster + ECS Service + VPC Endpoints
+│   ├── serverless-tier/              #   Lambda + API Gateway + DynamoDB
+│   ├── backup-stack/                 #   Backup Vault + Plan + Cross-Region
+│   └── messaging-stack/              #   SNS + SQS + EventBridge
 │
 ├── blueprints/                       # 2 complete architectures
-│   ├── standalone-web-app/           #   Network + Web + Data + Observability
-│   └── multi-account-foundation/     #   Organizations + Security Baseline
+│   ├── standalone-web-app/           #   Network + Web + Data + Observability + Backup
+│   └── multi-account-foundation/     #   Organizations + Security + SSO + Security Hub
 │
 ├── presets/                          # 3 tier configurations
 │   ├── starter.yaml
