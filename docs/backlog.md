@@ -46,11 +46,9 @@
 
 ## Features Futuras
 
-- [ ] AWS Backup module (same-region) — listado no MVP do PRD mas nao implementado
-- [ ] ECS Fargate como alternativa a EC2
-- [ ] Transit Gateway para multi-account networking
-- [ ] Cross-region backup
+- [ ] EKS (eks-cluster + eks-node-group + eks-addons + IRSA) — escoped out no PRD mas necessario para enterprise Kubernetes
 - [ ] Lambda@Edge para CloudFront
+- [ ] Step Functions state machine
 - [ ] Scripts utilitarios (`scripts/preset_to_tfvars.py`, `scripts/validate_config.py`)
 
 ---
