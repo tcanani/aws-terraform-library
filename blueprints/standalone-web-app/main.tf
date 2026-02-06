@@ -198,3 +198,39 @@ module "dashboard" {
 
   tags = local.tags
 }
+
+# -----------------------------------------------------------------------------
+# Alarm SNS Topic
+# -----------------------------------------------------------------------------
+
+module "alarm_sns_topic" {
+  source = "../../modules/regional/messaging/sns-topic"
+  count  = var.create_alarm_sns_topic ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  display_name = "${var.name}-${var.environment}-alarms"
+
+  tags = local.tags
+}
+
+# -----------------------------------------------------------------------------
+# Backup Stack
+# -----------------------------------------------------------------------------
+
+module "backup" {
+  source = "../../compositions/backup-stack"
+  count  = var.enable_backup ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  kms_key_arn = var.kms_key_arn
+  schedule    = var.backup_schedule
+  selections  = var.backup_selections
+
+  tags = local.tags
+}

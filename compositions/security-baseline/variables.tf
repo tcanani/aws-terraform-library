@@ -119,6 +119,49 @@ variable "sns_topic_arn" {
 }
 
 # -----------------------------------------------------------------------------
+# Security Hub
+# -----------------------------------------------------------------------------
+
+variable "enable_security_hub" {
+  description = "Enable AWS Security Hub"
+  type        = bool
+  default     = false
+}
+
+variable "security_hub_standards" {
+  description = "List of Security Hub standard ARN suffixes to enable"
+  type        = list(string)
+  default     = null
+}
+
+# -----------------------------------------------------------------------------
+# AWS Config Rules
+# -----------------------------------------------------------------------------
+
+variable "enable_config_rules" {
+  description = "Enable AWS Config with managed rules"
+  type        = bool
+  default     = false
+}
+
+variable "config_s3_bucket_name" {
+  description = "S3 bucket name for AWS Config delivery channel (required if enable_config_rules is true)"
+  type        = string
+  default     = null
+}
+
+variable "config_managed_rules" {
+  description = "List of AWS Config managed rules"
+  type = list(object({
+    name                        = string
+    source_identifier           = string
+    input_parameters            = optional(string)
+    maximum_execution_frequency = optional(string)
+  }))
+  default = null
+}
+
+# -----------------------------------------------------------------------------
 # Tags
 # -----------------------------------------------------------------------------
 
