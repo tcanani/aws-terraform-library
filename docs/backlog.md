@@ -17,28 +17,28 @@
 ## Exemplos
 
 ### Blueprints
-- [ ] Exemplo `standalone-starter` — blueprint standalone-web-app com tier starter
-- [ ] Exemplo `standalone-standard` — blueprint standalone-web-app com tier standard
-- [ ] Exemplo `multi-account-standard` — blueprint multi-account-foundation
+- [x] Exemplo `standalone-starter` — blueprint standalone-web-app com tier starter
+- [x] Exemplo `standalone-standard` — blueprint standalone-web-app com tier standard
+- [x] Exemplo `multi-account-standard` — blueprint multi-account-foundation
 
 ### Compositions
-- [ ] Exemplo de data-tier (RDS Aurora + ElastiCache + Secrets Manager)
-- [ ] Exemplo de container-tier (ECR + ECS Cluster + ECS Service)
-- [ ] Exemplo de serverless-tier (Lambda + API Gateway + DynamoDB)
-- [ ] Exemplo de backup-stack (Backup Vault + Plan + Cross-Region)
-- [ ] Exemplo de messaging-stack (SNS + SQS + EventBridge)
-- [ ] Exemplo de security-baseline com Security Hub e Config Rules
+- [x] Exemplo de data-tier (RDS Aurora + ElastiCache + Secrets Manager)
+- [x] Exemplo de container-tier (ECR + ECS Cluster + ECS Service)
+- [x] Exemplo de serverless-tier (Lambda + API Gateway + DynamoDB)
+- [x] Exemplo de backup-stack (Backup Vault + Plan + Cross-Region)
+- [x] Exemplo de messaging-stack (SNS + SQS + EventBridge)
+- [x] Exemplo de security-baseline com Security Hub e Config Rules
 
 ### Modulos individuais
-- [ ] Exemplo de security modules (WAF, KMS, ACM)
-- [ ] Exemplo de observability stack (CloudWatch Logs + Alarms + Dashboard)
-- [ ] Exemplo de ECS Fargate com ALB (ecs-service + alb + target-group)
-- [ ] Exemplo de Lambda com API Gateway (lambda + api-gateway)
-- [ ] Exemplo de Transit Gateway multi-VPC
-- [ ] Exemplo de NLB com TCP/TLS listeners
-- [ ] Exemplo de DynamoDB com autoscaling e global tables
-- [ ] Exemplo de RDS Instance (PostgreSQL standalone)
-- [ ] Exemplo de EFS com mount targets e access points
+- [x] Exemplo de security modules (WAF, KMS, ACM)
+- [x] Exemplo de observability stack (CloudWatch Logs + Alarms + Dashboard)
+- [x] Exemplo de ECS Fargate com ALB (ecs-service + alb + target-group)
+- [x] Exemplo de Lambda com API Gateway (lambda + api-gateway)
+- [x] Exemplo de Transit Gateway multi-VPC
+- [x] Exemplo de NLB com TCP/TLS listeners
+- [x] Exemplo de DynamoDB com autoscaling e global tables
+- [x] Exemplo de RDS Instance (PostgreSQL standalone)
+- [x] Exemplo de EFS com mount targets e access points
 
 ---
 
