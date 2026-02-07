@@ -246,7 +246,7 @@ claude
 
 ## Status Atual
 
-### Completo (Phases 0-6)
+### Completo (Phases 0-7)
 
 - [x] **Phase 0:** Foundation (_common/naming, _common/tags)
 - [x] **Phase 1:** Networking & Compute (VPC, NAT, Security Groups, ALB, Target Group, EC2 ASG)
@@ -255,10 +255,21 @@ claude
 - [x] **Phase 4:** Blueprint (standalone-web-app) + Presets
 - [x] **Phase 5:** Multi-Account (Organizations, Account Baseline, GuardDuty, CloudTrail, security-baseline, multi-account-foundation)
 - [x] **Phase 6:** Multi-Region (Route53 Failover, RDS Global Cluster, ElastiCache Global Datastore, S3 Replication, Secrets Replication)
+- [x] **Phase 7:** Enterprise Readiness — 24 new modules, 4 new compositions, blueprint/preset updates
+  - IAM & Messaging: iam-role, iam-policy, sns-topic, sqs-queue, eventbridge
+  - Backup & DNS: backup-vault, backup-plan, backup-cross-region, backup-cross-account, route53-zones
+  - Containers: ecr, ecs-cluster, ecs-service, vpc-endpoints
+  - Networking: transit-gateway, nlb
+  - Serverless & Data: lambda, api-gateway, dynamodb, rds-instance
+  - Storage & Security: efs, security-hub, config-rules, sso-permission-set
+  - Compositions: container-tier, serverless-tier, backup-stack, messaging-stack
+  - Updates: security-baseline, standalone-web-app, multi-account-foundation, presets
 
-**Total:** 28 módulos, 4 compositions, 2 blueprints, 3 presets
+**Total:** 52 módulos, 8 compositions, 2 blueprints, 3 presets
 
 ### Próximos passos (manutenção/evolução)
+- Exemplos de uso (ver backlog)
+- Documentação adicional (getting-started, tier-comparison, architecture)
 - Setup CI com terraform-docs (automação de READMEs)
 - Testes com Terratest
 - Publicação/divulgação
