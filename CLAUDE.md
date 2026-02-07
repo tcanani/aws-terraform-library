@@ -162,40 +162,16 @@ Durante o desenvolvimento, o Claude deve:
 
 ---
 
-## Especialistas (Skills Globais)
+## Workspace
 
-Os especialistas do workspace estão disponíveis como **skills globais** — funcionam aqui sem configuração adicional.
-
-| Comando | Quando usar neste projeto |
-|---------|--------------------------|
-| `/neo [tema]` | Decisões de arquitetura Terraform, patterns de módulos, trade-offs |
-| `/xavier [tema]` | Aprender conceitos Terraform/HCL, entender patterns AWS |
-| `/morpheus [tema]` | Revalidar escopo, questionar premissas do sistema de tiers |
-| `/alfred [tema]` | Custos reais dos tiers, pricing para clientes |
-| `/draper [tema]` | Posicionamento da biblioteca, documentação de marketing |
-
-### Gatilhos — quando sugerir especialistas
-
-| Situação detectada | Ação |
-|--------------------|------|
-| Dúvida sobre pattern Terraform ou design de módulo | → Sugerir `/neo` |
-| Quer entender conceito HCL, AWS, ou IaC | → Sugerir `/xavier` |
-| Questiona escopo ou premissas dos tiers | → Sugerir `/morpheus` |
-| Pergunta sobre custos dos tiers ou pricing | → Sugerir `/alfred` |
-| Precisa de copy para README ou posicionamento | → Sugerir `/draper` |
-
-**Consulta rápida vs. Sessão de planejamento:**
-- Pergunta pontual → use a skill aqui no projeto
-- Mudança de rumo, redesign, novo PRD → Voltar ao workspace
+Este projeto é operado a partir do `~/Projetos/GitHub/claude-workspace/`.
+Especialistas, referências técnicas, memória e Agent Teams estão disponíveis via workspace.
 
 ---
 
 ## Referências
 
-Para decisões de arquitetura e patterns, consulte o workspace pai:
-
-- **PRD Original:** `~/Projetos/GitHub/claude-workspace/docs/prd-aws-terraform-library.md`
-- **Stack Produção:** `~/Projetos/GitHub/claude-workspace/references/stack-production.md`
+- **PRD:** `docs/prd.md`
 - **KTO-Platform (referência):** `~/Projetos/GitHub/kto-platform/`
 
 ---
@@ -221,26 +197,6 @@ Para decisões de arquitetura e patterns, consulte o workspace pai:
 **Decisão:** Usar locals.tf para resolver tier defaults com override de variáveis
 **Alternativas:** Módulos separados por tier, tfvars por tier
 **Resultado:** Pendente
-
----
-
-## Quando Voltar ao Workspace
-
-Para **consultas rápidas** a especialistas, use as skills globais (`/neo`, `/xavier`, etc.). Para **sessões completas de planejamento**, volte ao workspace:
-
-| Situação | Ação |
-|----------|------|
-| Mudança de requisitos/escopo | → Workspace: sessão com Morpheus |
-| Redesenhar arquitetura de módulos | → Workspace: sessão com Neo |
-| Reavaliar viabilidade/custos dos tiers | → Workspace: sessão com Alfred |
-| Adicionar serviço AWS não planejado | → Workspace: validar antes |
-
-**Para tudo que é execução** (novos módulos, fixes, testes) → Continuar aqui.
-
-```bash
-cd ~/Projetos/GitHub/claude-workspace
-claude
-```
 
 ---
 
