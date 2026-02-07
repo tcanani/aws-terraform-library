@@ -6,11 +6,11 @@
 
 ## Documentacao
 
-- [ ] README para `modules/_common/naming/`
-- [ ] README para `modules/_common/tags/`
-- [ ] `docs/getting-started.md` — guia rapido para novos usuarios
-- [ ] `docs/tier-comparison.md` — comparativo detalhado dos tiers (incluindo novos modulos Phase 7)
-- [ ] `docs/architecture.md` — diagramas e explicacao da arquitetura
+- [x] README para `modules/_common/naming/`
+- [x] README para `modules/_common/tags/`
+- [x] `docs/getting-started.md` — guia rapido para novos usuarios
+- [x] `docs/tier-comparison.md` — comparativo detalhado dos tiers (incluindo novos modulos Phase 7)
+- [x] `docs/architecture.md` — diagramas e explicacao da arquitetura
 
 ---
 
