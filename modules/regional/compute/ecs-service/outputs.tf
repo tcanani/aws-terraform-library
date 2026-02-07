@@ -13,7 +13,7 @@ output "id" {
 
 output "arn" {
   description = "ECS service ARN"
-  value       = aws_ecs_service.this.id
+  value       = aws_ecs_service.this.arn
 }
 
 output "name" {
