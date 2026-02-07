@@ -73,8 +73,8 @@
 
 ## Melhorias Tecnicas
 
-- [ ] Revisar e padronizar outputs `config` em todos os 52 modulos
-- [ ] Validar que todos os modulos Phase 7 seguem exatamente o mesmo pattern dos originais
+- [x] Revisar e padronizar outputs `config` em todos os 52 modulos — auditado, 100% compliant
+- [x] Validar que todos os modulos Phase 7 seguem exatamente o mesmo pattern dos originais — 1 bug found and fixed (ecs-service arn output)
 
 ---
 
