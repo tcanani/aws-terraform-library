@@ -9,19 +9,36 @@
 - [ ] README para `modules/_common/naming/`
 - [ ] README para `modules/_common/tags/`
 - [ ] `docs/getting-started.md` — guia rapido para novos usuarios
-- [ ] `docs/tier-comparison.md` — comparativo detalhado dos tiers
+- [ ] `docs/tier-comparison.md` — comparativo detalhado dos tiers (incluindo novos modulos Phase 7)
 - [ ] `docs/architecture.md` — diagramas e explicacao da arquitetura
 
 ---
 
 ## Exemplos
 
+### Blueprints
 - [ ] Exemplo `standalone-starter` — blueprint standalone-web-app com tier starter
 - [ ] Exemplo `standalone-standard` — blueprint standalone-web-app com tier standard
 - [ ] Exemplo `multi-account-standard` — blueprint multi-account-foundation
+
+### Compositions
 - [ ] Exemplo de data-tier (RDS Aurora + ElastiCache + Secrets Manager)
+- [ ] Exemplo de container-tier (ECR + ECS Cluster + ECS Service)
+- [ ] Exemplo de serverless-tier (Lambda + API Gateway + DynamoDB)
+- [ ] Exemplo de backup-stack (Backup Vault + Plan + Cross-Region)
+- [ ] Exemplo de messaging-stack (SNS + SQS + EventBridge)
+- [ ] Exemplo de security-baseline com Security Hub e Config Rules
+
+### Modulos individuais
 - [ ] Exemplo de security modules (WAF, KMS, ACM)
 - [ ] Exemplo de observability stack (CloudWatch Logs + Alarms + Dashboard)
+- [ ] Exemplo de ECS Fargate com ALB (ecs-service + alb + target-group)
+- [ ] Exemplo de Lambda com API Gateway (lambda + api-gateway)
+- [ ] Exemplo de Transit Gateway multi-VPC
+- [ ] Exemplo de NLB com TCP/TLS listeners
+- [ ] Exemplo de DynamoDB com autoscaling e global tables
+- [ ] Exemplo de RDS Instance (PostgreSQL standalone)
+- [ ] Exemplo de EFS com mount targets e access points
 
 ---
 
@@ -39,6 +56,7 @@
 
 - [ ] Setup Terratest (`tests/`)
   - [ ] Testes unitarios para modulos core (VPC, SG, S3)
+  - [ ] Testes unitarios para novos modulos (ECS, Lambda, DynamoDB)
   - [ ] Testes de integracao para compositions
   - [ ] Testes E2E para blueprints
 
@@ -55,7 +73,8 @@
 
 ## Melhorias Tecnicas
 
-<!-- Refactoring, performance, debito tecnico -->
+- [ ] Revisar e padronizar outputs `config` em todos os 52 modulos
+- [ ] Validar que todos os modulos Phase 7 seguem exatamente o mesmo pattern dos originais
 
 ---
 
@@ -74,3 +93,17 @@
 ## Arquivo
 
 <!-- Ideias descartadas ou ja implementadas -->
+
+### Implementado na Phase 7 (2026-02-06)
+- [x] AWS Backup module (same-region) — backup-vault + backup-plan
+- [x] ECS Fargate — ecr + ecs-cluster + ecs-service + vpc-endpoints
+- [x] Transit Gateway para multi-account networking
+- [x] Cross-region backup — backup-cross-region + backup-cross-account
+- [x] Serverless (Lambda, API Gateway, DynamoDB)
+- [x] Messaging (SNS, SQS, EventBridge)
+- [x] Security compliance (Security Hub, Config Rules, SSO Permission Set)
+- [x] Additional infrastructure (NLB, EFS, RDS Instance, Route53 Zones, IAM Role/Policy)
+- [x] New compositions (container-tier, serverless-tier, backup-stack, messaging-stack)
+- [x] Updated security-baseline with Security Hub + Config Rules
+- [x] Updated standalone-web-app with backup + alarm SNS
+- [x] Updated multi-account-foundation with SSO + Security Hub aggregation
