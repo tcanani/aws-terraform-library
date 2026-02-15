@@ -93,8 +93,9 @@ module "config_rules" {
   environment = var.environment
   tier        = var.tier
 
-  s3_bucket_name = var.config_s3_bucket_name
-  managed_rules  = var.config_managed_rules
+  s3_bucket_name   = var.config_s3_bucket_name
+  create_s3_bucket = var.config_s3_bucket_name == null
+  managed_rules    = var.config_managed_rules
 
   tags = local.tags
 }
