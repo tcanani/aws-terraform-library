@@ -41,8 +41,15 @@ variable "tier" {
 # -----------------------------------------------------------------------------
 
 variable "s3_bucket_name" {
-  description = "S3 bucket name for AWS Config delivery channel"
+  description = "S3 bucket name for AWS Config delivery channel (creates new if null)"
   type        = string
+  default     = null
+}
+
+variable "create_s3_bucket" {
+  description = "Create a new S3 bucket for Config delivery channel"
+  type        = bool
+  default     = false
 }
 
 variable "s3_key_prefix" {

@@ -3,6 +3,84 @@
 # =============================================================================
 
 # -----------------------------------------------------------------------------
+# S3 Bucket for Config Delivery (optional)
+# -----------------------------------------------------------------------------
+
+resource "aws_s3_bucket" "config" {
+  count = local.create_s3_bucket ? 1 : 0
+
+  bucket        = local.bucket_name
+  force_destroy = var.environment != "production"
+
+  tags = merge(local.tags, {
+    Name = local.bucket_name
+  })
+}
+
+resource "aws_s3_bucket_versioning" "config" {
+  count = local.create_s3_bucket ? 1 : 0
+
+  bucket = aws_s3_bucket.config[0].id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "config" {
+  count = local.create_s3_bucket ? 1 : 0
+
+  bucket = aws_s3_bucket.config[0].id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "config" {
+  count = local.create_s3_bucket ? 1 : 0
+
+  bucket = aws_s3_bucket.config[0].id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_policy" "config" {
+  count = local.create_s3_bucket ? 1 : 0
+
+  bucket = aws_s3_bucket.config[0].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "AWSConfigBucketPermissionsCheck"
+        Effect    = "Allow"
+        Principal = { Service = "config.amazonaws.com" }
+        Action    = "s3:GetBucketAcl"
+        Resource  = aws_s3_bucket.config[0].arn
+      },
+      {
+        Sid       = "AWSConfigBucketDelivery"
+        Effect    = "Allow"
+        Principal = { Service = "config.amazonaws.com" }
+        Action    = "s3:PutObject"
+        Resource  = "${aws_s3_bucket.config[0].arn}/*"
+        Condition = {
+          StringEquals = {
+            "s3:x-amz-acl" = "bucket-owner-full-control"
+          }
+        }
+      }
+    ]
+  })
+}
+
+# -----------------------------------------------------------------------------
 # IAM Role for AWS Config
 # -----------------------------------------------------------------------------
 
@@ -48,8 +126,8 @@ resource "aws_iam_role_policy" "config_s3" {
           "s3:GetBucketAcl",
         ]
         Resource = [
-          "arn:${local.partition}:s3:::${var.s3_bucket_name}",
-          "arn:${local.partition}:s3:::${var.s3_bucket_name}/*",
+          "arn:${local.partition}:s3:::${local.resolved_bucket_name}",
+          "arn:${local.partition}:s3:::${local.resolved_bucket_name}/*",
         ]
       }
     ]
@@ -76,7 +154,7 @@ resource "aws_config_configuration_recorder" "this" {
 
 resource "aws_config_delivery_channel" "this" {
   name           = "${local.name_prefix}-delivery"
-  s3_bucket_name = var.s3_bucket_name
+  s3_bucket_name = local.resolved_bucket_name
   s3_key_prefix  = var.s3_key_prefix
   sns_topic_arn  = var.sns_topic_arn
 

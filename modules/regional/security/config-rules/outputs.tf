@@ -33,6 +33,7 @@ output "config" {
       { for k, v in aws_config_config_rule.this : k => v.arn },
       { for k, v in aws_config_organization_managed_rule.this : k => v.arn },
     )
+    s3_bucket_name     = local.resolved_bucket_name
     iam_role_arn       = local.iam_role_arn
     delivery_frequency = local.delivery_frequency
     tier               = var.tier
