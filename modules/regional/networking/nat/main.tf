@@ -48,9 +48,9 @@ resource "aws_nat_gateway" "this" {
 resource "aws_route" "private_nat" {
   for_each = var.enabled ? local.private_rt_to_nat : {}
 
-  route_table_id         = each.key
+  route_table_id         = each.value.route_table_id
   destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = aws_nat_gateway.this[each.value].id
+  nat_gateway_id         = aws_nat_gateway.this[each.value.nat_index].id
 }
 
 # -----------------------------------------------------------------------------
@@ -60,7 +60,7 @@ resource "aws_route" "private_nat" {
 resource "aws_route" "data_nat" {
   for_each = var.enabled && var.enable_data_subnet_nat ? local.data_rt_to_nat : {}
 
-  route_table_id         = each.key
+  route_table_id         = each.value.route_table_id
   destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = aws_nat_gateway.this[each.value].id
+  nat_gateway_id         = aws_nat_gateway.this[each.value.nat_index].id
 }

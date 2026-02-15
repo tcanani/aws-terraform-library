@@ -41,7 +41,7 @@ locals {
     for key, config in var.log_groups : key => {
       name              = config.name_suffix != null ? "${local.name_prefix}/${config.name_suffix}" : "${local.name_prefix}/${key}"
       retention_in_days = coalesce(config.retention_in_days, local.retention_in_days)
-      kms_key_id        = coalesce(config.kms_key_id, var.kms_key_id)
+      kms_key_id        = try(coalesce(config.kms_key_id, var.kms_key_id), null)
       skip_destroy      = config.skip_destroy
       tags              = config.tags
     }

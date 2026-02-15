@@ -70,7 +70,7 @@ output "private_route_table_ids" {
 
 output "nat_gateway_ids" {
   description = "NAT Gateway IDs"
-  value       = module.nat.nat_gateway_ids
+  value       = module.nat.ids
 }
 
 output "nat_public_ips" {

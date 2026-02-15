@@ -64,7 +64,10 @@ locals {
   # ---------------------------------------------------------------------------
   # Listener Rule
   # ---------------------------------------------------------------------------
-  create_listener_rule = var.listener_arn != null && var.listener_rule_conditions != null
+  # Only use plan-time-known values for count/for_each conditions.
+  # var.listener_rule_conditions is always a literal; var.listener_arn may be
+  # a resource attribute unknown at plan time.
+  create_listener_rule = var.listener_rule_conditions != null
 
   has_path_pattern = local.create_listener_rule && length(var.listener_rule_conditions.path_patterns) > 0
   has_host_header  = local.create_listener_rule && length(var.listener_rule_conditions.host_headers) > 0

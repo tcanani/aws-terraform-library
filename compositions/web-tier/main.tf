@@ -58,9 +58,11 @@ module "target_group" {
   stickiness_duration = var.stickiness_duration
 
   # Listener rule
-  alb_listener_arn = var.certificate_arn != null ? module.alb.https_listener_arn : module.alb.http_listener_arn
-  priority         = 100
-  path_patterns    = ["/*"]
+  listener_arn           = var.certificate_arn != null ? module.alb.https_listener_arn : module.alb.http_listener_arn
+  listener_rule_priority = 100
+  listener_rule_conditions = {
+    path_patterns = ["/*"]
+  }
 
   tags = local.tags
 }
@@ -100,18 +102,11 @@ module "asg" {
   root_volume_size = var.root_volume_size
 
   # Spot instances
-  enable_mixed_instances = var.enable_spot_instances
-  spot_instance_types    = var.spot_instance_types
-  on_demand_percentage   = var.on_demand_percentage
+  enable_spot          = var.enable_spot_instances
+  on_demand_percentage = var.on_demand_percentage
 
   # IAM
-  iam_instance_profile = var.iam_instance_profile
-
-  # Scaling policies
-  enable_cpu_scaling = var.enable_cpu_scaling
-  cpu_target_value   = var.cpu_target_value
-  scale_in_cooldown  = var.scale_in_cooldown
-  scale_out_cooldown = var.scale_out_cooldown
+  iam_instance_profile_arn = var.iam_instance_profile
 
   tags = local.tags
 }

@@ -52,20 +52,26 @@ locals {
 
   private_rt_to_nat = {
     for i, rt_id in var.private_route_table_ids :
-    rt_id => (
-      local.strategy == "single" ? 0 :
-      local.strategy == "ha" ? i % local.nat_count :
-      i # per_az: 1:1 mapping
-    )
+    tostring(i) => {
+      route_table_id = rt_id
+      nat_index = (
+        local.strategy == "single" ? 0 :
+        local.strategy == "ha" ? i % local.nat_count :
+        i # per_az: 1:1 mapping
+      )
+    }
   }
 
   data_rt_to_nat = var.enable_data_subnet_nat ? {
     for i, rt_id in var.data_route_table_ids :
-    rt_id => (
-      local.strategy == "single" ? 0 :
-      local.strategy == "ha" ? i % local.nat_count :
-      i # per_az: 1:1 mapping
-    )
+    tostring(i) => {
+      route_table_id = rt_id
+      nat_index = (
+        local.strategy == "single" ? 0 :
+        local.strategy == "ha" ? i % local.nat_count :
+        i # per_az: 1:1 mapping
+      )
+    }
   } : {}
 
   # ---------------------------------------------------------------------------
