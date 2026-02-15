@@ -9,7 +9,7 @@ locals {
   # Naming
   # ---------------------------------------------------------------------------
   dashboard_name = "${var.name}-${var.environment}"
-  region         = data.aws_region.current.name
+  region         = data.aws_region.current.id
 
   # ---------------------------------------------------------------------------
   # Widget Row Positioning
@@ -31,7 +31,10 @@ locals {
   # ---------------------------------------------------------------------------
   # ALB Widgets
   # ---------------------------------------------------------------------------
-  alb_widgets = var.alb_config.enabled && var.alb_config.alb_arn_suffix != null ? [
+  # Using flatten + range pattern to avoid "Inconsistent conditional result
+  # types" errors. range(1) iterates once (creates widgets), range(0) iterates
+  # zero times (creates empty list). No type mismatch.
+  alb_widgets = flatten([for _ in range(var.alb_config.enabled && var.alb_config.alb_arn_suffix != null ? 1 : 0) : [
     {
       type   = "metric"
       x      = 0
@@ -79,12 +82,12 @@ locals {
         view = "timeSeries"
       }
     }
-  ] : []
+  ]])
 
   # ---------------------------------------------------------------------------
   # EC2/ASG Widgets
   # ---------------------------------------------------------------------------
-  ec2_widgets = var.ec2_config.enabled && var.ec2_config.autoscaling_group_name != null ? [
+  ec2_widgets = flatten([for _ in range(var.ec2_config.enabled && var.ec2_config.autoscaling_group_name != null ? 1 : 0) : [
     {
       type   = "metric"
       x      = 0
@@ -138,7 +141,7 @@ locals {
         view = "timeSeries"
       }
     }
-  ] : []
+  ]])
 
   # ---------------------------------------------------------------------------
   # RDS Widgets
@@ -146,7 +149,7 @@ locals {
   rds_dimension_name  = var.rds_config.db_cluster_identifier != null ? "DBClusterIdentifier" : "DBInstanceIdentifier"
   rds_dimension_value = coalesce(var.rds_config.db_cluster_identifier, var.rds_config.db_instance_identifier, "")
 
-  rds_widgets = var.rds_config.enabled && local.rds_dimension_value != "" ? [
+  rds_widgets = flatten([for _ in range(var.rds_config.enabled && local.rds_dimension_value != "" ? 1 : 0) : [
     {
       type   = "metric"
       x      = 0
@@ -198,12 +201,12 @@ locals {
         view = "timeSeries"
       }
     }
-  ] : []
+  ]])
 
   # ---------------------------------------------------------------------------
   # ElastiCache Widgets
   # ---------------------------------------------------------------------------
-  elasticache_widgets = var.elasticache_config.enabled && var.elasticache_config.replication_group_id != null ? [
+  elasticache_widgets = flatten([for _ in range(var.elasticache_config.enabled && var.elasticache_config.replication_group_id != null ? 1 : 0) : [
     {
       type   = "metric"
       x      = 0
@@ -255,7 +258,7 @@ locals {
         view = "timeSeries"
       }
     }
-  ] : []
+  ]])
 
   # ---------------------------------------------------------------------------
   # Combine All Widgets

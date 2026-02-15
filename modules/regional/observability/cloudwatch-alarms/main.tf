@@ -73,7 +73,7 @@ resource "aws_cloudwatch_metric_alarm" "alb_response_time" {
 resource "aws_cloudwatch_metric_alarm" "alb_unhealthy_hosts" {
   for_each = {
     for k, v in var.alb_alarms : k => v
-    if v.target_group_arn_suffix != null && (v.unhealthy_host_threshold != null || local.tier_config.alb_unhealthy_host_threshold != null)
+    if v.unhealthy_host_threshold != null || local.tier_config.alb_unhealthy_host_threshold != null
   }
 
   alarm_name          = "${local.name_prefix}-alb-${each.key}-unhealthy-hosts"

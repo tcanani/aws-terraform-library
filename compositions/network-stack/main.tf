@@ -15,8 +15,8 @@ module "vpc" {
   environment = var.environment
   tier        = var.tier
 
-  vpc_cidr           = var.vpc_cidr
-  availability_zones = local.availability_zones
+  cidr_block = var.vpc_cidr
+  azs        = local.availability_zones
 
   enable_dns_hostnames = var.enable_dns_hostnames
   enable_dns_support   = var.enable_dns_support
@@ -38,9 +38,8 @@ module "nat" {
   environment = var.environment
   tier        = var.tier
 
-  vpc_id             = module.vpc.id
-  public_subnet_ids  = module.vpc.public_subnet_ids
-  private_subnet_ids = module.vpc.private_subnet_ids
+  vpc_id            = module.vpc.id
+  public_subnet_ids = module.vpc.public_subnet_ids
 
   strategy = local.nat_strategy
 
@@ -63,9 +62,8 @@ module "alb_sg" {
   tier        = var.tier
 
   vpc_id      = module.vpc.id
-  name_suffix = "alb"
+  type        = "alb"
   description = "Security group for ALB"
-  preset_type = "alb"
 
   tags = local.tags
 }
@@ -83,12 +81,11 @@ module "app_sg" {
   tier        = var.tier
 
   vpc_id      = module.vpc.id
-  name_suffix = "app"
+  type        = "app"
   description = "Security group for application servers"
-  preset_type = "app"
 
   # Allow traffic from ALB
-  preset_source_security_group_id = var.create_alb_security_group ? module.alb_sg[0].id : null
+  source_security_group_ids = var.create_alb_security_group ? [module.alb_sg[0].id] : []
 
   tags = local.tags
 }
@@ -106,12 +103,11 @@ module "database_sg" {
   tier        = var.tier
 
   vpc_id      = module.vpc.id
-  name_suffix = "database"
+  type        = "database"
   description = "Security group for databases"
-  preset_type = "database"
 
   # Allow traffic from application servers
-  preset_source_security_group_id = var.create_app_security_group ? module.app_sg[0].id : null
+  source_security_group_ids = var.create_app_security_group ? [module.app_sg[0].id] : []
 
   tags = local.tags
 }
@@ -129,12 +125,11 @@ module "cache_sg" {
   tier        = var.tier
 
   vpc_id      = module.vpc.id
-  name_suffix = "cache"
+  type        = "cache"
   description = "Security group for cache (Redis/Memcached)"
-  preset_type = "cache"
 
   # Allow traffic from application servers
-  preset_source_security_group_id = var.create_app_security_group ? module.app_sg[0].id : null
+  source_security_group_ids = var.create_app_security_group ? [module.app_sg[0].id] : []
 
   tags = local.tags
 }
@@ -152,11 +147,10 @@ module "bastion_sg" {
   tier        = var.tier
 
   vpc_id      = module.vpc.id
-  name_suffix = "bastion"
+  type        = "bastion"
   description = "Security group for bastion host"
-  preset_type = "bastion"
 
-  preset_allowed_cidrs = var.bastion_allowed_cidrs
+  allowed_cidr_blocks = var.bastion_allowed_cidrs
 
   tags = local.tags
 }

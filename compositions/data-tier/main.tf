@@ -27,7 +27,7 @@ module "database" {
   master_password = var.database_master_password
 
   # Mode: serverless or provisioned
-  serverless     = local.database_serverless
+  engine_mode    = local.database_serverless ? "serverless" : "provisioned"
   instance_class = var.database_instance_class
   instance_count = local.database_instance_count
 
