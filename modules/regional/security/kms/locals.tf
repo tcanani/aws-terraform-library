@@ -107,7 +107,7 @@ locals {
           }
         ] : [],
         # Key users
-        length(var.key_users) > 0 ? [
+        flatten([for _ in range(length(var.key_users) > 0 ? 1 : 0) : [
           {
             Sid    = "AllowKeyUsage"
             Effect = "Allow"
@@ -141,7 +141,7 @@ locals {
               }
             }
           }
-        ] : [],
+        ]]),
         # Service users
         length(var.key_service_users) > 0 ? [
           {

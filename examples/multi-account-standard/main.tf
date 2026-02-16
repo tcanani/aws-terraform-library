@@ -54,22 +54,24 @@ module "foundation" {
   tier        = "standard"
 
   # Organization accounts
+  # Note: ou_name must match the OU keys defined by the tier.
+  # Standard tier creates: security, shared, workloads
   accounts = {
     security = {
       email   = "aws-security@acme.com"
-      ou_name = "Security"
+      ou_name = "security"
     }
     shared = {
       email   = "aws-shared@acme.com"
-      ou_name = "Infrastructure"
+      ou_name = "shared"
     }
     workload-dev = {
       email   = "aws-dev@acme.com"
-      ou_name = "Workloads"
+      ou_name = "workloads"
     }
     workload-prod = {
       email   = "aws-prod@acme.com"
-      ou_name = "Workloads"
+      ou_name = "workloads"
     }
   }
 
