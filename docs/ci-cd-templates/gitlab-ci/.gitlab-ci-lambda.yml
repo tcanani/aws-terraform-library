@@ -1,0 +1,50 @@
+# GitLab CI - Deploy Lambda Function
+# Prerequisites: OIDC role with Lambda permissions, AWS_ROLE_ARN CI/CD variable
+
+stages:
+  - build
+  - deploy
+
+variables:
+  AWS_REGION: us-east-1
+  FUNCTION_NAME: myapp-production-function
+
+.aws-auth:
+  image: amazon/aws-cli:latest
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: https://gitlab.com
+  before_script:
+    - >
+      export $(printf "AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s"
+      $(aws sts assume-role-with-web-identity
+      --role-arn $AWS_ROLE_ARN
+      --role-session-name "gitlab-${CI_PROJECT_ID}-${CI_PIPELINE_ID}"
+      --web-identity-token $GITLAB_OIDC_TOKEN
+      --duration-seconds 3600
+      --query "Credentials.[AccessKeyId,SecretAccessKey,SessionToken]"
+      --output text))
+
+build:
+  stage: build
+  image: python:3.12-slim
+  script:
+    - cd src
+    - pip install -r requirements.txt -t .
+    - zip -r ../function.zip .
+  artifacts:
+    paths:
+      - function.zip
+    expire_in: 1 hour
+
+deploy:
+  stage: deploy
+  extends: .aws-auth
+  only:
+    - main
+  script:
+    - |
+      aws lambda update-function-code \
+        --function-name $FUNCTION_NAME \
+        --zip-file fileb://function.zip
+    - aws lambda wait function-updated --function-name $FUNCTION_NAME
