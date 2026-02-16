@@ -11,6 +11,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      az_count     = 1
+      nat_strategy = "none"
+    }
     starter = {
       az_count     = 2
       nat_strategy = "single"

@@ -7,6 +7,12 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      recovery_window_in_days = 0
+      rotation_enabled        = false
+      rotation_days           = 30
+      replica_regions         = []
+    }
     starter = {
       recovery_window_in_days = 7
       rotation_enabled        = false

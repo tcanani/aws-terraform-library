@@ -7,6 +7,9 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      strategy = "none"
+    }
     starter = {
       strategy = "single"
     }
@@ -37,6 +40,7 @@ locals {
   az_count = length(var.public_subnet_ids)
 
   nat_count = var.enabled ? (
+    local.strategy == "none" ? 0 :
     local.strategy == "single" ? 1 :
     local.strategy == "ha" ? min(2, local.az_count) :
     local.az_count # per_az

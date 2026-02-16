@@ -7,6 +7,16 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      billing_mode          = "PAY_PER_REQUEST"
+      enable_pitr           = false
+      enable_encryption     = false
+      enable_autoscaling    = false
+      autoscaling_min_read  = 5
+      autoscaling_max_read  = 100
+      autoscaling_min_write = 5
+      autoscaling_max_write = 100
+    }
     starter = {
       billing_mode          = "PAY_PER_REQUEST"
       enable_pitr           = false

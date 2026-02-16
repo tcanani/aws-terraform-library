@@ -7,6 +7,16 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      aws_service_access_principals = [
+        "cloudtrail.amazonaws.com",
+      ]
+      enabled_policy_types = ["SERVICE_CONTROL_POLICY"]
+      deny_root_access     = false
+      organizational_units = {
+        workloads = { parent_name = null }
+      }
+    }
     starter = {
       aws_service_access_principals = [
         "cloudtrail.amazonaws.com",

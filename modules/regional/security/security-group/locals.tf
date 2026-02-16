@@ -7,6 +7,9 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      allow_all_egress = true
+    }
     starter = {
       allow_all_egress = true
     }

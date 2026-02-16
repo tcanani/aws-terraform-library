@@ -7,6 +7,12 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      memory_size  = 128
+      timeout      = 30
+      tracing_mode = "PassThrough"
+      vpc_enabled  = false
+    }
     starter = {
       memory_size  = 128
       timeout      = 30

@@ -22,6 +22,12 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      standards = [
+        local.standard_arns.aws_foundational,
+      ]
+      enable_finding_aggregator = false
+    }
     starter = {
       standards = [
         local.standard_arns.aws_foundational,

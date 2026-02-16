@@ -7,6 +7,16 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      node_type                  = "cache.t3.micro"
+      num_cache_nodes            = 1
+      cluster_mode_enabled       = false
+      num_node_groups            = 1
+      replicas_per_node_group    = 0
+      multi_az_enabled           = false
+      automatic_failover_enabled = false
+      snapshot_retention_limit   = 0
+    }
     starter = {
       node_type                  = "cache.t3.micro"
       num_cache_nodes            = 1

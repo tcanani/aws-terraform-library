@@ -87,6 +87,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      delivery_frequency = "TwentyFour_Hours"
+      managed_rules      = local.core_rules
+    }
     starter = {
       delivery_frequency = "TwentyFour_Hours"
       managed_rules      = local.core_rules
@@ -129,8 +133,8 @@ locals {
   iam_role_arn = var.create_iam_role ? aws_iam_role.config[0].arn : var.iam_role_arn
 
   # S3
-  create_s3_bucket    = var.create_s3_bucket || var.s3_bucket_name == null
-  bucket_name         = "${var.name}-${var.environment}-config-${local.account_id}"
+  create_s3_bucket     = var.create_s3_bucket || var.s3_bucket_name == null
+  bucket_name          = "${var.name}-${var.environment}-config-${local.account_id}"
   resolved_bucket_name = local.create_s3_bucket ? aws_s3_bucket.config[0].id : var.s3_bucket_name
 
   # ---------------------------------------------------------------------------

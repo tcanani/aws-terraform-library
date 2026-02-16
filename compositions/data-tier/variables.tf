@@ -46,8 +46,8 @@ variable "tier" {
   default     = "standard"
 
   validation {
-    condition     = var.tier == null || contains(["starter", "standard", "enterprise"], var.tier)
-    error_message = "Tier must be one of: starter, standard, enterprise, or null for custom"
+    condition     = var.tier == null || contains(["free", "starter", "standard", "enterprise"], var.tier)
+    error_message = "Tier must be one of: free, starter, standard, enterprise, or null for custom"
   }
 }
 

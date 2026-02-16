@@ -10,6 +10,13 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      encryption_type                    = "SSE-S3"
+      enable_access_logging              = false
+      noncurrent_version_expiration_days = 0
+      enable_dynamodb_pitr               = false
+      enable_deletion_protection         = false
+    }
     starter = {
       encryption_type                    = "SSE-S3"
       enable_access_logging              = false

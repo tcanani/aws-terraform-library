@@ -7,6 +7,12 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      enable_access_logs     = false
+      auto_deploy            = true
+      throttling_burst_limit = 10
+      throttling_rate_limit  = 20
+    }
     starter = {
       enable_access_logs     = false
       auto_deploy            = true

@@ -46,8 +46,8 @@ variable "tier" {
   default     = null
 
   validation {
-    condition     = var.tier == null || contains(["starter", "standard", "enterprise"], var.tier)
-    error_message = "Tier must be one of: starter, standard, enterprise, or null for custom"
+    condition     = var.tier == null || contains(["free", "starter", "standard", "enterprise"], var.tier)
+    error_message = "Tier must be one of: free, starter, standard, enterprise, or null for custom"
   }
 }
 
@@ -61,8 +61,8 @@ variable "strategy" {
   default     = null
 
   validation {
-    condition     = var.strategy == null || contains(["single", "ha", "per_az"], var.strategy)
-    error_message = "strategy must be one of: single, ha, per_az"
+    condition     = var.strategy == null || contains(["none", "single", "ha", "per_az"], var.strategy)
+    error_message = "strategy must be one of: none, single, ha, per_az"
   }
 }
 

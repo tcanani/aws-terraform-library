@@ -7,6 +7,9 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      session_duration = "PT1H"
+    }
     starter = {
       session_duration = "PT1H"
     }

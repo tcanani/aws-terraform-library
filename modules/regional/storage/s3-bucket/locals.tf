@@ -7,6 +7,13 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      versioning_enabled          = false
+      intelligent_tiering_enabled = false
+      access_logging_enabled      = false
+      replication_enabled         = false
+      object_lock_enabled         = false
+    }
     starter = {
       versioning_enabled          = false
       intelligent_tiering_enabled = false

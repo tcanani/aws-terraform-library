@@ -7,6 +7,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      kms_encryption = false
+      fifo_topic     = false
+    }
     starter = {
       kms_encryption = false
       fifo_topic     = false

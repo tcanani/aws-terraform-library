@@ -7,6 +7,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      max_session_duration  = 3600
+      force_detach_policies = true
+    }
     starter = {
       max_session_duration  = 3600
       force_detach_policies = true

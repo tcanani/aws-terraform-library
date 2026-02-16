@@ -7,6 +7,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      enable_query_logging     = false
+      query_log_retention_days = 1
+    }
     starter = {
       enable_query_logging     = false
       query_log_retention_days = 7

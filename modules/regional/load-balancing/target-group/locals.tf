@@ -7,6 +7,13 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      health_check_interval = 30
+      health_check_timeout  = 10
+      healthy_threshold     = 2
+      unhealthy_threshold   = 3
+      deregistration_delay  = 30
+    }
     starter = {
       health_check_interval = 30
       health_check_timeout  = 10
