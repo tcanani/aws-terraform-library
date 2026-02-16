@@ -265,6 +265,43 @@ iam:
     session_duration: "PT4H"
 
 # -----------------------------------------------------------------------------
+# Kubernetes (EKS)
+# -----------------------------------------------------------------------------
+kubernetes:
+  enabled: true
+  kubernetes_version: "1.32"
+  endpoint_public_access: true
+  endpoint_private_access: true
+  log_types: ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+  secrets_encryption: true
+  node_groups:
+    instance_types: ["t3.large", "m5.large"]
+    desired_size: 2
+    min_size: 2
+    max_size: 6
+    disk_size: 50
+  fargate: false
+  addons: ["vpc-cni", "coredns", "kube-proxy", "aws-ebs-csi-driver"]
+  vpc_endpoints: true
+
+# -----------------------------------------------------------------------------
+# CI/CD
+# -----------------------------------------------------------------------------
+cicd:
+  codebuild:
+    compute_type: "BUILD_GENERAL1_MEDIUM"
+    timeout: 120
+    privileged_mode: true
+    concurrent_limit: 5
+  codepipeline:
+    enabled: true
+    pipeline_type: "V2"
+  codedeploy:
+    enabled: true
+    deployment_type: "BLUE_GREEN"
+    auto_rollback: true
+
+# -----------------------------------------------------------------------------
 # Multi-Region
 # -----------------------------------------------------------------------------
 multi_region:

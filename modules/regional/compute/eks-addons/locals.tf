@@ -1,0 +1,154 @@
+# =============================================================================
+# EKS Addons Module - Locals (Tier Resolution)
+# =============================================================================
+
+locals {
+  # ---------------------------------------------------------------------------
+  # Tier Defaults
+  # ---------------------------------------------------------------------------
+  tier_defaults = {
+    free = {
+      addons = {}
+    }
+    starter = {
+      addons = {
+        vpc-cni = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+        coredns = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+        kube-proxy = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+      }
+    }
+    standard = {
+      addons = {
+        vpc-cni = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+        coredns = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+        kube-proxy = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+        aws-ebs-csi-driver = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+      }
+    }
+    enterprise = {
+      addons = {
+        vpc-cni = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+        coredns = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+        kube-proxy = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+        aws-ebs-csi-driver = {
+          resolve_conflicts_on_create = "OVERWRITE"
+          resolve_conflicts_on_update = "OVERWRITE"
+          addon_version               = null
+          service_account_role_arn    = null
+          configuration_values        = null
+        }
+      }
+    }
+  }
+
+  defaults = {
+    addons = {
+      vpc-cni = {
+        resolve_conflicts_on_create = "OVERWRITE"
+        resolve_conflicts_on_update = "OVERWRITE"
+        addon_version               = null
+        service_account_role_arn    = null
+        configuration_values        = null
+      }
+      coredns = {
+        resolve_conflicts_on_create = "OVERWRITE"
+        resolve_conflicts_on_update = "OVERWRITE"
+        addon_version               = null
+        service_account_role_arn    = null
+        configuration_values        = null
+      }
+      kube-proxy = {
+        resolve_conflicts_on_create = "OVERWRITE"
+        resolve_conflicts_on_update = "OVERWRITE"
+        addon_version               = null
+        service_account_role_arn    = null
+        configuration_values        = null
+      }
+    }
+  }
+
+  tier_config = var.tier != null ? local.tier_defaults[var.tier] : local.defaults
+
+  # ---------------------------------------------------------------------------
+  # Resolved Configuration
+  # ---------------------------------------------------------------------------
+  addons = var.addons != null ? var.addons : local.tier_config.addons
+
+  # ---------------------------------------------------------------------------
+  # Naming
+  # ---------------------------------------------------------------------------
+  name_prefix = "${var.name}-${var.environment}"
+
+  # ---------------------------------------------------------------------------
+  # Tags
+  # ---------------------------------------------------------------------------
+  default_tags = {
+    Project     = var.name
+    Environment = var.environment
+    ManagedBy   = "terraform"
+    Module      = "eks-addons"
+    Tier        = var.tier != null ? var.tier : "custom"
+  }
+
+  tags = merge(local.default_tags, var.tags)
+}

@@ -354,3 +354,43 @@ additional_storage:
 iam:
   sso_permission_set:
     session_duration: "PT8H"
+
+# -----------------------------------------------------------------------------
+# Kubernetes (EKS)
+# -----------------------------------------------------------------------------
+kubernetes:
+  enabled: true
+  kubernetes_version: "1.32"
+  endpoint_public_access: false
+  endpoint_private_access: true
+  log_types: ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+  secrets_encryption: true
+  node_groups:
+    instance_types: ["m5.xlarge", "c5.xlarge"]
+    desired_size: 3
+    min_size: 3
+    max_size: 10
+    disk_size: 100
+  fargate: true
+  addons: ["vpc-cni", "coredns", "kube-proxy", "aws-ebs-csi-driver"]
+  vpc_endpoints: true
+
+# -----------------------------------------------------------------------------
+# CI/CD
+# -----------------------------------------------------------------------------
+cicd:
+  codebuild:
+    compute_type: "BUILD_GENERAL1_LARGE"
+    timeout: 480
+    privileged_mode: true
+    concurrent_limit: 20
+    vpc_access: true
+  codepipeline:
+    enabled: true
+    pipeline_type: "V2"
+    kms_encryption: true
+  codedeploy:
+    enabled: true
+    deployment_type: "BLUE_GREEN"
+    auto_rollback: true
+    minimum_healthy: "75%"

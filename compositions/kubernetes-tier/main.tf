@@ -1,0 +1,129 @@
+# =============================================================================
+# Kubernetes Tier Composition - Main
+# =============================================================================
+# Combines: EKS Cluster, Node Group, Fargate Profile, IRSA, Addons, VPC Endpoints
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# EKS Cluster
+# -----------------------------------------------------------------------------
+
+module "eks_cluster" {
+  source = "../../modules/regional/compute/eks-cluster"
+  count  = local.enabled ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  kubernetes_version = var.kubernetes_version
+  subnet_ids         = var.subnet_ids
+  security_group_ids = var.security_group_ids
+
+  tags = local.tags
+}
+
+# -----------------------------------------------------------------------------
+# Node Group
+# -----------------------------------------------------------------------------
+
+module "node_group" {
+  source = "../../modules/regional/compute/eks-node-group"
+  count  = local.enabled && local.node_group_count > 0 ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  cluster_name = module.eks_cluster[0].name
+  subnet_ids   = var.subnet_ids
+
+  tags = local.tags
+}
+
+# -----------------------------------------------------------------------------
+# Fargate Profile
+# -----------------------------------------------------------------------------
+
+module "fargate_profile" {
+  source = "../../modules/regional/compute/eks-fargate-profile"
+  count  = local.enabled && local.enable_fargate ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  cluster_name = module.eks_cluster[0].name
+  subnet_ids   = var.subnet_ids
+  selectors    = var.fargate_selectors
+
+  tags = local.tags
+}
+
+# -----------------------------------------------------------------------------
+# IRSA for EBS CSI Driver
+# -----------------------------------------------------------------------------
+
+module "ebs_csi_irsa" {
+  source = "../../modules/global/iam/irsa"
+  count  = local.enabled && local.enable_addons && var.ebs_csi_irsa ? 1 : 0
+
+  name        = "${var.name}-ebs-csi"
+  environment = var.environment
+  tier        = var.tier
+
+  oidc_provider_arn = module.eks_cluster[0].oidc_provider_arn
+  oidc_provider_url = module.eks_cluster[0].oidc_provider_url
+
+  service_account_name      = "ebs-csi-controller-sa"
+  service_account_namespace = "kube-system"
+
+  managed_policy_arns = ["arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"]
+
+  tags = local.tags
+}
+
+# -----------------------------------------------------------------------------
+# EKS Addons
+# -----------------------------------------------------------------------------
+
+module "addons" {
+  source = "../../modules/regional/compute/eks-addons"
+  count  = local.enabled && local.enable_addons ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  cluster_name = module.eks_cluster[0].name
+  addons       = local.addons_with_irsa
+
+  tags = local.tags
+}
+
+# -----------------------------------------------------------------------------
+# VPC Endpoints
+# -----------------------------------------------------------------------------
+
+module "vpc_endpoints" {
+  source = "../../modules/regional/networking/vpc-endpoints"
+  count  = local.enabled && local.enable_vpc_endpoints ? 1 : 0
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  vpc_id     = var.vpc_id
+  subnet_ids = local.endpoint_subnet_ids
+
+  interface_endpoints = [
+    "ecr.api",
+    "ecr.dkr",
+    "logs",
+    "sts",
+  ]
+
+  gateway_endpoints = ["s3"]
+
+  tags = local.tags
+}

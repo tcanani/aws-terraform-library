@@ -236,6 +236,38 @@ iam:
     session_duration: "PT1H"
 
 # -----------------------------------------------------------------------------
+# Kubernetes (EKS)
+# -----------------------------------------------------------------------------
+kubernetes:
+  enabled: true
+  kubernetes_version: "1.32"
+  endpoint_public_access: true
+  endpoint_private_access: false
+  log_types: ["api", "audit"]
+  node_groups:
+    instance_types: ["t3.medium"]
+    desired_size: 2
+    min_size: 1
+    max_size: 3
+    disk_size: 20
+  fargate: false
+  addons: ["vpc-cni", "coredns", "kube-proxy"]
+
+# -----------------------------------------------------------------------------
+# CI/CD
+# -----------------------------------------------------------------------------
+cicd:
+  codebuild:
+    compute_type: "BUILD_GENERAL1_SMALL"
+    timeout: 60
+    privileged_mode: true
+  codepipeline:
+    enabled: true
+    pipeline_type: "V2"
+  codedeploy:
+    enabled: false
+
+# -----------------------------------------------------------------------------
 # Multi-Region
 # -----------------------------------------------------------------------------
 multi_region:

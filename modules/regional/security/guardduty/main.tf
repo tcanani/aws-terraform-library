@@ -43,6 +43,14 @@ resource "aws_guardduty_detector_feature" "runtime_monitoring" {
     name   = "EC2_AGENT_MANAGEMENT"
     status = "ENABLED"
   }
+
+  dynamic "additional_configuration" {
+    for_each = local.enable_eks_runtime_monitoring ? [1] : []
+    content {
+      name   = "EKS_ADDON_MANAGEMENT"
+      status = "ENABLED"
+    }
+  }
 }
 
 # -----------------------------------------------------------------------------

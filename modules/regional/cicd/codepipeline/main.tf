@@ -1,0 +1,238 @@
+# =============================================================================
+# CodePipeline Module - Main Resources
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# IAM Role
+# -----------------------------------------------------------------------------
+
+resource "aws_iam_role" "codepipeline" {
+  count = local.enabled ? 1 : 0
+
+  name = "${local.name_prefix}-codepipeline-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "codepipeline.amazonaws.com"
+        }
+      }
+    ]
+  })
+
+  tags = merge(local.tags, {
+    Name = "${local.name_prefix}-codepipeline-role"
+  })
+}
+
+resource "aws_iam_role_policy" "codepipeline" {
+  count = local.enabled ? 1 : 0
+
+  name = "${local.name_prefix}-codepipeline-policy"
+  role = aws_iam_role.codepipeline[0].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = concat(
+      [
+        {
+          Effect = "Allow"
+          Action = [
+            "s3:GetObject",
+            "s3:GetObjectVersion",
+            "s3:GetBucketVersioning",
+            "s3:PutObject",
+            "s3:PutObjectAcl"
+          ]
+          Resource = ["*"]
+        },
+        {
+          Effect = "Allow"
+          Action = [
+            "codebuild:BatchGetBuilds",
+            "codebuild:StartBuild",
+            "codebuild:StopBuild"
+          ]
+          Resource = ["*"]
+        },
+        {
+          Effect = "Allow"
+          Action = [
+            "codedeploy:CreateDeployment",
+            "codedeploy:GetApplication",
+            "codedeploy:GetApplicationRevision",
+            "codedeploy:GetDeployment",
+            "codedeploy:GetDeploymentConfig",
+            "codedeploy:RegisterApplicationRevision"
+          ]
+          Resource = ["*"]
+        },
+        {
+          Effect = "Allow"
+          Action = [
+            "ecs:DescribeServices",
+            "ecs:DescribeTaskDefinition",
+            "ecs:DescribeTasks",
+            "ecs:ListTasks",
+            "ecs:RegisterTaskDefinition",
+            "ecs:UpdateService"
+          ]
+          Resource = ["*"]
+        },
+        {
+          Effect = "Allow"
+          Action = [
+            "lambda:InvokeFunction",
+            "lambda:ListFunctions"
+          ]
+          Resource = ["*"]
+        },
+        {
+          Effect = "Allow"
+          Action = [
+            "sns:Publish"
+          ]
+          Resource = ["*"]
+        },
+        {
+          Effect = "Allow"
+          Action = [
+            "iam:PassRole"
+          ]
+          Resource = ["*"]
+          Condition = {
+            StringEqualsIfExists = {
+              "iam:PassedToService" = [
+                "ecs-tasks.amazonaws.com"
+              ]
+            }
+          }
+        }
+      ],
+      var.connection_arn != null ? [
+        {
+          Effect = "Allow"
+          Action = [
+            "codestar-connections:UseConnection"
+          ]
+          Resource = [var.connection_arn]
+        }
+      ] : [],
+      var.kms_key_arn != null ? [
+        {
+          Effect = "Allow"
+          Action = [
+            "kms:Decrypt",
+            "kms:Encrypt",
+            "kms:GenerateDataKey"
+          ]
+          Resource = [var.kms_key_arn]
+        }
+      ] : []
+    )
+  })
+}
+
+# -----------------------------------------------------------------------------
+# S3 Artifact Bucket (conditional)
+# -----------------------------------------------------------------------------
+
+resource "aws_s3_bucket" "artifacts" {
+  count = local.enabled && local.create_artifact_bucket ? 1 : 0
+
+  bucket = local.artifact_bucket_name
+
+  tags = merge(local.tags, {
+    Name = local.artifact_bucket_name
+  })
+}
+
+resource "aws_s3_bucket_versioning" "artifacts" {
+  count = local.enabled && local.create_artifact_bucket ? 1 : 0
+
+  bucket = aws_s3_bucket.artifacts[0].id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "artifacts" {
+  count = local.enabled && local.create_artifact_bucket ? 1 : 0
+
+  bucket = aws_s3_bucket.artifacts[0].id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = var.kms_key_arn != null ? "aws:kms" : "AES256"
+      kms_master_key_id = var.kms_key_arn
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "artifacts" {
+  count = local.enabled && local.create_artifact_bucket ? 1 : 0
+
+  bucket = aws_s3_bucket.artifacts[0].id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+# -----------------------------------------------------------------------------
+# CodePipeline
+# -----------------------------------------------------------------------------
+
+resource "aws_codepipeline" "this" {
+  count = local.enabled ? 1 : 0
+
+  name           = local.pipeline_name
+  role_arn       = aws_iam_role.codepipeline[0].arn
+  pipeline_type  = local.pipeline_type
+  execution_mode = local.execution_mode
+
+  artifact_store {
+    location = local.create_artifact_bucket ? aws_s3_bucket.artifacts[0].id : var.artifact_bucket_name
+    type     = "S3"
+
+    dynamic "encryption_key" {
+      for_each = var.kms_key_arn != null ? [1] : []
+      content {
+        id   = var.kms_key_arn
+        type = "KMS"
+      }
+    }
+  }
+
+  dynamic "stage" {
+    for_each = var.stages
+    content {
+      name = stage.value.name
+
+      dynamic "action" {
+        for_each = stage.value.actions
+        content {
+          name             = action.value.name
+          category         = action.value.category
+          owner            = action.value.owner
+          provider         = action.value.provider
+          version          = action.value.version
+          configuration    = action.value.configuration
+          input_artifacts  = action.value.input_artifacts
+          output_artifacts = action.value.output_artifacts
+          run_order        = action.value.run_order
+        }
+      }
+    }
+  }
+
+  tags = merge(local.tags, {
+    Name = local.pipeline_name
+  })
+}

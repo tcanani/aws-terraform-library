@@ -58,6 +58,12 @@ variable "enable_runtime_monitoring" {
   default     = null
 }
 
+variable "enable_eks_runtime_monitoring" {
+  description = "Enable EKS runtime monitoring (requires enable_runtime_monitoring)"
+  type        = bool
+  default     = null
+}
+
 variable "enable_lambda_protection" {
   description = "Enable Lambda function network activity monitoring"
   type        = bool
