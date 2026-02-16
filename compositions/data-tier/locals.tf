@@ -7,6 +7,12 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      database_serverless          = true
+      database_instance_count      = 1
+      database_deletion_protection = false
+      cache_cluster_mode           = false
+    }
     starter = {
       database_serverless          = true
       database_instance_count      = 1

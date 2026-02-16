@@ -7,6 +7,13 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      instance_type       = "t3.micro"
+      min_size            = 1
+      max_size            = 1
+      desired_capacity    = 1
+      deletion_protection = false
+    }
     starter = {
       instance_type       = "t3.micro"
       min_size            = 1

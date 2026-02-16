@@ -7,6 +7,13 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      performance_mode                       = "generalPurpose"
+      throughput_mode                        = "bursting"
+      enable_backup                          = false
+      lifecycle_policy_transition_to_ia      = null
+      lifecycle_policy_transition_to_primary = null
+    }
     starter = {
       performance_mode                       = "generalPurpose"
       throughput_mode                        = "bursting"

@@ -7,6 +7,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      create_custom_bus    = false
+      enable_cross_account = false
+    }
     starter = {
       create_custom_bus    = false
       enable_cross_account = false

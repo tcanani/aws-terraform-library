@@ -7,6 +7,15 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      is_multi_region               = false
+      enable_cloudwatch_logs        = false
+      cloudwatch_log_retention_days = 1
+      log_retention_days            = 1
+      enable_s3_data_events         = false
+      enable_lambda_data_events     = false
+      enable_insight_selectors      = false
+    }
     starter = {
       is_multi_region               = false
       enable_cloudwatch_logs        = false

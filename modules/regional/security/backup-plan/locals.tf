@@ -7,6 +7,12 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      schedule                 = "cron(0 5 * * ? *)"
+      delete_after_days        = 1
+      cold_storage_after_days  = null
+      enable_continuous_backup = false
+    }
     starter = {
       schedule                 = "cron(0 5 * * ? *)"
       delete_after_days        = 7

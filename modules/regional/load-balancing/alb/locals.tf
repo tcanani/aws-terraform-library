@@ -7,6 +7,12 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      idle_timeout               = 60
+      enable_deletion_protection = false
+      ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+      enable_access_logs         = false
+    }
     starter = {
       idle_timeout               = 60
       enable_deletion_protection = false

@@ -7,6 +7,18 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      engine_mode                           = "serverless"
+      serverless_min_capacity               = 0.5
+      serverless_max_capacity               = 1
+      instance_class                        = "db.t3.micro"
+      instance_count                        = 1
+      multi_az                              = false
+      backup_retention_period               = 1
+      deletion_protection                   = false
+      performance_insights_enabled          = false
+      performance_insights_retention_period = 7
+    }
     starter = {
       engine_mode                           = "serverless"
       serverless_min_capacity               = 0.5

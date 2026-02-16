@@ -7,6 +7,11 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      image_tag_mutability = "MUTABLE"
+      scan_on_push         = false
+      encryption_type      = "AES256"
+    }
     starter = {
       image_tag_mutability = "MUTABLE"
       scan_on_push         = false

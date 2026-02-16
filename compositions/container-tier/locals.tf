@@ -7,6 +7,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      desired_count      = 1
+      enable_autoscaling = false
+    }
     starter = {
       desired_count      = 1
       enable_autoscaling = false

@@ -7,6 +7,13 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      kms_encryption             = false
+      message_retention_seconds  = 86400 # 1 day
+      create_dlq                 = false
+      max_receive_count          = 3
+      visibility_timeout_seconds = 30
+    }
     starter = {
       kms_encryption             = false
       message_retention_seconds  = 345600 # 4 days

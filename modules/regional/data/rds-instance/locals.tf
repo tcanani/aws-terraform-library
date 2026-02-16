@@ -7,6 +7,16 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      instance_class               = "db.t3.micro"
+      allocated_storage            = 5
+      storage_type                 = "gp3"
+      iops                         = null
+      multi_az                     = false
+      backup_retention_period      = 1
+      deletion_protection          = false
+      performance_insights_enabled = false
+    }
     starter = {
       instance_class               = "db.t3.micro"
       allocated_storage            = 20

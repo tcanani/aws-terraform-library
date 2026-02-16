@@ -9,6 +9,15 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      cpu                    = 256
+      memory                 = 512
+      desired_count          = 1
+      enable_autoscaling     = false
+      min_count              = 1
+      max_count              = 1
+      enable_circuit_breaker = false
+    }
     starter = {
       cpu                    = 256
       memory                 = 512

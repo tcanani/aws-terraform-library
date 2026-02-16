@@ -7,6 +7,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      health_check_interval          = 30
+      health_check_failure_threshold = 3
+    }
     starter = {
       health_check_interval          = 30
       health_check_failure_threshold = 3

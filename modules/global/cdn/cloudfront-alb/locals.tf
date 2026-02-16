@@ -7,6 +7,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      price_class     = "PriceClass_100" # US, Canada, Europe only
+      logging_enabled = false
+    }
     starter = {
       price_class     = "PriceClass_100" # US, Canada, Europe only
       logging_enabled = false

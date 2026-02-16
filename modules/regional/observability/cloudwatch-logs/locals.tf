@@ -7,6 +7,9 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      retention_in_days = 1
+    }
     starter = {
       retention_in_days = 7
     }

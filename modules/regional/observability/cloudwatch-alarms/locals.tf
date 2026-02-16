@@ -7,6 +7,18 @@ locals {
   # Tier Defaults - Threshold presets
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      # Very lenient thresholds for free tier / development
+      alb_target_5xx_threshold          = 100
+      alb_response_time_threshold       = 5.0
+      alb_unhealthy_host_threshold      = 1
+      ec2_cpu_high_threshold            = 95
+      ec2_cpu_low_threshold             = 5
+      rds_cpu_high_threshold            = 95
+      rds_connections_threshold         = 200
+      elasticache_cpu_high_threshold    = 95
+      elasticache_memory_high_threshold = 95
+    }
     starter = {
       # More lenient thresholds for cost-sensitive environments
       alb_target_5xx_threshold          = 50

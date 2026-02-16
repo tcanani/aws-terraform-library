@@ -9,6 +9,10 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      gateway_endpoints   = ["s3", "dynamodb"]
+      interface_endpoints = []
+    }
     starter = {
       gateway_endpoints   = ["s3", "dynamodb"]
       interface_endpoints = []

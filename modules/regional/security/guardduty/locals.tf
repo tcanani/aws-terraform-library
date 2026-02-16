@@ -7,6 +7,13 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      enable_s3_protection         = false
+      enable_malware_protection    = false
+      enable_runtime_monitoring    = false
+      enable_lambda_protection     = false
+      finding_publishing_frequency = "SIX_HOURS"
+    }
     starter = {
       enable_s3_protection         = false
       enable_malware_protection    = false

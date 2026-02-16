@@ -7,6 +7,9 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
+    free = {
+      path = "/"
+    }
     starter = {
       path = "/"
     }
