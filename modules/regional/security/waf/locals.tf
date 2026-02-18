@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       enable_common_rules     = false
       enable_known_bad_inputs = false
       enable_sql_injection    = false

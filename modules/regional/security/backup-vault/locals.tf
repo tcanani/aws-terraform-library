@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       use_custom_kms      = false
       enable_vault_lock   = false
       min_retention_days  = 1

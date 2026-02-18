@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       kms_encryption             = false
       message_retention_seconds  = 86400 # 1 day
       create_dlq                 = false

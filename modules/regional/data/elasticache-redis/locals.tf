@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       node_type                  = "cache.t3.micro"
       num_cache_nodes            = 1
       cluster_mode_enabled       = false

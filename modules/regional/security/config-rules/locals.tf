@@ -87,7 +87,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       delivery_frequency = "TwentyFour_Hours"
       managed_rules      = local.core_rules
     }

@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       is_multi_region               = false
       enable_cloudwatch_logs        = false
       cloudwatch_log_retention_days = 1

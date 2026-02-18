@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       performance_mode                       = "generalPurpose"
       throughput_mode                        = "bursting"
       enable_backup                          = false

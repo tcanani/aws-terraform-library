@@ -34,14 +34,14 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       instance_types             = ["t3.micro"]
       min_size                   = 1
       max_size                   = 1
       enable_spot                = false
       on_demand_base_capacity    = 1
       enable_detailed_monitoring = false
-      root_volume_size           = 8
+      root_volume_size           = 30
       root_volume_type           = "gp3"
     }
     starter = {
@@ -51,7 +51,7 @@ locals {
       enable_spot                = false
       on_demand_base_capacity    = 1
       enable_detailed_monitoring = false
-      root_volume_size           = 20
+      root_volume_size           = 30
       root_volume_type           = "gp3"
     }
     standard = {

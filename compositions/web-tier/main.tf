@@ -1,7 +1,9 @@
 # =============================================================================
 # Web Tier Composition - Main
 # =============================================================================
-# Combines: ALB, Target Group, EC2 Auto Scaling Group
+# Combines: ALB, Target Group, EC2 (ASG or standalone instance)
+# - basic tier: standalone EC2 in public subnet with EIP
+# - starter/standard/enterprise: EC2 Auto Scaling Group in private subnets
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -68,11 +70,12 @@ module "target_group" {
 }
 
 # -----------------------------------------------------------------------------
-# EC2 Auto Scaling Group
+# EC2 Auto Scaling Group (starter/standard/enterprise)
 # -----------------------------------------------------------------------------
 
 module "asg" {
   source = "../../modules/regional/compute/ec2-asg"
+  count  = local.use_asg ? 1 : 0
 
   name        = var.name
   environment = var.environment
@@ -109,4 +112,48 @@ module "asg" {
   iam_instance_profile_arn = var.iam_instance_profile
 
   tags = local.tags
+}
+
+# -----------------------------------------------------------------------------
+# Standalone EC2 Instance (basic tier)
+# -----------------------------------------------------------------------------
+
+module "ec2" {
+  source = "../../modules/regional/compute/ec2-instance"
+  count  = local.use_asg ? 0 : 1
+
+  name        = var.name
+  environment = var.environment
+  tier        = var.tier
+
+  subnet_id          = local.ec2_subnet_id
+  security_group_ids = [var.app_security_group_id]
+
+  # AMI and instance type
+  ami_id        = var.ami_id
+  instance_type = local.instance_type
+  key_name      = var.key_name
+
+  # User data
+  user_data = var.user_data
+
+  # Root volume
+  root_volume_size = var.root_volume_size
+
+  # EIP — basic tier defaults to true
+  associate_eip = true
+
+  # IAM
+  iam_instance_profile_arn = var.iam_instance_profile
+
+  tags = local.tags
+}
+
+# Register standalone EC2 with target group
+resource "aws_lb_target_group_attachment" "ec2" {
+  count = local.use_asg ? 0 : 1
+
+  target_group_arn = module.target_group.arn
+  target_id        = module.ec2[0].id
+  port             = var.target_port
 }

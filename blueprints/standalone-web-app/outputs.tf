@@ -51,8 +51,18 @@ output "https_url" {
 }
 
 output "asg_name" {
-  description = "Auto Scaling Group name"
+  description = "Auto Scaling Group name (null when using standalone EC2)"
   value       = module.web.asg_name
+}
+
+output "ec2_instance_id" {
+  description = "EC2 instance ID (null when using ASG)"
+  value       = module.web.ec2_instance_id
+}
+
+output "ec2_public_ip" {
+  description = "EC2 public IP / EIP (null when using ASG)"
+  value       = module.web.ec2_public_ip
 }
 
 # -----------------------------------------------------------------------------

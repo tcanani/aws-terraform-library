@@ -181,6 +181,10 @@ module "alb" {
   subnet_ids         = module.vpc.public_subnet_ids
   security_group_ids = [module.alb_sg.id]
 
+  # Forward traffic to target group by default
+  default_action_type      = "forward"
+  default_target_group_arn = module.app_tg.arn
+
   # HTTPS requires certificate
   certificate_arn = var.certificate_arn
   enable_https    = var.certificate_arn != null
@@ -232,15 +236,16 @@ module "asg" {
 
   target_group_arns = [module.app_tg.arn]
 
-  # Example user data
+  # Example user data — Nginx on port 8080 (matches app_port and TG port)
   user_data = <<-EOF
     #!/bin/bash
-    yum update -y
-    yum install -y httpd
-    systemctl start httpd
-    systemctl enable httpd
-    echo "Hello from $(hostname)" > /var/www/html/index.html
-    echo "OK" > /var/www/html/health
+    yum install -y nginx
+    sed -i 's/listen\s*80;/listen 8080;/' /etc/nginx/nginx.conf
+    systemctl enable nginx
+    systemctl start nginx
+    echo "OK" > /usr/share/nginx/html/health
+    INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id)
+    echo "<h1>Hello from $INSTANCE_ID</h1>" > /usr/share/nginx/html/index.html
   EOF
 
   tags = {

@@ -56,9 +56,25 @@ variable "tier" {
   default     = "standard"
 
   validation {
-    condition     = var.tier == null || contains(["free", "starter", "standard", "enterprise"], var.tier)
-    error_message = "Tier must be one of: free, starter, standard, enterprise, or null for custom"
+    condition     = var.tier == null || contains(["basic", "starter", "standard", "enterprise"], var.tier)
+    error_message = "Tier must be one of: basic, starter, standard, enterprise, or null for custom"
   }
+}
+
+# -----------------------------------------------------------------------------
+# Compute Mode
+# -----------------------------------------------------------------------------
+
+variable "use_asg" {
+  description = "Use Auto Scaling Group (true) or standalone EC2 (false). If null, resolved by tier (basic=false, others=true)"
+  type        = bool
+  default     = null
+}
+
+variable "ec2_subnet_id" {
+  description = "Subnet ID for standalone EC2 (defaults to first public subnet). Only used when use_asg=false"
+  type        = string
+  default     = null
 }
 
 # -----------------------------------------------------------------------------
@@ -184,7 +200,7 @@ variable "user_data" {
 variable "root_volume_size" {
   description = "Root volume size in GB"
   type        = number
-  default     = 20
+  default     = 30
 }
 
 variable "enable_spot_instances" {

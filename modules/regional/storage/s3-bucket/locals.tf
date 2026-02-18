@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       versioning_enabled          = false
       intelligent_tiering_enabled = false
       access_logging_enabled      = false

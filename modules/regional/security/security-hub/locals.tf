@@ -22,7 +22,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       standards = [
         local.standard_arns.aws_foundational,
       ]

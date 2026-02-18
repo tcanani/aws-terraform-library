@@ -31,8 +31,8 @@ variable "tier" {
   default     = "standard"
 
   validation {
-    condition     = var.tier == null || contains(["free", "starter", "standard", "enterprise"], var.tier)
-    error_message = "Tier must be one of: free, starter, standard, enterprise, or null for custom"
+    condition     = var.tier == null || contains(["basic", "starter", "standard", "enterprise"], var.tier)
+    error_message = "Tier must be one of: basic, starter, standard, enterprise, or null for custom"
   }
 }
 
@@ -98,6 +98,12 @@ variable "flow_logs_retention_days" {
 # -----------------------------------------------------------------------------
 # Security Groups
 # -----------------------------------------------------------------------------
+
+variable "app_port" {
+  description = "Application port for the app security group ingress rule"
+  type        = number
+  default     = 80
+}
 
 variable "create_alb_security_group" {
   description = "Create ALB security group"

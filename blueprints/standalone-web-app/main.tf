@@ -21,6 +21,9 @@ module "network" {
   nat_strategy       = var.nat_strategy
   enable_flow_logs   = var.enable_flow_logs
 
+  # Application port (aligns SG with target group)
+  app_port = var.target_port
+
   # Security groups
   create_alb_security_group      = true
   create_app_security_group      = true
@@ -31,7 +34,7 @@ module "network" {
 }
 
 # -----------------------------------------------------------------------------
-# Web Tier (ALB + Target Group + ASG)
+# Web Tier (ALB + Target Group + EC2/ASG)
 # -----------------------------------------------------------------------------
 
 module "web" {
@@ -139,12 +142,12 @@ module "alarms" {
     }
   }
 
-  # EC2/ASG alarms
-  ec2_alarms = {
+  # EC2/ASG alarms (only when using ASG)
+  ec2_alarms = module.web.asg_name != null ? {
     web = {
       autoscaling_group_name = module.web.asg_name
     }
-  }
+  } : {}
 
   # RDS alarms
   rds_alarms = var.create_database ? {
@@ -182,7 +185,7 @@ module "dashboard" {
   }
 
   ec2_config = {
-    enabled                = true
+    enabled                = module.web.asg_name != null
     autoscaling_group_name = module.web.asg_name
   }
 

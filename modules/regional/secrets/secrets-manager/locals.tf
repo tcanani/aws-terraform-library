@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       recovery_window_in_days = 0
       rotation_enabled        = false
       rotation_days           = 30

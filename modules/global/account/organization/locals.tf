@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       aws_service_access_principals = [
         "cloudtrail.amazonaws.com",
       ]

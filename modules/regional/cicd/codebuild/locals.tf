@@ -10,7 +10,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       build_compute_type     = "BUILD_GENERAL1_SMALL"
       build_timeout          = 60
       queued_timeout         = 480

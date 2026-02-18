@@ -31,8 +31,8 @@ variable "tier" {
   default     = "standard"
 
   validation {
-    condition     = var.tier == null || contains(["free", "starter", "standard", "enterprise"], var.tier)
-    error_message = "Tier must be one of: free, starter, standard, enterprise, or null for custom"
+    condition     = var.tier == null || contains(["basic", "starter", "standard", "enterprise"], var.tier)
+    error_message = "Tier must be one of: basic, starter, standard, enterprise, or null for custom"
   }
 }
 
@@ -53,13 +53,13 @@ variable "availability_zones" {
 }
 
 variable "nat_strategy" {
-  description = "NAT strategy override: single, ha, per_az"
+  description = "NAT strategy override: none, single, ha, per_az"
   type        = string
   default     = null
 
   validation {
-    condition     = var.nat_strategy == null || contains(["single", "ha", "per_az"], var.nat_strategy)
-    error_message = "NAT strategy must be single, ha, or per_az"
+    condition     = var.nat_strategy == null || contains(["none", "single", "ha", "per_az"], var.nat_strategy)
+    error_message = "NAT strategy must be none, single, ha, or per_az"
   }
 }
 

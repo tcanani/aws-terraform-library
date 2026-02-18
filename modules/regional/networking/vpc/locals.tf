@@ -11,8 +11,8 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
-      az_count                 = 1
+    basic = {
+      az_count                 = 2
       enable_flow_logs         = false
       flow_logs_destination    = "s3"
       flow_logs_retention_days = 1

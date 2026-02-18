@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       instance_class               = "db.t3.micro"
       allocated_storage            = 5
       storage_type                 = "gp3"
