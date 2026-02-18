@@ -23,19 +23,19 @@ How real businesses map to infrastructure patterns using this library. Each exam
 
 **Who:** Developer with a personal site, static content, minimal traffic.
 
-**Tier:** Free
+**Tier:** Basic
 
 **What you deploy:**
 ```
-standalone-web-app (tier = "free")
+standalone-web-app (tier = "basic")
   create_database    = false
   create_cache       = false
   create_observability = false
 ```
 
-**Resources created (31):**
-- VPC (1 AZ, public subnets, no NAT)
-- ALB + 1x t3.micro (Auto Scaling Group min=max=1)
+**Resources created (41):**
+- VPC (2 AZs, public subnets, no NAT)
+- ALB + 1x standalone EC2 (t3.micro) with EIP — no ASG
 - Security groups (ALB + app)
 
 **Cost breakdown:**
@@ -43,12 +43,13 @@ standalone-web-app (tier = "free")
 |----------|---------|
 | ALB | ~$16 |
 | t3.micro | $0 (free tier year 1) / ~$7.60 |
+| EIP | ~$3.65 |
 | VPC | $0 |
-| **Total** | **~$16-24** |
+| **Total** | **~$20-27** |
 
-**Example:** `examples/standalone-free/`
+**Example:** `examples/standalone-basic/`
 
-**Upgrade path:** When traffic grows, change `tier = "starter"` to get 2 AZs + NAT + auto-scaling.
+**Upgrade path:** When traffic grows, change `tier = "starter"` to get NAT + auto-scaling (ASG replaces standalone EC2).
 
 ---
 
@@ -204,7 +205,7 @@ data-tier (create_cache = false)
 
 **Example:** `examples/lambda-api-gateway/` + `examples/dynamodb/`
 
-**Key insight:** Serverless can be cheaper than Free tier for low-traffic APIs. The cost scales with usage, not uptime.
+**Key insight:** Serverless can be cheaper than Basic tier for low-traffic APIs. The cost scales with usage, not uptime.
 
 ---
 
@@ -391,7 +392,7 @@ alb + target_group (wire to ECS service)
 What kind of project?
 |
 +-- Personal / learning / blog?
-|   +-- Free tier ($15-30/mo)
+|   +-- Basic tier ($35-45/mo)
 |
 +-- Business with users?
 |   |
@@ -416,12 +417,12 @@ What kind of project?
 ## Tier Upgrade Path
 
 ```
-Free ──> Starter ──> Standard ──> Enterprise
-$15       $200        $650         $2000+
+Basic ──> Starter ──> Standard ──> Enterprise
+$35        $200        $650         $2000+
 
 Change one line:
-  tier = "free"
-  tier = "starter"     # Adds: 2nd AZ, NAT, auto-scaling
+  tier = "basic"
+  tier = "starter"     # Adds: NAT, auto-scaling (ASG replaces standalone EC2)
   tier = "standard"    # Adds: Multi-AZ, HA NAT, larger instances, backups
   tier = "enterprise"  # Adds: KMS CMK, WAF, multi-region, full compliance
 ```
