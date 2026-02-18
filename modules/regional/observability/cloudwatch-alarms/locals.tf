@@ -8,7 +8,7 @@ locals {
   # ---------------------------------------------------------------------------
   tier_defaults = {
     basic = {
-      # Very lenient thresholds for free tier / development
+      # Very lenient thresholds for basic tier / development
       alb_target_5xx_threshold          = 100
       alb_response_time_threshold       = 5.0
       alb_unhealthy_host_threshold      = 1

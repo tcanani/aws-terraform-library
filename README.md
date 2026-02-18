@@ -4,7 +4,7 @@ Modular Infrastructure as Code library for AWS with a tier-based configuration s
 
 ## Features
 
-- **Tier System** — Starter (~$200/mo), Standard (~$650/mo), Enterprise (~$2000/mo) with full override capability
+- **Tier System** — Basic (~$35/mo), Starter (~$200/mo), Standard (~$650/mo), Enterprise (~$2000/mo) with full override capability
 - **Three Abstraction Levels** — Modules (atomic) → Compositions (combined) → Blueprints (full architectures)
 - **Account Modes** — Standalone (single account) or Multi-Account (AWS Organizations)
 - **Multi-Region** — Cross-region replication and DNS failover for Enterprise tier
@@ -15,6 +15,23 @@ Modular Infrastructure as Code library for AWS with a tier-based configuration s
 - **Messaging** — SNS, SQS with DLQ, EventBridge for event-driven architectures
 
 ## Quick Start
+
+### Standalone Web App (Basic — ~$35/mo)
+
+```hcl
+module "app" {
+  source = "github.com/tcanani/aws-terraform-library//blueprints/standalone-web-app"
+
+  name        = "myblog"
+  environment = "production"
+  tier        = "basic"
+
+  create_database    = false
+  create_cache       = false
+  user_data          = file("${path.module}/init.sh")
+}
+# Standalone EC2 + EIP, ALB, 2 AZs, no NAT, no ASG
+```
 
 ### Standalone Web App (Starter)
 
@@ -94,25 +111,23 @@ module "database" {
 
 ## Tier Comparison
 
-| Feature | Starter | Standard | Enterprise |
-|---------|---------|----------|------------|
-| **Monthly Cost** | ~$200 | ~$650 | ~$2000 |
-| **VPC AZs** | 2 | 3 | 3 |
-| **NAT Gateway** | 1 (single) | 2 (HA) | 3 (per-AZ) |
-| **EC2 ASG** | 1-2 (t3.micro) | 2-6 (t3.small) | 3-10 (t3.medium) |
-| **RDS Aurora** | Serverless v2, 1 instance | Serverless v2, 2 instances | Provisioned, 3 instances |
-| **ElastiCache Redis** | 1 node | Replication | Cluster mode |
-| **WAF** | Disabled | Managed rules + rate limiting | Full + bot control |
-| **CloudTrail** | Single-region, S3 only | Multi-region, CloudWatch, Insights | Multi-region, data events, Insights |
-| **GuardDuty** | Basic | + S3 protection | + Malware, runtime, Lambda |
-| **Password Policy** | 14 chars, no expiry | 14 chars, 90-day expiry | 16 chars, 60-day expiry |
-| **ECS Fargate** | 1 task (256 CPU) | 2 tasks, autoscaling | 3 tasks, autoscaling |
-| **Lambda** | 128 MB, 30s | 256 MB, X-Ray | 512 MB, VPC support |
-| **Backup** | 7 days | 30 days | 90 days + cross-region |
-| **Security Hub** | Best Practices | + CIS Benchmarks | + PCI DSS + aggregation |
-| **Transit Gateway** | Single VPC | Multi-VPC | Cross-account (RAM) |
-| **Deletion Protection** | No | No | Yes |
-| **Multi-Region** | No | No | Yes (failover) |
+| Feature | Basic | Starter | Standard | Enterprise |
+|---------|-------|---------|----------|------------|
+| **Monthly Cost** | ~$35-45 | ~$200 | ~$650 | ~$2000 |
+| **VPC AZs** | 2 | 2 | 3 | 3 |
+| **NAT Gateway** | None | 1 (single) | 2 (HA) | 3 (per-AZ) |
+| **Compute** | EC2 standalone + EIP | ASG 1-2 (t3.micro) | ASG 2-6 (t3.small) | ASG 3-10 (t3.medium) |
+| **RDS Aurora** | Serverless 0.5 ACU | Serverless v2, 1 instance | Serverless v2, 2 instances | Provisioned, 3 instances |
+| **ElastiCache Redis** | 1 node | 1 node | Replication | Cluster mode |
+| **WAF** | Disabled | Disabled | Managed rules + rate limiting | Full + bot control |
+| **CloudTrail** | Disabled | Single-region, S3 only | Multi-region, CloudWatch, Insights | Multi-region, data events, Insights |
+| **GuardDuty** | Disabled | Basic | + S3 protection | + Malware, runtime, Lambda |
+| **EKS** | Disabled | Public endpoint | Public + Private | Private only |
+| **CI/CD** | Disabled | CodeBuild + Pipeline | + CodeDeploy B/G | + KMS + VPC builds |
+| **Backup** | Disabled | 7 days | 30 days | 90 days + cross-region |
+| **Security Hub** | Disabled | Best Practices | + CIS Benchmarks | + PCI DSS + aggregation |
+| **Deletion Protection** | No | No | No | Yes |
+| **Multi-Region** | No | No | No | Yes (failover) |
 
 All tier defaults can be overridden individually. Set `tier = null` for fully custom configuration.
 
@@ -121,7 +136,7 @@ All tier defaults can be overridden individually. Set `tier = null` for fully cu
 ```
 aws-terraform-library/
 │
-├── modules/                          # 52 atomic modules
+├── modules/                          # 63 atomic modules
 │   ├── _common/                      # Shared utilities
 │   │   ├── naming/                   #   Resource naming conventions
 │   │   └── tags/                     #   Standard tag generation
@@ -135,19 +150,27 @@ aws-terraform-library/
 │   │   ├── dns/
 │   │   │   ├── route53-failover/     #   DNS failover with health checks
 │   │   │   └── route53-zones/        #   Hosted zones (public/private) with query logging
-│   │   └── iam/
-│   │       ├── iam-role/             #   IAM roles with policy attachments
-│   │       ├── iam-policy/           #   Reusable IAM policies
-│   │       └── sso-permission-set/   #   AWS SSO permission sets with account assignments
+│   │   ├── iam/
+│   │   │   ├── iam-role/             #   IAM roles with policy attachments
+│   │   │   ├── iam-policy/           #   Reusable IAM policies
+│   │   │   ├── sso-permission-set/   #   AWS SSO permission sets with account assignments
+│   │   │   └── irsa/                 #   IAM Roles for Service Accounts (EKS)
+│   │   └── state/
+│   │       └── terraform-backend/    #   S3 + DynamoDB backend (bootstrap)
 │   │
 │   ├── regional/                     # Region-scoped resources
 │   │   ├── compute/
 │   │   │   ├── ec2-asg/              #   Launch template + Auto Scaling Group
+│   │   │   ├── ec2-instance/         #   Standalone EC2 + EIP (basic tier)
 │   │   │   ├── ecr/                  #   ECR repositories with lifecycle policies
 │   │   │   ├── ecs-cluster/          #   ECS clusters with capacity providers
 │   │   │   ├── ecs-service/          #   ECS Fargate services with autoscaling
 │   │   │   ├── lambda/               #   Lambda functions with execution roles
-│   │   │   └── api-gateway/          #   HTTP API Gateway with routes/integrations
+│   │   │   ├── api-gateway/          #   HTTP API Gateway with routes/integrations
+│   │   │   ├── eks-cluster/          #   EKS control plane with OIDC
+│   │   │   ├── eks-node-group/       #   EKS managed node groups (EC2)
+│   │   │   ├── eks-fargate-profile/  #   EKS Fargate profiles (serverless)
+│   │   │   └── eks-addons/           #   EKS addons (vpc-cni, coredns, ebs-csi)
 │   │   ├── data/
 │   │   │   ├── rds-aurora/           #   Aurora PostgreSQL/MySQL (serverless or provisioned)
 │   │   │   ├── rds-instance/         #   RDS instances with parameter groups
@@ -183,6 +206,10 @@ aws-terraform-library/
 │   │   │   ├── backup-plan/          #   Backup plans with schedules and selections
 │   │   │   ├── security-hub/         #   Security Hub with standards subscriptions
 │   │   │   └── config-rules/         #   AWS Config recorder with managed rules
+│   │   ├── cicd/
+│   │   │   ├── codebuild/            #   Build projects with VPC support
+│   │   │   ├── codepipeline/         #   Multi-stage pipelines
+│   │   │   └── codedeploy/           #   Blue/green and in-place deployments
 │   │   └── storage/
 │   │       ├── s3-bucket/            #   S3 with versioning, encryption, lifecycle
 │   │       └── efs/                  #   EFS file systems with mount targets
@@ -195,26 +222,29 @@ aws-terraform-library/
 │       ├── backup-cross-region/      #   Cross-region backup replication
 │       └── backup-cross-account/     #   Cross-account backup sharing
 │
-├── compositions/                     # 8 module combinations
+├── compositions/                     # 10 module combinations
 │   ├── network-stack/                #   VPC + NAT + Security Groups
-│   ├── web-tier/                     #   ALB + Target Group + EC2 ASG
+│   ├── web-tier/                     #   ALB + Target Group + EC2 (basic) or ASG (starter+)
 │   ├── data-tier/                    #   RDS Aurora + ElastiCache + Secrets Manager
 │   ├── security-baseline/            #   Account Baseline + GuardDuty + CloudTrail + Security Hub + Config
 │   ├── container-tier/               #   ECR + ECS Cluster + ECS Service + VPC Endpoints
 │   ├── serverless-tier/              #   Lambda + API Gateway + DynamoDB
 │   ├── backup-stack/                 #   Backup Vault + Plan + Cross-Region
-│   └── messaging-stack/              #   SNS + SQS + EventBridge
+│   ├── messaging-stack/              #   SNS + SQS + EventBridge
+│   ├── kubernetes-tier/              #   EKS + Node Groups + Fargate + Addons + IRSA
+│   └── ci-cd-stack/                  #   CodeBuild + CodePipeline + CodeDeploy
 │
 ├── blueprints/                       # 2 complete architectures
 │   ├── standalone-web-app/           #   Network + Web + Data + Observability + Backup
 │   └── multi-account-foundation/     #   Organizations + Security + SSO + Security Hub
 │
-├── presets/                          # 3 tier configurations
+├── presets/                          # 4 tier configurations
+│   ├── basic.yaml
 │   ├── starter.yaml
 │   ├── standard.yaml
 │   └── enterprise.yaml
 │
-├── examples/                         # Usage examples
+├── examples/                         # 25+ usage examples
 └── docs/                             # Documentation
 ```
 
@@ -236,6 +266,7 @@ module-name/
 ```hcl
 # 1. Define tier defaults
 tier_defaults = {
+  basic      = { instance_count = 1, deletion_protection = false }
   starter    = { instance_count = 1, deletion_protection = false }
   standard   = { instance_count = 2, deletion_protection = false }
   enterprise = { instance_count = 3, deletion_protection = true }
