@@ -1,6 +1,6 @@
 # EKS Addons Module
 
-Manages EKS cluster addons (vpc-cni, coredns, kube-proxy, aws-ebs-csi-driver) with tier-based defaults. The free tier installs no addons, while starter includes the three core addons, and standard/enterprise add the EBS CSI driver.
+Manages EKS cluster addons (vpc-cni, coredns, kube-proxy, aws-ebs-csi-driver) with tier-based defaults. The basic tier installs no addons (EKS disabled), while starter includes the three core addons, and standard/enterprise add the EBS CSI driver.
 
 ## Features
 
@@ -61,7 +61,7 @@ module "eks_addons" {
 }
 ```
 
-### Free Tier (no addons)
+### Basic Tier (no addons — EKS disabled)
 
 ```hcl
 module "eks_addons" {
@@ -69,17 +69,17 @@ module "eks_addons" {
 
   name        = "myapp"
   environment = "dev"
-  tier        = "free"
+  tier        = "basic"
 
   cluster_name = module.eks.name
-  # No addons will be installed
+  # No addons will be installed (EKS is disabled for basic tier)
 }
 ```
 
 ## Tier Defaults
 
-| Addon | Free | Starter | Standard | Enterprise |
-|-------|------|---------|----------|------------|
+| Addon | Basic | Starter | Standard | Enterprise |
+|-------|-------|---------|----------|------------|
 | vpc-cni | - | Yes | Yes | Yes |
 | coredns | - | Yes | Yes | Yes |
 | kube-proxy | - | Yes | Yes | Yes |

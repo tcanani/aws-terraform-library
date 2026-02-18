@@ -1,6 +1,6 @@
 # EKS Fargate Profile Module
 
-Creates an EKS Fargate profile with IAM execution role and configurable pod selectors. Supports tier-based enablement -- disabled by default for free/starter/standard tiers, enabled for enterprise.
+Creates an EKS Fargate profile with IAM execution role and configurable pod selectors. Supports tier-based enablement -- disabled by default for basic/starter/standard tiers, enabled for enterprise.
 
 ## Features
 
@@ -70,8 +70,8 @@ module "eks_fargate" {
 
 ## Tier Defaults
 
-| Setting | Free | Starter | Standard | Enterprise |
-|---------|------|---------|----------|------------|
+| Setting | Basic | Starter | Standard | Enterprise |
+|---------|-------|---------|----------|------------|
 | Enabled | No | No | No | Yes |
 
 ## Requirements

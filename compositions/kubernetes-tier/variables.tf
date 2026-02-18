@@ -36,7 +36,7 @@ variable "subnet_ids" {
 # -----------------------------------------------------------------------------
 
 variable "tier" {
-  description = "Preset tier (free/starter/standard/enterprise) or null for custom"
+  description = "Preset tier (basic/starter/standard/enterprise) or null for custom"
   type        = string
   default     = "standard"
 

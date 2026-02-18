@@ -10,7 +10,7 @@ Creates an Amazon EKS cluster with IAM roles, OIDC provider for IRSA, control pl
 - Control plane logging to CloudWatch
 - Envelope encryption for Kubernetes secrets via KMS
 - Configurable public/private API endpoint access
-- Tier-based defaults from free to enterprise
+- Tier-based defaults from basic to enterprise
 
 ## Usage
 
@@ -67,14 +67,14 @@ module "eks_cluster" {
 
 ## Tier Defaults
 
-| Setting | Free | Starter | Standard | Enterprise |
-|---------|------|---------|----------|------------|
-| Enabled | No | Yes | Yes | Yes |
-| Public Endpoint | Yes | Yes | Yes | No |
-| Private Endpoint | No | No | Yes | Yes |
-| Log Types | None | api, audit | All 5 | All 5 |
-| Secrets Encryption | No | No | Yes | Yes |
-| OIDC Provider | No | Yes | Yes | Yes |
+| Setting | Basic | Starter | Standard | Enterprise |
+|---------|-------|---------|----------|------------|
+| Enabled | No (disabled) | Yes | Yes | Yes |
+| Public Endpoint | - | Yes | Yes | No |
+| Private Endpoint | - | No | Yes | Yes |
+| Log Types | - | api, audit | All 5 | All 5 |
+| Secrets Encryption | - | No | Yes | Yes |
+| OIDC Provider | - | Yes | Yes | Yes |
 
 ## Requirements
 
