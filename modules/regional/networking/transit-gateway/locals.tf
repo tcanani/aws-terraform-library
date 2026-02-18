@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       auto_accept_shared_attachments = false
       dns_support                    = true
       enable_ram_sharing             = false

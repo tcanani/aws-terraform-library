@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       billing_mode          = "PAY_PER_REQUEST"
       enable_pitr           = false
       enable_encryption     = false

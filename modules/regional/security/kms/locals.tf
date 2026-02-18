@@ -10,7 +10,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       enable_key_rotation     = false
       deletion_window_in_days = 7
       multi_region            = false

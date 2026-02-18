@@ -10,7 +10,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       encryption_type                    = "SSE-S3"
       enable_access_logging              = false
       noncurrent_version_expiration_days = 0

@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       enable_s3_protection          = false
       enable_malware_protection     = false
       enable_runtime_monitoring     = false

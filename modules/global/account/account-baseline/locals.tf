@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       password_min_length       = 8
       password_max_age          = 0 # Never expires
       password_reuse_prevention = 0

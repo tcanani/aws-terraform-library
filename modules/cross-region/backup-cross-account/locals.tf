@@ -9,7 +9,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       enabled                       = false
       destination_delete_after_days = 1
     }

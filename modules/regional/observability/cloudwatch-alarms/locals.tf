@@ -7,7 +7,7 @@ locals {
   # Tier Defaults - Threshold presets
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       # Very lenient thresholds for free tier / development
       alb_target_5xx_threshold          = 100
       alb_response_time_threshold       = 5.0

@@ -51,27 +51,46 @@ output "target_group_arn_suffix" {
 }
 
 # -----------------------------------------------------------------------------
-# Auto Scaling Group
+# Auto Scaling Group (when use_asg = true)
 # -----------------------------------------------------------------------------
 
 output "asg_id" {
   description = "Auto Scaling Group ID"
-  value       = module.asg.id
+  value       = local.use_asg ? module.asg[0].id : null
 }
 
 output "asg_arn" {
   description = "Auto Scaling Group ARN"
-  value       = module.asg.arn
+  value       = local.use_asg ? module.asg[0].arn : null
 }
 
 output "asg_name" {
   description = "Auto Scaling Group name"
-  value       = module.asg.name
+  value       = local.use_asg ? module.asg[0].name : null
 }
 
 output "launch_template_id" {
   description = "Launch template ID"
-  value       = module.asg.launch_template_id
+  value       = local.use_asg ? module.asg[0].launch_template_id : null
+}
+
+# -----------------------------------------------------------------------------
+# Standalone EC2 Instance (when use_asg = false)
+# -----------------------------------------------------------------------------
+
+output "ec2_instance_id" {
+  description = "EC2 instance ID (when using standalone mode)"
+  value       = local.use_asg ? null : module.ec2[0].id
+}
+
+output "ec2_public_ip" {
+  description = "EC2 public IP / EIP (when using standalone mode)"
+  value       = local.use_asg ? null : module.ec2[0].public_ip
+}
+
+output "ec2_private_ip" {
+  description = "EC2 private IP (when using standalone mode)"
+  value       = local.use_asg ? null : module.ec2[0].private_ip
 }
 
 # -----------------------------------------------------------------------------
@@ -96,13 +115,14 @@ output "config" {
   description = "Resolved configuration for this web tier"
   value = {
     tier                = var.tier
+    use_asg             = local.use_asg
     instance_type       = local.instance_type
-    min_size            = local.min_size
-    max_size            = local.max_size
-    desired_capacity    = local.desired_capacity
+    min_size            = local.use_asg ? local.min_size : null
+    max_size            = local.use_asg ? local.max_size : null
+    desired_capacity    = local.use_asg ? local.desired_capacity : null
     deletion_protection = local.deletion_protection
     https_enabled       = var.certificate_arn != null
-    spot_enabled        = var.enable_spot_instances
-    cpu_scaling_enabled = var.enable_cpu_scaling
+    spot_enabled        = local.use_asg ? var.enable_spot_instances : false
+    cpu_scaling_enabled = local.use_asg ? var.enable_cpu_scaling : false
   }
 }

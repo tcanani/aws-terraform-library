@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       enable_cross_zone_load_balancing = false
       enable_deletion_protection       = false
       enable_access_logs               = false

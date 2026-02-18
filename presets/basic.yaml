@@ -1,14 +1,14 @@
 # =============================================================================
-# FREE TIER
+# BASIC TIER
 # =============================================================================
-# Absolute minimum cost configuration for personal projects, blogs, learning.
-# Maximizes AWS Free Tier usage (t3.micro, 5GB S3, 25GB DynamoDB).
-# Estimated cost: ~$15-30/month (us-east-1, within free tier limits)
+# Entry-level configuration for personal projects, blogs, small websites.
+# Single EC2 in public subnet with EIP, ALB, no NAT Gateway.
+# Estimated cost: ~$35-45/month (us-east-1)
 # =============================================================================
 
-name: free
-description: "Minimal cost for personal projects and learning"
-estimated_monthly_cost: 20
+name: basic
+description: "Entry-level for personal projects, blogs, and small websites"
+estimated_monthly_cost: 40
 
 # -----------------------------------------------------------------------------
 # Networking

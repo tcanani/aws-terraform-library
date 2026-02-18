@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       engine_mode                           = "serverless"
       serverless_min_capacity               = 0.5
       serverless_max_capacity               = 1

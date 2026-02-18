@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       container_insights             = false
       capacity_providers             = ["FARGATE"]
       enable_execute_command_logging = false

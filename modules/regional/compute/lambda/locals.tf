@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       memory_size  = 128
       timeout      = 30
       tracing_mode = "PassThrough"

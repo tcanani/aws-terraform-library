@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       enabled                     = false
       deployment_type             = "IN_PLACE"
       deployment_option           = "WITHOUT_TRAFFIC_CONTROL"

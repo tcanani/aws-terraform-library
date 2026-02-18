@@ -1,23 +1,23 @@
 # =============================================================================
-# Standalone Web App - Free Tier
+# Standalone Web App - Basic Tier
 # =============================================================================
-# Absolute minimum cost setup (~$15-30/month) for personal projects, blogs,
-# and learning. Uses the free tier with no database, no cache, and no
-# observability to maximize AWS Free Tier usage.
+# Entry-level setup (~$35-45/month) for personal projects, blogs, and small
+# websites. Uses a standalone EC2 in a public subnet with EIP — no ASG, no
+# NAT Gateway. Security via SGs and ALB rules.
 #
 # What you get:
-#   - VPC with 1 AZ, public subnets only (no NAT Gateway = ~$32/month saved)
-#   - ALB + 1x t3.micro instance (free tier eligible for 12 months)
+#   - VPC with 2 AZs, public subnets only (no NAT Gateway)
+#   - ALB + 1x t3.micro instance in public subnet with EIP
 #   - Security groups (ALB + app)
 #
 # What's disabled to save cost:
-#   - No NAT Gateway (servers in public subnets)
+#   - No NAT Gateway (server in public subnet)
 #   - No RDS Aurora (use external DB or add DynamoDB separately)
 #   - No ElastiCache Redis
 #   - No CloudWatch alarms/dashboard
 #   - No VPC flow logs
 #
-# To add a database later, set create_database = true and the free tier
+# To add a database later, set create_database = true and the basic tier
 # defaults will provision a minimal Aurora Serverless v2 (0.5 ACU).
 # =============================================================================
 
@@ -59,7 +59,34 @@ variable "environment" {
 }
 
 # -----------------------------------------------------------------------------
-# Standalone Web App Blueprint - Free Tier
+# User Data - Install Nginx with health check endpoint
+# -----------------------------------------------------------------------------
+# Replace this with your own provisioning script in production.
+
+locals {
+  user_data = <<-EOF
+    #!/bin/bash
+    yum install -y nginx
+    systemctl enable nginx
+    systemctl start nginx
+
+    # Health check endpoint
+    echo "OK" > /usr/share/nginx/html/health
+
+    # Info page
+    INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id)
+    LOCAL_IP=$(curl -s http://169.254.169.254/latest/meta-data/local-ipv4)
+    cat > /usr/share/nginx/html/index.html <<HTML
+    <h1>${var.name} - ${var.environment}</h1>
+    <p>Instance: $INSTANCE_ID</p>
+    <p>IP: $LOCAL_IP</p>
+    <p>Tier: basic</p>
+    HTML
+  EOF
+}
+
+# -----------------------------------------------------------------------------
+# Standalone Web App Blueprint - Basic Tier
 # -----------------------------------------------------------------------------
 
 module "webapp" {
@@ -67,7 +94,10 @@ module "webapp" {
 
   name        = var.name
   environment = var.environment
-  tier        = "free"
+  tier        = "basic"
+
+  # Bootstrap script — installs Nginx with a health check page
+  user_data = local.user_data
 
   # Disable expensive components
   create_database      = false # Save ~$30+/month (Aurora Serverless minimum)
@@ -80,7 +110,7 @@ module "webapp" {
   # key_name      = "my-key"
 
   tags = {
-    Example = "standalone-free"
+    Example = "standalone-basic"
   }
 }
 
@@ -101,6 +131,16 @@ output "alb_dns_name" {
 output "http_url" {
   description = "HTTP URL"
   value       = module.webapp.http_url
+}
+
+output "ec2_instance_id" {
+  description = "EC2 instance ID"
+  value       = module.webapp.ec2_instance_id
+}
+
+output "ec2_public_ip" {
+  description = "EC2 public IP (EIP)"
+  value       = module.webapp.ec2_public_ip
 }
 
 output "config" {

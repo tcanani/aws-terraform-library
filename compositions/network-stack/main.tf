@@ -84,7 +84,8 @@ module "app_sg" {
   type        = "app"
   description = "Security group for application servers"
 
-  # Allow traffic from ALB
+  # Allow traffic from ALB on the application port
+  app_port                  = var.app_port
   source_security_group_ids = var.create_alb_security_group ? [module.alb_sg[0].id] : []
 
   tags = local.tags

@@ -10,7 +10,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       enabled                = false
       create_artifact_bucket = true
       pipeline_type          = "V2"

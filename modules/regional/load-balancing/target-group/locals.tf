@@ -7,7 +7,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       health_check_interval = 30
       health_check_timeout  = 10
       healthy_threshold     = 2

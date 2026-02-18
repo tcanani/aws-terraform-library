@@ -48,6 +48,33 @@ variable "certificate_arn" {
 }
 
 # -----------------------------------------------------------------------------
+# User Data - Install Nginx with health check endpoint
+# -----------------------------------------------------------------------------
+# Replace this with your own provisioning script in production.
+
+locals {
+  user_data = <<-EOF
+    #!/bin/bash
+    yum install -y nginx
+    systemctl enable nginx
+    systemctl start nginx
+
+    # Health check endpoint
+    echo "OK" > /usr/share/nginx/html/health
+
+    # Info page
+    INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id)
+    LOCAL_IP=$(curl -s http://169.254.169.254/latest/meta-data/local-ipv4)
+    cat > /usr/share/nginx/html/index.html <<HTML
+    <h1>${var.name} - ${var.environment}</h1>
+    <p>Instance: $INSTANCE_ID</p>
+    <p>IP: $LOCAL_IP</p>
+    <p>Tier: standard</p>
+    HTML
+  EOF
+}
+
+# -----------------------------------------------------------------------------
 # Standalone Web App Blueprint
 # -----------------------------------------------------------------------------
 
@@ -57,6 +84,9 @@ module "webapp" {
   name        = var.name
   environment = var.environment
   tier        = "standard"
+
+  # Bootstrap script — installs Nginx with a health check page
+  user_data = local.user_data
 
   # HTTPS
   certificate_arn = var.certificate_arn

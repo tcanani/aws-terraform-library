@@ -9,7 +9,7 @@ locals {
   # Tier Defaults
   # ---------------------------------------------------------------------------
   tier_defaults = {
-    free = {
+    basic = {
       cpu                    = 256
       memory                 = 512
       desired_count          = 1

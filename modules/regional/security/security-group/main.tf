@@ -30,8 +30,8 @@ resource "aws_vpc_security_group_ingress_rule" "this" {
   security_group_id = aws_security_group.this.id
 
   description = each.value.description != "" ? each.value.description : null
-  from_port   = each.value.from_port
-  to_port     = each.value.to_port
+  from_port   = each.value.protocol == "-1" ? null : each.value.from_port
+  to_port     = each.value.protocol == "-1" ? null : each.value.to_port
   ip_protocol = each.value.protocol
 
   # CIDR blocks (mutually exclusive with source SG and self)
@@ -61,8 +61,8 @@ resource "aws_vpc_security_group_ingress_rule" "additional_cidrs" {
   security_group_id = aws_security_group.this.id
 
   description = each.value.rule.description != "" ? each.value.rule.description : null
-  from_port   = each.value.rule.from_port
-  to_port     = each.value.rule.to_port
+  from_port   = each.value.rule.protocol == "-1" ? null : each.value.rule.from_port
+  to_port     = each.value.rule.protocol == "-1" ? null : each.value.rule.to_port
   ip_protocol = each.value.rule.protocol
   cidr_ipv4   = each.value.cidr
 
@@ -79,8 +79,8 @@ resource "aws_vpc_security_group_egress_rule" "this" {
   security_group_id = aws_security_group.this.id
 
   description = each.value.description != "" ? each.value.description : null
-  from_port   = each.value.from_port
-  to_port     = each.value.to_port
+  from_port   = each.value.protocol == "-1" ? null : each.value.from_port
+  to_port     = each.value.protocol == "-1" ? null : each.value.to_port
   ip_protocol = each.value.protocol
 
   # CIDR blocks
@@ -110,8 +110,8 @@ resource "aws_vpc_security_group_egress_rule" "additional_cidrs" {
   security_group_id = aws_security_group.this.id
 
   description = each.value.rule.description != "" ? each.value.rule.description : null
-  from_port   = each.value.rule.from_port
-  to_port     = each.value.rule.to_port
+  from_port   = each.value.rule.protocol == "-1" ? null : each.value.rule.from_port
+  to_port     = each.value.rule.protocol == "-1" ? null : each.value.rule.to_port
   ip_protocol = each.value.rule.protocol
   cidr_ipv4   = each.value.cidr
 
