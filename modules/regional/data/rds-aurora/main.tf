@@ -15,6 +15,19 @@ resource "random_password" "master" {
 }
 
 # -----------------------------------------------------------------------------
+# Discover default engine version (when engine_version is null)
+# -----------------------------------------------------------------------------
+
+data "aws_rds_engine_version" "this" {
+  engine             = var.engine
+  version            = var.engine_version
+  default_only       = var.engine_version == null
+  include_all        = var.engine_version != null
+  has_major_target   = false
+  has_minor_target   = false
+}
+
+# -----------------------------------------------------------------------------
 # DB Subnet Group
 # -----------------------------------------------------------------------------
 

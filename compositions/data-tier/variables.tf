@@ -81,7 +81,7 @@ variable "database_name" {
 variable "database_master_username" {
   description = "Database master username"
   type        = string
-  default     = "admin"
+  default     = "dbadmin"
 }
 
 variable "database_master_password" {

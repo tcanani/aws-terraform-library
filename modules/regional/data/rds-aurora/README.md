@@ -171,7 +171,7 @@ Aurora Serverless v2 scales in ACU (Aurora Capacity Units):
 | instance_class | Instance class | `string` | tier default | no |
 | instance_count | Number of instances | `number` | tier default | no |
 | database_name | Database name | `string` | auto | no |
-| master_username | Master username | `string` | `"admin"` | no |
+| master_username | Master username | `string` | `"dbadmin"` | no |
 | master_password | Master password | `string` | auto-generated | no |
 | multi_az | Enable Multi-AZ | `bool` | tier default | no |
 | backup_retention_period | Backup retention days | `number` | tier default | no |
@@ -203,10 +203,10 @@ Aurora Serverless v2 scales in ACU (Aurora Capacity Units):
 
 ```bash
 # PostgreSQL
-psql -h <endpoint> -U admin -d <database>
+psql -h <endpoint> -U dbadmin -d <database>
 
 # MySQL
-mysql -h <endpoint> -u admin -p <database>
+mysql -h <endpoint> -u dbadmin -p <database>
 ```
 
 ### IAM Authentication
