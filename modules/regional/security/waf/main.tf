@@ -40,7 +40,7 @@ resource "aws_wafv2_ip_set" "blocklist" {
 
 resource "aws_wafv2_web_acl" "this" {
   name        = local.web_acl_name
-  description = var.description != null ? var.description : "WAF for ${var.name} (${var.environment})"
+  description = var.description != null ? var.description : "WAF for ${var.name} - ${var.environment}"
   scope       = var.scope
 
   default_action {
