@@ -185,6 +185,39 @@ variable "wait_for_capacity_timeout" {
 }
 
 # -----------------------------------------------------------------------------
+# CPU Scaling Policy
+# -----------------------------------------------------------------------------
+
+variable "enable_cpu_scaling" {
+  description = "Enable CPU-based target tracking scaling policy (overrides tier default)"
+  type        = bool
+  default     = null
+}
+
+variable "cpu_target_value" {
+  description = "Target CPU utilization percentage for scaling"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.cpu_target_value == null || (var.cpu_target_value > 0 && var.cpu_target_value <= 100)
+    error_message = "cpu_target_value must be between 1 and 100"
+  }
+}
+
+variable "scale_in_cooldown" {
+  description = "Scale in cooldown in seconds"
+  type        = number
+  default     = null
+}
+
+variable "scale_out_cooldown" {
+  description = "Scale out cooldown in seconds"
+  type        = number
+  default     = null
+}
+
+# -----------------------------------------------------------------------------
 # Update Strategy
 # -----------------------------------------------------------------------------
 

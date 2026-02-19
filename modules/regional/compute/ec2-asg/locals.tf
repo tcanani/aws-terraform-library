@@ -43,6 +43,10 @@ locals {
       enable_detailed_monitoring = false
       root_volume_size           = 30
       root_volume_type           = "gp3"
+      enable_cpu_scaling         = false
+      cpu_target_value           = 70
+      scale_in_cooldown          = 300
+      scale_out_cooldown         = 60
     }
     starter = {
       instance_types             = ["t3.small", "t3.medium"]
@@ -53,6 +57,10 @@ locals {
       enable_detailed_monitoring = false
       root_volume_size           = 30
       root_volume_type           = "gp3"
+      enable_cpu_scaling         = true
+      cpu_target_value           = 70
+      scale_in_cooldown          = 300
+      scale_out_cooldown         = 60
     }
     standard = {
       instance_types             = ["t3.medium", "t3.large"]
@@ -63,6 +71,10 @@ locals {
       enable_detailed_monitoring = true
       root_volume_size           = 30
       root_volume_type           = "gp3"
+      enable_cpu_scaling         = true
+      cpu_target_value           = 70
+      scale_in_cooldown          = 300
+      scale_out_cooldown         = 60
     }
     enterprise = {
       instance_types             = ["m5.large", "m5.xlarge", "c5.large"]
@@ -73,6 +85,10 @@ locals {
       enable_detailed_monitoring = true
       root_volume_size           = 50
       root_volume_type           = "gp3"
+      enable_cpu_scaling         = true
+      cpu_target_value           = 60
+      scale_in_cooldown          = 300
+      scale_out_cooldown         = 30
     }
   }
 
@@ -85,6 +101,10 @@ locals {
     enable_detailed_monitoring = false
     root_volume_size           = 20
     root_volume_type           = "gp3"
+    enable_cpu_scaling         = false
+    cpu_target_value           = 70
+    scale_in_cooldown          = 300
+    scale_out_cooldown         = 60
   }
 
   tier_config = var.tier != null ? local.tier_defaults[var.tier] : local.defaults
@@ -102,6 +122,10 @@ locals {
   enable_detailed_monitoring = coalesce(var.enable_detailed_monitoring, local.tier_config.enable_detailed_monitoring)
   root_volume_size           = coalesce(var.root_volume_size, local.tier_config.root_volume_size)
   root_volume_type           = coalesce(var.root_volume_type, local.tier_config.root_volume_type)
+  enable_cpu_scaling         = coalesce(var.enable_cpu_scaling, local.tier_config.enable_cpu_scaling)
+  cpu_target_value           = coalesce(var.cpu_target_value, local.tier_config.cpu_target_value)
+  scale_in_cooldown          = coalesce(var.scale_in_cooldown, local.tier_config.scale_in_cooldown)
+  scale_out_cooldown         = coalesce(var.scale_out_cooldown, local.tier_config.scale_out_cooldown)
 
   # User data handling
   user_data = var.user_data_base64 != null ? var.user_data_base64 : (

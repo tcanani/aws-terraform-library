@@ -259,6 +259,12 @@ variable "create_alarm_sns_topic" {
   default     = false
 }
 
+variable "alarm_email" {
+  description = "Email address for alarm notifications (creates SNS email subscription)"
+  type        = string
+  default     = null
+}
+
 # -----------------------------------------------------------------------------
 # Tags
 # -----------------------------------------------------------------------------
