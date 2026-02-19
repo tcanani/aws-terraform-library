@@ -244,7 +244,8 @@ module "asg" {
     systemctl enable nginx
     systemctl start nginx
     echo "OK" > /usr/share/nginx/html/health
-    INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id)
+    TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+    INSTANCE_ID=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id)
     echo "<h1>Hello from $INSTANCE_ID</h1>" > /usr/share/nginx/html/index.html
   EOF
 

@@ -57,9 +57,10 @@ locals {
     # Health check endpoint
     echo "OK" > /usr/share/nginx/html/health
 
-    # Info page
-    INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id)
-    LOCAL_IP=$(curl -s http://169.254.169.254/latest/meta-data/local-ipv4)
+    # Info page (IMDSv2 requires token)
+    TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+    INSTANCE_ID=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id)
+    LOCAL_IP=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
     cat > /usr/share/nginx/html/index.html <<HTML
     <h1>${var.name} - ${var.environment}</h1>
     <p>Instance: $INSTANCE_ID</p>
