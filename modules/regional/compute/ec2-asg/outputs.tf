@@ -103,6 +103,8 @@ output "config" {
     root_volume_type           = local.root_volume_type
     health_check_type          = var.health_check_type
     instance_refresh_enabled   = var.instance_refresh_enabled
+    cpu_scaling_enabled        = local.enable_cpu_scaling
+    cpu_target_value           = local.enable_cpu_scaling ? local.cpu_target_value : null
   }
 }
 

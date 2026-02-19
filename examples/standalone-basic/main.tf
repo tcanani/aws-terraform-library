@@ -83,6 +83,44 @@ locals {
     <p>IP: $LOCAL_IP</p>
     <p>Tier: basic</p>
     HTML
+
+    # CPU stress endpoint — Python HTTP server that burns CPU via SHA256 hashing
+    # Uses ForkingMixIn so each request forks a process → uses all CPU cores
+    yum install -y python3
+    cat > /opt/stress-server.py << 'PYEOF'
+    #!/usr/bin/env python3
+    import http.server, socketserver, hashlib, urllib.parse
+
+    class StressHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            params = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            iterations = int(params.get("n", ["50000"])[0])
+            result = "seed"
+            for i in range(iterations):
+                result = hashlib.sha256(result.encode()).hexdigest()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(f"OK - {iterations} hashes\n".encode())
+        def log_message(self, format, *args):
+            pass  # silence logs
+
+    class ForkingStressServer(socketserver.ForkingMixIn, http.server.HTTPServer):
+        max_children = 10
+
+    ForkingStressServer(("127.0.0.1", 8081), StressHandler).serve_forever()
+    PYEOF
+    chmod +x /opt/stress-server.py
+    nohup python3 /opt/stress-server.py &
+
+    # Add /stress location to default Nginx (port 80)
+    cat > /etc/nginx/default.d/stress.conf << 'NGINXEOF'
+    location /stress {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_read_timeout 120s;
+    }
+    NGINXEOF
+    systemctl reload nginx
   EOF
 }
 

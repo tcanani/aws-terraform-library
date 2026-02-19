@@ -108,6 +108,12 @@ module "asg" {
   enable_spot          = var.enable_spot_instances
   on_demand_percentage = var.on_demand_percentage
 
+  # CPU scaling
+  enable_cpu_scaling = var.enable_cpu_scaling
+  cpu_target_value   = var.cpu_target_value
+  scale_in_cooldown  = var.scale_in_cooldown
+  scale_out_cooldown = var.scale_out_cooldown
+
   # IAM
   iam_instance_profile_arn = var.iam_instance_profile
 

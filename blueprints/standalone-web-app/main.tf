@@ -216,6 +216,13 @@ module "alarm_sns_topic" {
 
   display_name = "${var.name}-${var.environment}-alarms"
 
+  subscriptions = var.alarm_email != null ? [
+    {
+      protocol = "email"
+      endpoint = var.alarm_email
+    }
+  ] : []
+
   tags = local.tags
 }
 
@@ -233,7 +240,7 @@ module "backup" {
 
   kms_key_arn = var.kms_key_arn
   schedule    = var.backup_schedule
-  selections  = var.backup_selections
+  selections  = local.backup_selections
 
   tags = local.tags
 }

@@ -209,3 +209,25 @@ resource "aws_autoscaling_group" "this" {
     ignore_changes        = [desired_capacity] # Allow external scaling
   }
 }
+
+# -----------------------------------------------------------------------------
+# CPU Target Tracking Scaling Policy
+# -----------------------------------------------------------------------------
+
+resource "aws_autoscaling_policy" "cpu_target_tracking" {
+  count = local.enable_cpu_scaling ? 1 : 0
+
+  name                      = "${local.asg_name}-cpu-target-tracking"
+  autoscaling_group_name    = aws_autoscaling_group.this.name
+  policy_type               = "TargetTrackingScaling"
+  estimated_instance_warmup = local.scale_out_cooldown
+
+  target_tracking_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ASGAverageCPUUtilization"
+    }
+
+    target_value     = local.cpu_target_value
+    disable_scale_in = false
+  }
+}
