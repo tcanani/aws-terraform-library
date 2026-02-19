@@ -144,7 +144,7 @@ module "data" {
 | create_database | Create RDS Aurora | `bool` | `true` | no |
 | database_engine | Database engine | `string` | `"aurora-postgresql"` | no |
 | database_name | Database name | `string` | `"app"` | no |
-| database_master_username | Master username | `string` | `"admin"` | no |
+| database_master_username | Master username | `string` | `"dbadmin"` | no |
 | database_master_password | Master password | `string` | `null` | no |
 | database_instance_class | Instance class | `string` | `null` | no |
 | database_instance_count | Instance count | `number` | `null` | no |

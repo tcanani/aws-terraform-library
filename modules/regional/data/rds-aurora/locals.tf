@@ -104,8 +104,9 @@ locals {
     local.default_log_exports
   )
 
-  # Parameter family
-  engine_family = local.is_postgresql ? "aurora-postgresql16" : "aurora-mysql8.0"
+  # Parameter family — derived from the actual engine version via data source
+  # This auto-adapts when AWS releases new default versions (PG 17 → 18, etc.)
+  engine_family = data.aws_rds_engine_version.this.parameter_group_family
 
   # ---------------------------------------------------------------------------
   # Naming
