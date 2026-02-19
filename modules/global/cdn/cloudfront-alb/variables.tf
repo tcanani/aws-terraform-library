@@ -151,6 +151,21 @@ variable "compress" {
 }
 
 # -----------------------------------------------------------------------------
+# S3 Origins (Static Content)
+# -----------------------------------------------------------------------------
+
+variable "s3_origins" {
+  description = "S3 bucket origins for static content (served via OAC)"
+  type = list(object({
+    domain_name              = string # S3 bucket regional domain name
+    origin_id                = string # Custom origin ID (e.g., "static-assets")
+    origin_path              = optional(string, "")
+    origin_access_control_id = optional(string) # If null, module creates OAC automatically
+  }))
+  default = []
+}
+
+# -----------------------------------------------------------------------------
 # Additional Cache Behaviors
 # -----------------------------------------------------------------------------
 
@@ -158,6 +173,7 @@ variable "ordered_cache_behaviors" {
   description = "Additional cache behaviors (ordered by priority)"
   type = list(object({
     path_pattern               = string
+    target_origin_id           = optional(string) # Origin ID to route to (defaults to ALB)
     cache_policy_id            = optional(string)
     origin_request_policy_id   = optional(string)
     response_headers_policy_id = optional(string)
