@@ -59,6 +59,11 @@ locals {
   default_origin_request_policy = coalesce(var.default_origin_request_policy_id, local.origin_request_policy_all_viewer)
 
   # ---------------------------------------------------------------------------
+  # S3 Origin Access Control
+  # ---------------------------------------------------------------------------
+  oac_id = length(var.s3_origins) > 0 ? aws_cloudfront_origin_access_control.s3[0].id : null
+
+  # ---------------------------------------------------------------------------
   # Naming
   # ---------------------------------------------------------------------------
   origin_id = "${var.name}-${var.environment}-alb"

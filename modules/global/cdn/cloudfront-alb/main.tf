@@ -42,6 +42,19 @@ resource "aws_cloudfront_distribution" "this" {
   }
 
   # ---------------------------------------------------------------------------
+  # Origin - S3 (Static Content via OAC)
+  # ---------------------------------------------------------------------------
+  dynamic "origin" {
+    for_each = var.s3_origins
+    content {
+      domain_name              = origin.value.domain_name
+      origin_id                = origin.value.origin_id
+      origin_path              = origin.value.origin_path
+      origin_access_control_id = coalesce(origin.value.origin_access_control_id, local.oac_id)
+    }
+  }
+
+  # ---------------------------------------------------------------------------
   # Default Cache Behavior
   # ---------------------------------------------------------------------------
   default_cache_behavior {
@@ -63,7 +76,7 @@ resource "aws_cloudfront_distribution" "this" {
     for_each = var.ordered_cache_behaviors
     content {
       path_pattern           = ordered_cache_behavior.value.path_pattern
-      target_origin_id       = local.origin_id
+      target_origin_id       = coalesce(ordered_cache_behavior.value.target_origin_id, local.origin_id)
       viewer_protocol_policy = ordered_cache_behavior.value.viewer_protocol_policy
       allowed_methods        = ordered_cache_behavior.value.allowed_methods
       cached_methods         = ordered_cache_behavior.value.cached_methods
@@ -111,4 +124,17 @@ resource "aws_cloudfront_distribution" "this" {
   tags = merge(local.tags, {
     Name = "${var.name}-${var.environment}-cloudfront"
   })
+}
+
+# -----------------------------------------------------------------------------
+# Origin Access Control (for S3 origins)
+# -----------------------------------------------------------------------------
+
+resource "aws_cloudfront_origin_access_control" "s3" {
+  count = length(var.s3_origins) > 0 ? 1 : 0
+
+  name                              = "${var.name}-${var.environment}-s3-oac"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
 }

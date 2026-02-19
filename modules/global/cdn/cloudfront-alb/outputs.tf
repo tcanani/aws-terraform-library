@@ -64,6 +64,11 @@ output "aliases" {
 # Configuration Summary
 # -----------------------------------------------------------------------------
 
+output "oac_id" {
+  description = "Origin Access Control ID for S3 bucket policy"
+  value       = length(var.s3_origins) > 0 ? aws_cloudfront_origin_access_control.s3[0].id : null
+}
+
 output "config" {
   description = "Resolved configuration for this distribution"
   value = {
@@ -73,6 +78,7 @@ output "config" {
     logging_enabled        = local.logging_enabled
     waf_enabled            = var.web_acl_id != null
     custom_ssl             = var.certificate_arn != null
+    s3_origins_count       = length(var.s3_origins)
     geo_restriction_type   = var.geo_restriction_type
     origin_protocol_policy = var.origin_protocol_policy
   }
