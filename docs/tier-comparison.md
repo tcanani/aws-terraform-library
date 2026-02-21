@@ -255,7 +255,8 @@ Pick a tier for its defaults, then override specific values:
 
 ```hcl
 module "vpc" {
-  source = "github.com/tcanani/aws-terraform-library//modules/regional/networking/vpc"
+  source  = "app.terraform.io/canani/vpc/aws"
+  version = "~> 1.0"
 
   name        = "myapp"
   environment = "production"
@@ -275,7 +276,8 @@ Set `tier = null` to disable all tier defaults. You are responsible for every se
 
 ```hcl
 module "rds" {
-  source = "github.com/tcanani/aws-terraform-library//modules/regional/data/rds-aurora"
+  source  = "app.terraform.io/canani/rds-aurora/aws"
+  version = "~> 1.0"
 
   name        = "myapp"
   environment = "production"
@@ -304,15 +306,17 @@ Different modules in the same project can use different tiers:
 ```hcl
 # Production-grade networking
 module "vpc" {
-  source = "github.com/tcanani/aws-terraform-library//modules/regional/networking/vpc"
-  tier   = "enterprise"
+  source  = "app.terraform.io/canani/vpc/aws"
+  version = "~> 1.0"
+  tier    = "enterprise"
   # ...
 }
 
 # Cost-optimized compute for staging
 module "asg" {
-  source = "github.com/tcanani/aws-terraform-library//modules/regional/compute/ec2-asg"
-  tier   = "starter"
+  source  = "app.terraform.io/canani/ec2-asg/aws"
+  version = "~> 1.0"
+  tier    = "starter"
   # ...
 }
 ```
