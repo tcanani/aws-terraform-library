@@ -68,7 +68,8 @@ variable "database_security_group_id" {
 # -----------------------------------------------------------------------------
 
 module "data" {
-  source = "../../compositions/data-tier"
+  source  = "app.terraform.io/canani/data-tier/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment

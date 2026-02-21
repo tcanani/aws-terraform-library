@@ -9,7 +9,8 @@
 # -----------------------------------------------------------------------------
 
 module "vault" {
-  source = "../../modules/regional/security/backup-vault"
+  source  = "app.terraform.io/canani/backup-vault/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -26,7 +27,8 @@ module "vault" {
 # -----------------------------------------------------------------------------
 
 module "plan" {
-  source = "../../modules/regional/security/backup-plan"
+  source  = "app.terraform.io/canani/backup-plan/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -46,7 +48,8 @@ module "plan" {
 # -----------------------------------------------------------------------------
 
 module "cross_region" {
-  source = "../../modules/cross-region/backup-cross-region"
+  source  = "app.terraform.io/canani/backup-cross-region/aws"
+  version = "~> 1.0"
   count  = var.enable_cross_region ? 1 : 0
 
   name        = var.name

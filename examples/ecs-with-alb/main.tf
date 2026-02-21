@@ -97,7 +97,8 @@ variable "certificate_arn" {
 # -----------------------------------------------------------------------------
 
 module "ecs_cluster" {
-  source = "../../modules/regional/compute/ecs-cluster"
+  source  = "app.terraform.io/canani/ecs-cluster/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -113,7 +114,8 @@ module "ecs_cluster" {
 # -----------------------------------------------------------------------------
 
 module "alb" {
-  source = "../../modules/regional/load-balancing/alb"
+  source  = "app.terraform.io/canani/alb/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -145,7 +147,8 @@ module "alb" {
 # -----------------------------------------------------------------------------
 
 module "target_group" {
-  source = "../../modules/regional/load-balancing/target-group"
+  source  = "app.terraform.io/canani/target-group/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -170,7 +173,8 @@ module "target_group" {
 # -----------------------------------------------------------------------------
 
 module "ecs_service" {
-  source = "../../modules/regional/compute/ecs-service"
+  source  = "app.terraform.io/canani/ecs-service/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment

@@ -9,7 +9,8 @@
 # -----------------------------------------------------------------------------
 
 module "ecr" {
-  source = "../../modules/regional/compute/ecr"
+  source  = "app.terraform.io/canani/ecr/aws"
+  version = "~> 1.0"
   count  = var.create_ecr ? 1 : 0
 
   name        = var.name
@@ -24,8 +25,9 @@ module "ecr" {
 # -----------------------------------------------------------------------------
 
 module "vpc_endpoints" {
-  source = "../../modules/regional/networking/vpc-endpoints"
-  count  = var.enable_vpc_endpoints ? 1 : 0
+  source  = "app.terraform.io/canani/vpc-endpoints/aws"
+  version = "~> 1.0"
+  count   = var.enable_vpc_endpoints ? 1 : 0
 
   name        = var.name
   environment = var.environment
@@ -51,7 +53,8 @@ module "vpc_endpoints" {
 # -----------------------------------------------------------------------------
 
 module "ecs_cluster" {
-  source = "../../modules/regional/compute/ecs-cluster"
+  source  = "app.terraform.io/canani/ecs-cluster/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -65,7 +68,8 @@ module "ecs_cluster" {
 # -----------------------------------------------------------------------------
 
 module "ecs_service" {
-  source = "../../modules/regional/compute/ecs-service"
+  source  = "app.terraform.io/canani/ecs-service/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
