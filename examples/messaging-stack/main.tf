@@ -59,7 +59,8 @@ variable "notification_email" {
 # -----------------------------------------------------------------------------
 
 module "messaging" {
-  source = "../../compositions/messaging-stack"
+  source  = "app.terraform.io/canani/messaging-stack/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment

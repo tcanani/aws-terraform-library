@@ -52,7 +52,8 @@ variable "tier" {
 # -----------------------------------------------------------------------------
 
 module "vpc" {
-  source = "../../modules/regional/networking/vpc"
+  source  = "app.terraform.io/canani/vpc/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -73,7 +74,8 @@ module "vpc" {
 # -----------------------------------------------------------------------------
 
 module "nat" {
-  source = "../../modules/regional/networking/nat"
+  source  = "app.terraform.io/canani/nat/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment

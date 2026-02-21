@@ -62,12 +62,32 @@
 
 ---
 
+## PRIORIDADE: Module Distribution — HCP Terraform Private Registry
+
+> Plano detalhado em `docs/module-distribution-plan.md`
+
+Migrar distribuicao de modulos de GitHub source (baixa repo inteiro) para HCP Terraform private registry (download individual + versionamento semantico).
+
+- [x] Step 1: Criar org `canani` no HCP Terraform (free tier) + conectar GitHub VCS
+- [x] Step 2: Criar manifesto `registry/modules.json` (73 entries)
+- [x] Step 3: Script de registro em massa via API (`registry/register-modules.sh`)
+- [x] Step 4: Atualizar compositions/blueprints (relative paths → registry sources, 12 files)
+- [x] Step 5: Criar tags iniciais v1.0.0 (72 tags) + publicacao automatica
+- [x] Step 6: GitHub Actions para auto-versioning (`publish-modules.yml`)
+- [x] Step 7: Atualizar exemplos (26 files, 52 source lines)
+- [x] Step 8: Documentacao (getting-started atualizado para registry)
+
+**Resultado:** `source = "app.terraform.io/canani/vpc/aws"` com `version = "~> 1.0"`
+
+---
+
 ## Features Futuras
 
-- [ ] EKS (eks-cluster + eks-node-group + eks-addons + IRSA) — escoped out no PRD mas necessario para enterprise Kubernetes
+- [x] EKS (eks-cluster + eks-node-group + eks-addons + IRSA) — implementado Phase 8
 - [ ] Lambda@Edge para CloudFront
 - [ ] Step Functions state machine
 - [ ] Scripts utilitarios (`scripts/preset_to_tfvars.py`, `scripts/validate_config.py`)
+- [ ] ec2-asg: instance_refresh.triggers option para auto-refresh em LT changes
 
 ---
 
