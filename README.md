@@ -20,7 +20,8 @@ Modular Infrastructure as Code library for AWS with a tier-based configuration s
 
 ```hcl
 module "app" {
-  source = "github.com/tcanani/aws-terraform-library//blueprints/standalone-web-app"
+  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  version = "~> 1.0"
 
   name        = "myblog"
   environment = "production"
@@ -37,7 +38,8 @@ module "app" {
 
 ```hcl
 module "app" {
-  source = "github.com/tcanani/aws-terraform-library//blueprints/standalone-web-app"
+  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  version = "~> 1.0"
 
   name        = "myapp"
   environment = "dev"
@@ -51,7 +53,8 @@ module "app" {
 
 ```hcl
 module "app" {
-  source = "github.com/tcanani/aws-terraform-library//blueprints/standalone-web-app"
+  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  version = "~> 1.0"
 
   name        = "myapp"
   environment = "production"
@@ -67,7 +70,8 @@ module "app" {
 
 ```hcl
 module "foundation" {
-  source = "github.com/tcanani/aws-terraform-library//blueprints/multi-account-foundation"
+  source  = "app.terraform.io/canani/multi-account-foundation/aws"
+  version = "~> 1.0"
 
   name        = "mycompany"
   environment = "production"
@@ -88,7 +92,8 @@ module "foundation" {
 
 ```hcl
 module "vpc" {
-  source = "github.com/tcanani/aws-terraform-library//modules/regional/networking/vpc"
+  source  = "app.terraform.io/canani/vpc/aws"
+  version = "~> 1.0"
 
   name        = "myapp"
   environment = "production"
@@ -96,7 +101,8 @@ module "vpc" {
 }
 
 module "database" {
-  source = "github.com/tcanani/aws-terraform-library//modules/regional/data/rds-aurora"
+  source  = "app.terraform.io/canani/rds-aurora/aws"
+  version = "~> 1.0"
 
   name        = "myapp"
   environment = "production"
@@ -285,8 +291,29 @@ deletion_protection = coalesce(var.deletion_protection, local.tier_config.deleti
 | AWS Provider | >= 6.0, < 7.0 |
 | Random Provider | >= 3.0 (compositions/blueprints) |
 
+## Installation
+
+Modules are distributed via the [HCP Terraform](https://app.terraform.io) private registry under the `canani` organization.
+
+```bash
+# Authenticate once
+terraform login
+```
+
+Then reference any module:
+
+```hcl
+source  = "app.terraform.io/canani/<module-name>/aws"
+version = "~> 1.0"
+```
+
+See [Getting Started](docs/getting-started.md) for full setup instructions.
+
 ## Documentation
 
+- [Getting Started](docs/getting-started.md) — Setup, first deploy, and common patterns
+- [Tier Comparison](docs/tier-comparison.md) — Detailed breakdown of what each tier provides
+- [Architecture](docs/architecture.md) — Design principles, diagrams, and module organization
 - [PRD](docs/prd.md) — Product requirements and technical decisions
 - Each module, composition, and blueprint has its own README.md with usage examples
 

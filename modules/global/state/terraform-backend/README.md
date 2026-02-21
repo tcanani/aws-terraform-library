@@ -10,7 +10,8 @@ This module should be applied **before** any other infrastructure. Its own state
 
 ```hcl
 module "terraform_backend" {
-  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/state/terraform-backend?ref=v1.0.0"
+  source  = "app.terraform.io/canani/terraform-backend/aws"
+  version = "~> 1.0"
 
   name        = "mycompany"
   environment = "production"
