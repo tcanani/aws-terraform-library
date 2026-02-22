@@ -238,14 +238,14 @@ jobs:
                 fi
 
                 STATUS=$(echo "$RESPONSE" | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-for s in data.get('data',{}).get('attributes',{}).get('version-statuses',[]):
-    if s.get('version') == '${VERSION}':
-        print(s.get('status','unknown'))
-        sys.exit(0)
-print('not_found')
-")
+          import json, sys
+          data = json.load(sys.stdin)
+          for s in data.get('data',{}).get('attributes',{}).get('version-statuses',[]):
+              if s.get('version') == '${VERSION}':
+                  print(s.get('status','unknown'))
+                  sys.exit(0)
+          print('not_found')
+          ")
 
                 if [ "$STATUS" = "ok" ]; then
                   break
