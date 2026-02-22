@@ -9,7 +9,8 @@
 # -----------------------------------------------------------------------------
 
 module "database" {
-  source = "../../modules/regional/data/rds-aurora"
+  source  = "app.terraform.io/canani/rds-aurora/aws"
+  version = "~> 1.0"
   count  = var.create_database ? 1 : 0
 
   name        = var.name
@@ -45,7 +46,8 @@ module "database" {
 # -----------------------------------------------------------------------------
 
 module "cache" {
-  source = "../../modules/regional/data/elasticache-redis"
+  source  = "app.terraform.io/canani/elasticache-redis/aws"
+  version = "~> 1.0"
   count  = var.create_cache ? 1 : 0
 
   name        = var.name
@@ -71,7 +73,8 @@ module "cache" {
 # -----------------------------------------------------------------------------
 
 module "database_secret" {
-  source = "../../modules/regional/secrets/secrets-manager"
+  source  = "app.terraform.io/canani/secrets-manager/aws"
+  version = "~> 1.0"
   count  = var.create_database && var.create_secrets ? 1 : 0
 
   name        = var.name
@@ -100,7 +103,8 @@ module "database_secret" {
 # -----------------------------------------------------------------------------
 
 module "cache_secret" {
-  source = "../../modules/regional/secrets/secrets-manager"
+  source  = "app.terraform.io/canani/secrets-manager/aws"
+  version = "~> 1.0"
   count  = var.create_cache && var.create_secrets ? 1 : 0
 
   name        = var.name

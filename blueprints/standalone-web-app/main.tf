@@ -10,7 +10,8 @@
 # -----------------------------------------------------------------------------
 
 module "network" {
-  source = "../../compositions/network-stack"
+  source  = "app.terraform.io/canani/network-stack/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -38,7 +39,8 @@ module "network" {
 # -----------------------------------------------------------------------------
 
 module "web" {
-  source = "../../compositions/web-tier"
+  source  = "app.terraform.io/canani/web-tier/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -74,7 +76,8 @@ module "web" {
 # -----------------------------------------------------------------------------
 
 module "data" {
-  source = "../../compositions/data-tier"
+  source  = "app.terraform.io/canani/data-tier/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -109,7 +112,8 @@ module "data" {
 # -----------------------------------------------------------------------------
 
 module "logs" {
-  source = "../../modules/regional/observability/cloudwatch-logs"
+  source  = "app.terraform.io/canani/cloudwatch-logs/aws"
+  version = "~> 1.0"
   count  = var.create_observability ? 1 : 0
 
   name        = var.name
@@ -124,7 +128,8 @@ module "logs" {
 # -----------------------------------------------------------------------------
 
 module "alarms" {
-  source = "../../modules/regional/observability/cloudwatch-alarms"
+  source  = "app.terraform.io/canani/cloudwatch-alarms/aws"
+  version = "~> 1.0"
   count  = var.create_observability ? 1 : 0
 
   name        = var.name
@@ -171,7 +176,8 @@ module "alarms" {
 # -----------------------------------------------------------------------------
 
 module "dashboard" {
-  source = "../../modules/regional/observability/cloudwatch-dashboard"
+  source  = "app.terraform.io/canani/cloudwatch-dashboard/aws"
+  version = "~> 1.0"
   count  = var.create_observability ? 1 : 0
 
   name        = var.name
@@ -207,7 +213,8 @@ module "dashboard" {
 # -----------------------------------------------------------------------------
 
 module "alarm_sns_topic" {
-  source = "../../modules/regional/messaging/sns-topic"
+  source  = "app.terraform.io/canani/sns-topic/aws"
+  version = "~> 1.0"
   count  = var.create_alarm_sns_topic ? 1 : 0
 
   name        = var.name
@@ -231,7 +238,8 @@ module "alarm_sns_topic" {
 # -----------------------------------------------------------------------------
 
 module "backup" {
-  source = "../../compositions/backup-stack"
+  source  = "app.terraform.io/canani/backup-stack/aws"
+  version = "~> 1.0"
   count  = var.enable_backup ? 1 : 0
 
   name        = var.name
