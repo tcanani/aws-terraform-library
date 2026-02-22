@@ -62,25 +62,6 @@
 
 ---
 
-## PRIORIDADE: Module Distribution — HCP Terraform Private Registry
-
-> Plano detalhado em `docs/module-distribution-plan.md`
-
-Migrar distribuicao de modulos de GitHub source (baixa repo inteiro) para HCP Terraform private registry (download individual + versionamento semantico).
-
-- [x] Step 1: Criar org `canani` no HCP Terraform (free tier) + conectar GitHub VCS
-- [x] Step 2: Criar manifesto `registry/modules.json` (73 entries)
-- [x] Step 3: Script de registro em massa via API (`registry/register-modules.sh`)
-- [x] Step 4: Atualizar compositions/blueprints (relative paths → registry sources, 12 files)
-- [x] Step 5: Criar tags iniciais v1.0.0 (72 tags) + publicacao automatica
-- [x] Step 6: GitHub Actions para auto-versioning (`publish-modules.yml`)
-- [x] Step 7: Atualizar exemplos (26 files, 52 source lines)
-- [x] Step 8: Documentacao (getting-started atualizado para registry)
-
-**Resultado:** `source = "app.terraform.io/canani/module-vpc/aws"` com `version = "~> 1.0"`
-
----
-
 ## Features Futuras
 
 - [x] EKS (eks-cluster + eks-node-group + eks-addons + IRSA) — implementado Phase 8
@@ -113,6 +94,14 @@ Migrar distribuicao de modulos de GitHub source (baixa repo inteiro) para HCP Te
 ## Arquivo
 
 <!-- Ideias descartadas ou ja implementadas -->
+
+### Module Distribution — HCP Terraform Private Registry (2026-02-22)
+- [x] Org `canani` no HCP Terraform + VCS conectado
+- [x] 72 modulos publicados com prefixos de categoria (`module-`, `composition-`, `blueprint-`)
+- [x] Auto-versioning via GitHub Actions (`publish-modules.yml`)
+- [x] Dual-source strategy (main=local, registry-releases=registry)
+- [x] Phase 4: Verificacao automatica de publicacao via API
+- [x] Plano detalhado: `docs/module-distribution-plan.md`
 
 ### Implementado na Phase 7 (2026-02-06)
 - [x] AWS Backup module (same-region) — backup-vault + backup-plan
