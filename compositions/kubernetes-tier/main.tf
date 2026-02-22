@@ -9,8 +9,7 @@
 # -----------------------------------------------------------------------------
 
 module "eks_cluster" {
-  source  = "app.terraform.io/canani/eks-cluster/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/eks-cluster"
   count  = local.enabled ? 1 : 0
 
   name        = var.name
@@ -29,8 +28,7 @@ module "eks_cluster" {
 # -----------------------------------------------------------------------------
 
 module "node_group" {
-  source  = "app.terraform.io/canani/eks-node-group/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/eks-node-group"
   count  = local.enabled && local.node_group_count > 0 ? 1 : 0
 
   name        = var.name
@@ -48,8 +46,7 @@ module "node_group" {
 # -----------------------------------------------------------------------------
 
 module "fargate_profile" {
-  source  = "app.terraform.io/canani/eks-fargate-profile/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/eks-fargate-profile"
   count  = local.enabled && local.enable_fargate ? 1 : 0
 
   name        = var.name
@@ -68,8 +65,7 @@ module "fargate_profile" {
 # -----------------------------------------------------------------------------
 
 module "ebs_csi_irsa" {
-  source  = "app.terraform.io/canani/irsa/aws"
-  version = "~> 1.0"
+  source = "../../modules/global/iam/irsa"
   count  = local.enabled && local.enable_addons && var.ebs_csi_irsa ? 1 : 0
 
   name        = "${var.name}-ebs-csi"
@@ -92,8 +88,7 @@ module "ebs_csi_irsa" {
 # -----------------------------------------------------------------------------
 
 module "addons" {
-  source  = "app.terraform.io/canani/eks-addons/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/eks-addons"
   count  = local.enabled && local.enable_addons ? 1 : 0
 
   name        = var.name
@@ -111,8 +106,7 @@ module "addons" {
 # -----------------------------------------------------------------------------
 
 module "vpc_endpoints" {
-  source  = "app.terraform.io/canani/vpc-endpoints/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/networking/vpc-endpoints"
   count  = local.enabled && local.enable_vpc_endpoints ? 1 : 0
 
   name        = var.name

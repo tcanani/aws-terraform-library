@@ -9,8 +9,7 @@
 # -----------------------------------------------------------------------------
 
 module "account_baseline" {
-  source  = "app.terraform.io/canani/account-baseline/aws"
-  version = "~> 1.0"
+  source = "../../modules/global/account/account-baseline"
 
   name        = var.name
   environment = var.environment
@@ -27,8 +26,7 @@ module "account_baseline" {
 # -----------------------------------------------------------------------------
 
 module "guardduty" {
-  source  = "app.terraform.io/canani/guardduty/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/guardduty"
   count  = var.create_guardduty ? 1 : 0
 
   name        = var.name
@@ -49,8 +47,7 @@ module "guardduty" {
 # -----------------------------------------------------------------------------
 
 module "cloudtrail" {
-  source  = "app.terraform.io/canani/cloudtrail/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/cloudtrail"
   count  = var.create_cloudtrail ? 1 : 0
 
   name        = var.name
@@ -72,8 +69,7 @@ module "cloudtrail" {
 # -----------------------------------------------------------------------------
 
 module "security_hub" {
-  source  = "app.terraform.io/canani/security-hub/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/security-hub"
   count  = var.enable_security_hub ? 1 : 0
 
   name        = var.name
@@ -90,8 +86,7 @@ module "security_hub" {
 # -----------------------------------------------------------------------------
 
 module "config_rules" {
-  source  = "app.terraform.io/canani/config-rules/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/config-rules"
   count  = var.enable_config_rules ? 1 : 0
 
   name        = var.name

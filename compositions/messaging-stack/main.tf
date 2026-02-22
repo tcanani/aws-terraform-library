@@ -9,8 +9,7 @@
 # -----------------------------------------------------------------------------
 
 module "sns" {
-  source  = "app.terraform.io/canani/sns-topic/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/messaging/sns-topic"
   count  = var.create_sns ? 1 : 0
 
   name        = var.name
@@ -27,8 +26,7 @@ module "sns" {
 # -----------------------------------------------------------------------------
 
 module "sqs" {
-  source  = "app.terraform.io/canani/sqs-queue/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/messaging/sqs-queue"
   count  = var.create_sqs ? 1 : 0
 
   name        = var.name
@@ -64,8 +62,7 @@ module "sqs" {
 # -----------------------------------------------------------------------------
 
 module "eventbridge" {
-  source  = "app.terraform.io/canani/eventbridge/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/messaging/eventbridge"
   count  = var.create_eventbridge ? 1 : 0
 
   name        = var.name

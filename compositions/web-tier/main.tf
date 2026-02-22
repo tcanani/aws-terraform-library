@@ -11,8 +11,7 @@
 # -----------------------------------------------------------------------------
 
 module "alb" {
-  source  = "app.terraform.io/canani/alb/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/load-balancing/alb"
 
   name        = var.name
   environment = var.environment
@@ -39,8 +38,7 @@ module "alb" {
 # -----------------------------------------------------------------------------
 
 module "target_group" {
-  source  = "app.terraform.io/canani/target-group/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/load-balancing/target-group"
 
   name        = var.name
   environment = var.environment
@@ -76,8 +74,7 @@ module "target_group" {
 # -----------------------------------------------------------------------------
 
 module "asg" {
-  source  = "app.terraform.io/canani/ec2-asg/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/ec2-asg"
   count  = local.use_asg ? 1 : 0
 
   name        = var.name
@@ -128,8 +125,7 @@ module "asg" {
 # -----------------------------------------------------------------------------
 
 module "ec2" {
-  source  = "app.terraform.io/canani/ec2-instance/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/ec2-instance"
   count  = local.use_asg ? 0 : 1
 
   name        = var.name
