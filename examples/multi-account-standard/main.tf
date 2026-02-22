@@ -47,7 +47,7 @@ variable "environment" {
 # -----------------------------------------------------------------------------
 
 module "foundation" {
-  source  = "app.terraform.io/canani/multi-account-foundation/aws"
+  source  = "app.terraform.io/canani/blueprint-multi-account-foundation/aws"
   version = "~> 1.0"
 
   name        = var.name

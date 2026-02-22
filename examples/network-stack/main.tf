@@ -58,7 +58,7 @@ variable "certificate_arn" {
 # -----------------------------------------------------------------------------
 
 module "vpc" {
-  source  = "app.terraform.io/canani/vpc/aws"
+  source  = "app.terraform.io/canani/module-vpc/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -75,7 +75,7 @@ module "vpc" {
 # -----------------------------------------------------------------------------
 
 module "nat" {
-  source  = "app.terraform.io/canani/nat/aws"
+  source  = "app.terraform.io/canani/module-nat/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -97,7 +97,7 @@ module "nat" {
 
 # ALB Security Group - Public facing
 module "alb_sg" {
-  source  = "app.terraform.io/canani/security-group/aws"
+  source  = "app.terraform.io/canani/module-security-group/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -115,7 +115,7 @@ module "alb_sg" {
 
 # Web/App Security Group - Behind ALB
 module "app_sg" {
-  source  = "app.terraform.io/canani/security-group/aws"
+  source  = "app.terraform.io/canani/module-security-group/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -135,7 +135,7 @@ module "app_sg" {
 
 # Database Security Group - Backend
 module "db_sg" {
-  source  = "app.terraform.io/canani/security-group/aws"
+  source  = "app.terraform.io/canani/module-security-group/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -155,7 +155,7 @@ module "db_sg" {
 
 # Cache Security Group - Backend
 module "cache_sg" {
-  source  = "app.terraform.io/canani/security-group/aws"
+  source  = "app.terraform.io/canani/module-security-group/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -177,7 +177,7 @@ module "cache_sg" {
 # -----------------------------------------------------------------------------
 
 module "alb" {
-  source  = "app.terraform.io/canani/alb/aws"
+  source  = "app.terraform.io/canani/module-alb/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -209,7 +209,7 @@ module "alb" {
 # -----------------------------------------------------------------------------
 
 module "app_tg" {
-  source  = "app.terraform.io/canani/target-group/aws"
+  source  = "app.terraform.io/canani/module-target-group/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -232,7 +232,7 @@ module "app_tg" {
 # -----------------------------------------------------------------------------
 
 module "asg" {
-  source  = "app.terraform.io/canani/ec2-asg/aws"
+  source  = "app.terraform.io/canani/module-ec2-asg/aws"
   version = "~> 1.0"
 
   name        = var.name

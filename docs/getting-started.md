@@ -48,7 +48,7 @@ export TF_TOKEN_app_terraform_io="your-token-here"
 
 ```hcl
 module "vpc" {
-  source  = "app.terraform.io/canani/vpc/aws"
+  source  = "app.terraform.io/canani/module-vpc/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -98,7 +98,7 @@ The blueprint is already configured with sensible defaults:
 
 ```hcl
 module "webapp" {
-  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -197,7 +197,7 @@ Tiers provide defaults, but every setting can be overridden. Set a variable expl
 
 ```hcl
 module "vpc" {
-  source  = "app.terraform.io/canani/vpc/aws"
+  source  = "app.terraform.io/canani/module-vpc/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -221,7 +221,7 @@ You do not need to use blueprints or compositions. Every module works standalone
 
 ```hcl
 module "vpc" {
-  source  = "app.terraform.io/canani/vpc/aws"
+  source  = "app.terraform.io/canani/module-vpc/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -230,7 +230,7 @@ module "vpc" {
 }
 
 module "alb" {
-  source  = "app.terraform.io/canani/alb/aws"
+  source  = "app.terraform.io/canani/module-alb/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -250,7 +250,7 @@ Compositions combine related modules with pre-wired connections:
 ```hcl
 # Instead of configuring VPC + NAT + Security Groups separately:
 module "network" {
-  source  = "app.terraform.io/canani/network-stack/aws"
+  source  = "app.terraform.io/canani/composition-network-stack/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -267,7 +267,7 @@ Blueprints wire together multiple compositions into a full architecture:
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -282,7 +282,7 @@ Blueprints let you toggle components on or off:
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
   version = "~> 1.0"
 
   name        = "myapp"

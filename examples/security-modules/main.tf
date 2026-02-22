@@ -69,7 +69,7 @@ variable "alb_arn" {
 # -----------------------------------------------------------------------------
 
 module "kms" {
-  source  = "app.terraform.io/canani/kms/aws"
+  source  = "app.terraform.io/canani/module-kms/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -93,7 +93,7 @@ module "kms" {
 # -----------------------------------------------------------------------------
 
 module "acm" {
-  source  = "app.terraform.io/canani/acm/aws"
+  source  = "app.terraform.io/canani/module-acm/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -121,7 +121,7 @@ module "acm" {
 # -----------------------------------------------------------------------------
 
 module "waf" {
-  source  = "app.terraform.io/canani/waf/aws"
+  source  = "app.terraform.io/canani/module-waf/aws"
   version = "~> 1.0"
 
   name        = var.name

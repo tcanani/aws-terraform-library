@@ -63,7 +63,7 @@ module "security_baseline" {
 # -----------------------------------------------------------------------------
 
 module "sso_permission_set" {
-  source   = "../../modules/global/iam/sso-permission-set"
+  source = "../../modules/global/iam/sso-permission-set"
   for_each = var.enable_sso ? var.sso_permission_sets : {}
 
   name        = "${var.name}-${each.key}"

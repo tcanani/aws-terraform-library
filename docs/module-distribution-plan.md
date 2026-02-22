@@ -49,7 +49,7 @@ Trocar relative paths por registry sources em 12 arquivos:
 source = "../../modules/regional/load-balancing/alb"
 
 # Depois:
-source  = "app.terraform.io/canani/alb/aws"
+source  = "app.terraform.io/canani/module-alb/aws"
 version = "~> 1.0"
 ```
 
@@ -164,7 +164,7 @@ Atualizar `docs/getting-started.md` com auth e consumo via registry.
 ```hcl
 # Modulo atomico
 module "vpc" {
-  source  = "app.terraform.io/canani/vpc/aws"
+  source  = "app.terraform.io/canani/module-vpc/aws"
   version = "~> 1.0"
   name        = "my-project"
   environment = "production"
@@ -173,7 +173,7 @@ module "vpc" {
 
 # Composition
 module "web_tier" {
-  source  = "app.terraform.io/canani/web-tier/aws"
+  source  = "app.terraform.io/canani/composition-web-tier/aws"
   version = "~> 1.0"
   name        = "my-project"
   environment = "production"

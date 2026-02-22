@@ -70,7 +70,7 @@ variable "database_name" {
 # -----------------------------------------------------------------------------
 
 module "rds" {
-  source  = "app.terraform.io/canani/rds-instance/aws"
+  source  = "app.terraform.io/canani/module-rds-instance/aws"
   version = "~> 1.0"
 
   name        = var.name

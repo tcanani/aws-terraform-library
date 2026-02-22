@@ -10,7 +10,7 @@ This module should be applied **before** any other infrastructure. Its own state
 
 ```hcl
 module "terraform_backend" {
-  source  = "app.terraform.io/canani/terraform-backend/aws"
+  source  = "app.terraform.io/canani/module-terraform-backend/aws"
   version = "~> 1.0"
 
   name        = "mycompany"

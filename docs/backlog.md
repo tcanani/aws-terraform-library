@@ -77,7 +77,7 @@ Migrar distribuicao de modulos de GitHub source (baixa repo inteiro) para HCP Te
 - [x] Step 7: Atualizar exemplos (26 files, 52 source lines)
 - [x] Step 8: Documentacao (getting-started atualizado para registry)
 
-**Resultado:** `source = "app.terraform.io/canani/vpc/aws"` com `version = "~> 1.0"`
+**Resultado:** `source = "app.terraform.io/canani/module-vpc/aws"` com `version = "~> 1.0"`
 
 ---
 
