@@ -9,8 +9,7 @@
 # -----------------------------------------------------------------------------
 
 module "lambda" {
-  source  = "app.terraform.io/canani/lambda/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/lambda"
 
   name        = var.name
   environment = var.environment
@@ -47,8 +46,7 @@ module "lambda" {
 # -----------------------------------------------------------------------------
 
 module "api_gateway" {
-  source  = "app.terraform.io/canani/api-gateway/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/api-gateway"
   count  = var.create_api_gateway ? 1 : 0
 
   name        = var.name
@@ -65,8 +63,7 @@ module "api_gateway" {
 # -----------------------------------------------------------------------------
 
 module "dynamodb" {
-  source  = "app.terraform.io/canani/dynamodb/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/data/dynamodb"
   count  = var.create_dynamodb ? 1 : 0
 
   name        = var.name

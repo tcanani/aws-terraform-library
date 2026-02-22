@@ -2,7 +2,10 @@
 # Auto-version and publish modules to HCP Terraform Private Registry
 # =============================================================================
 # Trigger: push to main
-# Flow: detect changed modules → bump semver → create tag → push → registry publishes
+# Flow:
+#   Phase 1: Tag changed modules directly on HEAD (no conversion needed)
+#   Phase 2: Tag changed compositions/blueprints on a detached commit
+#            with registry sources (converted from relative paths via script)
 # =============================================================================
 
 name: Publish Modules
@@ -28,105 +31,32 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Detect changed modules and create tags
-        run: |
-          # Module path → tag prefix mapping
-          declare -A MODULE_MAP
-          # Regional - Networking
-          MODULE_MAP["modules/regional/networking/vpc"]="vpc-"
-          MODULE_MAP["modules/regional/networking/nat"]="nat-"
-          MODULE_MAP["modules/regional/networking/transit-gateway"]="transit-gateway-"
-          MODULE_MAP["modules/regional/networking/vpc-endpoints"]="vpc-endpoints-"
-          # Regional - Compute
-          MODULE_MAP["modules/regional/compute/ec2-asg"]="ec2-asg-"
-          MODULE_MAP["modules/regional/compute/ec2-instance"]="ec2-instance-"
-          MODULE_MAP["modules/regional/compute/ecr"]="ecr-"
-          MODULE_MAP["modules/regional/compute/ecs-cluster"]="ecs-cluster-"
-          MODULE_MAP["modules/regional/compute/ecs-service"]="ecs-service-"
-          MODULE_MAP["modules/regional/compute/eks-cluster"]="eks-cluster-"
-          MODULE_MAP["modules/regional/compute/eks-node-group"]="eks-node-group-"
-          MODULE_MAP["modules/regional/compute/eks-fargate-profile"]="eks-fargate-profile-"
-          MODULE_MAP["modules/regional/compute/eks-addons"]="eks-addons-"
-          MODULE_MAP["modules/regional/compute/lambda"]="lambda-"
-          MODULE_MAP["modules/regional/compute/api-gateway"]="api-gateway-"
-          # Regional - Load Balancing
-          MODULE_MAP["modules/regional/load-balancing/alb"]="alb-"
-          MODULE_MAP["modules/regional/load-balancing/nlb"]="nlb-"
-          MODULE_MAP["modules/regional/load-balancing/target-group"]="target-group-"
-          # Regional - Data
-          MODULE_MAP["modules/regional/data/rds-aurora"]="rds-aurora-"
-          MODULE_MAP["modules/regional/data/rds-instance"]="rds-instance-"
-          MODULE_MAP["modules/regional/data/elasticache-redis"]="elasticache-redis-"
-          MODULE_MAP["modules/regional/data/dynamodb"]="dynamodb-"
-          # Regional - Messaging
-          MODULE_MAP["modules/regional/messaging/sns-topic"]="sns-topic-"
-          MODULE_MAP["modules/regional/messaging/sqs-queue"]="sqs-queue-"
-          MODULE_MAP["modules/regional/messaging/eventbridge"]="eventbridge-"
-          # Regional - Observability
-          MODULE_MAP["modules/regional/observability/cloudwatch-logs"]="cloudwatch-logs-"
-          MODULE_MAP["modules/regional/observability/cloudwatch-alarms"]="cloudwatch-alarms-"
-          MODULE_MAP["modules/regional/observability/cloudwatch-dashboard"]="cloudwatch-dashboard-"
-          # Regional - Secrets
-          MODULE_MAP["modules/regional/secrets/secrets-manager"]="secrets-manager-"
-          # Regional - Security
-          MODULE_MAP["modules/regional/security/kms"]="kms-"
-          MODULE_MAP["modules/regional/security/security-group"]="security-group-"
-          MODULE_MAP["modules/regional/security/acm"]="acm-"
-          MODULE_MAP["modules/regional/security/waf"]="waf-"
-          MODULE_MAP["modules/regional/security/guardduty"]="guardduty-"
-          MODULE_MAP["modules/regional/security/cloudtrail"]="cloudtrail-"
-          MODULE_MAP["modules/regional/security/backup-vault"]="backup-vault-"
-          MODULE_MAP["modules/regional/security/backup-plan"]="backup-plan-"
-          MODULE_MAP["modules/regional/security/security-hub"]="security-hub-"
-          MODULE_MAP["modules/regional/security/config-rules"]="config-rules-"
-          # Regional - Storage
-          MODULE_MAP["modules/regional/storage/s3-bucket"]="s3-bucket-"
-          MODULE_MAP["modules/regional/storage/efs"]="efs-"
-          # Regional - CI/CD
-          MODULE_MAP["modules/regional/cicd/codebuild"]="codebuild-"
-          MODULE_MAP["modules/regional/cicd/codepipeline"]="codepipeline-"
-          MODULE_MAP["modules/regional/cicd/codedeploy"]="codedeploy-"
-          # Global - Account
-          MODULE_MAP["modules/global/account/organization"]="organization-"
-          MODULE_MAP["modules/global/account/account-baseline"]="account-baseline-"
-          # Global - CDN
-          MODULE_MAP["modules/global/cdn/cloudfront-alb"]="cloudfront-alb-"
-          # Global - DNS
-          MODULE_MAP["modules/global/dns/route53-failover"]="route53-failover-"
-          MODULE_MAP["modules/global/dns/route53-zones"]="route53-zones-"
-          # Global - IAM
-          MODULE_MAP["modules/global/iam/iam-role"]="iam-role-"
-          MODULE_MAP["modules/global/iam/iam-policy"]="iam-policy-"
-          MODULE_MAP["modules/global/iam/sso-permission-set"]="sso-permission-set-"
-          MODULE_MAP["modules/global/iam/irsa"]="irsa-"
-          # Global - State
-          MODULE_MAP["modules/global/state/terraform-backend"]="terraform-backend-"
-          # Cross-Region
-          MODULE_MAP["modules/cross-region/rds-global-cluster"]="rds-global-cluster-"
-          MODULE_MAP["modules/cross-region/elasticache-global-datastore"]="elasticache-global-datastore-"
-          MODULE_MAP["modules/cross-region/s3-replication"]="s3-replication-"
-          MODULE_MAP["modules/cross-region/secrets-replication"]="secrets-replication-"
-          MODULE_MAP["modules/cross-region/backup-cross-region"]="backup-cross-region-"
-          MODULE_MAP["modules/cross-region/backup-cross-account"]="backup-cross-account-"
-          # Compositions
-          MODULE_MAP["compositions/network-stack"]="network-stack-"
-          MODULE_MAP["compositions/web-tier"]="web-tier-"
-          MODULE_MAP["compositions/data-tier"]="data-tier-"
-          MODULE_MAP["compositions/security-baseline"]="security-baseline-"
-          MODULE_MAP["compositions/container-tier"]="container-tier-"
-          MODULE_MAP["compositions/serverless-tier"]="serverless-tier-"
-          MODULE_MAP["compositions/backup-stack"]="backup-stack-"
-          MODULE_MAP["compositions/messaging-stack"]="messaging-stack-"
-          MODULE_MAP["compositions/kubernetes-tier"]="kubernetes-tier-"
-          MODULE_MAP["compositions/ci-cd-stack"]="ci-cd-stack-"
-          # Blueprints
-          MODULE_MAP["blueprints/standalone-web-app"]="standalone-web-app-"
-          MODULE_MAP["blueprints/multi-account-foundation"]="multi-account-foundation-"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-          # Get changed files since last commit
+      - name: Detect changes, version, and publish
+        run: |
+          # --- Load MODULE_MAP from scripts/module-map.json ---
+          declare -A MODULE_MAP
+          while IFS='|' read -r path prefix; do
+            MODULE_MAP["$path"]="$prefix"
+          done < <(python3 -c "
+          import json
+          with open('scripts/module-map.json') as f:
+              data = json.load(f)
+          for name, entry in data.items():
+              print(f\"{entry['path']}|{entry['tag_prefix']}\")
+          ")
+
+          echo "Loaded ${#MODULE_MAP[@]} module mappings from scripts/module-map.json"
+          echo ""
+
+          # --- Get changed files since last commit ---
           CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || git diff --name-only HEAD)
 
-          # Determine version bump from commit message
+          # --- Determine version bump from commit message ---
           COMMIT_MSG=$(git log -1 --pretty=%B)
           BUMP="patch"
           if echo "$COMMIT_MSG" | grep -qi "BREAKING CHANGE"; then
@@ -141,7 +71,7 @@ jobs:
           echo "Version bump: $BUMP"
           echo ""
 
-          # Track which modules need new tags
+          # --- Match changed files to modules ---
           declare -A MODULES_TO_TAG
 
           for file in $CHANGED_FILES; do
@@ -157,39 +87,97 @@ jobs:
             exit 0
           fi
 
-          echo "Modules to tag:"
-          TAGS_CREATED=0
+          # --- Separate modules from compositions/blueprints ---
+          declare -A PURE_MODULES
+          declare -A HIGHER_LEVEL
 
           for module_path in "${!MODULES_TO_TAG[@]}"; do
             prefix="${MODULES_TO_TAG[$module_path]}"
-
-            # Find latest tag for this module
-            LATEST_TAG=$(git tag -l "${prefix}v*" --sort=-v:refname | head -1)
-
-            if [ -z "$LATEST_TAG" ]; then
-              NEW_VERSION="1.0.0"
+            if [[ "$module_path" == modules/* ]]; then
+              PURE_MODULES["$module_path"]="$prefix"
             else
-              # Extract version numbers
-              VERSION="${LATEST_TAG#${prefix}v}"
-              IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
-
-              case "$BUMP" in
-                major) NEW_VERSION="$((MAJOR + 1)).0.0" ;;
-                minor) NEW_VERSION="${MAJOR}.$((MINOR + 1)).0" ;;
-                patch) NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
-              esac
+              HIGHER_LEVEL["$module_path"]="$prefix"
             fi
-
-            NEW_TAG="${prefix}v${NEW_VERSION}"
-            echo "  $module_path → $NEW_TAG"
-
-            git tag "$NEW_TAG"
-            TAGS_CREATED=$((TAGS_CREATED + 1))
           done
 
-          if [ $TAGS_CREATED -gt 0 ]; then
+          # --- Helper: calculate next version ---
+          next_version() {
+            local prefix="$1"
+            local latest_tag
+            latest_tag=$(git tag -l "${prefix}v*" --sort=-v:refname | head -1)
+
+            if [ -z "$latest_tag" ]; then
+              echo "1.0.0"
+              return
+            fi
+
+            local version="${latest_tag#${prefix}v}"
+            local major minor patch
+            IFS='.' read -r major minor patch <<< "$version"
+
+            case "$BUMP" in
+              major) echo "$((major + 1)).0.0" ;;
+              minor) echo "${major}.$((minor + 1)).0" ;;
+              patch) echo "${major}.${minor}.$((patch + 1))" ;;
+            esac
+          }
+
+          TAGS_CREATED=0
+
+          # =================================================================
+          # Phase 1: Tag modules directly on HEAD (no source conversion)
+          # =================================================================
+          if [ ${#PURE_MODULES[@]} -gt 0 ]; then
+            echo "Phase 1: Tagging ${#PURE_MODULES[@]} module(s) on HEAD..."
+            for module_path in "${!PURE_MODULES[@]}"; do
+              prefix="${PURE_MODULES[$module_path]}"
+              NEW_VERSION=$(next_version "$prefix")
+              NEW_TAG="${prefix}v${NEW_VERSION}"
+              echo "  $module_path -> $NEW_TAG"
+              git tag "$NEW_TAG"
+              TAGS_CREATED=$((TAGS_CREATED + 1))
+            done
             echo ""
-            echo "Pushing $TAGS_CREATED tags..."
+          fi
+
+          # =================================================================
+          # Phase 2: Tag compositions/blueprints on a converted commit
+          # Main branch keeps relative paths; tags get registry sources.
+          # =================================================================
+          if [ ${#HIGHER_LEVEL[@]} -gt 0 ]; then
+            echo "Phase 2: Converting sources for ${#HIGHER_LEVEL[@]} composition/blueprint(s)..."
+
+            # Convert relative paths to registry sources
+            python3 scripts/swap-sources.py registry
+
+            # Stage the converted files
+            git add compositions/ blueprints/
+
+            # Create a detached commit (doesn't move any branch ref)
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            TREE=$(git write-tree)
+            CONVERTED_COMMIT=$(git commit-tree "$TREE" -p HEAD \
+              -m "chore: convert sources to registry for tag publication")
+
+            echo "  Created detached commit: $CONVERTED_COMMIT"
+
+            for module_path in "${!HIGHER_LEVEL[@]}"; do
+              prefix="${HIGHER_LEVEL[$module_path]}"
+              NEW_VERSION=$(next_version "$prefix")
+              NEW_TAG="${prefix}v${NEW_VERSION}"
+              echo "  $module_path -> $NEW_TAG (on converted commit)"
+              git tag "$NEW_TAG" "$CONVERTED_COMMIT"
+              TAGS_CREATED=$((TAGS_CREATED + 1))
+            done
+            echo ""
+          fi
+
+          # =================================================================
+          # Phase 3: Push all tags
+          # =================================================================
+          if [ $TAGS_CREATED -gt 0 ]; then
+            echo "Pushing $TAGS_CREATED tag(s)..."
             git push origin --tags
             echo "Done! HCP Terraform will publish automatically via webhook."
           fi
