@@ -75,9 +75,14 @@ Ao fazer `git push origin main`, o workflow `.github/workflows/publish-modules.y
 ### Fase 2 — Compositions/Blueprints (tag com conversao)
 
 1. Roda `swap-sources.py registry` (converte relative → registry)
-2. Cria um commit **detached** via `git commit-tree` (nao move o branch main)
-3. Cria tags apontando para esse commit convertido
-4. Push das tags → HCP Terraform detecta via webhook e publica
+2. Cria commit no branch `registry-releases` (o commit precisa estar num branch para HCP Terraform acessar)
+3. Push do branch `registry-releases` (force-push)
+4. Cria tags apontando para esse commit convertido
+
+### Fase 3 — Push de tags
+
+Tags sao pushadas **individualmente** com 3s de delay entre cada uma.
+HCP Terraform precisa de um webhook separado por tag para processar cada modulo.
 
 **Resultado**: main fica com relative paths, tags de compositions/blueprints contem registry sources.
 
@@ -168,10 +173,10 @@ GitHub Actions
     ├── Fase 2: Compositions/Blueprints
     │   ├── Detecta: compositions/network-stack/ mudou
     │   ├── Roda swap-sources.py registry (converte sources)
-    │   ├── Cria commit detached (git commit-tree)
+    │   ├── Commit no branch registry-releases (push --force)
     │   └── Cria tag: network-stack-v1.2.0 → aponta para commit convertido
     │
-    └── git push origin --tags
+    └── Fase 3: Push individual de cada tag (3s delay)
          |
          v
     GitHub Webhook → HCP Terraform
