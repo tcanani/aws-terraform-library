@@ -201,5 +201,79 @@ jobs:
               git push origin "refs/tags/$tag"
               sleep 3
             done
-            echo "Done! HCP Terraform will publish automatically via webhook."
+            echo "Done! Tags pushed. Verifying publication..."
+          fi
+
+          # =================================================================
+          # Phase 4: Verify publication on HCP Terraform Registry
+          # =================================================================
+          if [ $TAGS_CREATED -gt 0 ]; then
+            echo ""
+            echo "Phase 4: Waiting 60s for HCP Terraform to process webhooks..."
+            sleep 60
+
+            FAILED=0
+            VERIFIED=0
+            MAX_RETRIES=2
+
+            for tag in "${ALL_TAGS[@]}"; do
+              # Extract module name and version from tag
+              # Tag format: <name>-v<version> (e.g., module-vpc-v1.1.0)
+              MODULE_NAME=$(echo "$tag" | sed 's/-v[0-9]\{1,\}\.[0-9]\{1,\}\.[0-9]\{1,\}$//')
+              VERSION=$(echo "$tag" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+$')
+
+              echo -n "  $MODULE_NAME v$VERSION... "
+
+              STATUS="unknown"
+              for attempt in $(seq 1 $MAX_RETRIES); do
+                RESPONSE=$(curl -sf \
+                  -H "Authorization: Bearer ${{ secrets.HCP_TF_TOKEN }}" \
+                  -H "Content-Type: application/vnd.api+json" \
+                  "https://app.terraform.io/api/v2/organizations/canani/registry-modules/private/canani/${MODULE_NAME}/aws" \
+                  2>/dev/null || echo "")
+
+                if [ -z "$RESPONSE" ]; then
+                  STATUS="api_error"
+                  break
+                fi
+
+                STATUS=$(echo "$RESPONSE" | python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+for s in data.get('data',{}).get('attributes',{}).get('version-statuses',[]):
+    if s.get('version') == '${VERSION}':
+        print(s.get('status','unknown'))
+        sys.exit(0)
+print('not_found')
+")
+
+                if [ "$STATUS" = "ok" ]; then
+                  break
+                elif [ "$STATUS" = "pending" ] && [ "$attempt" -lt "$MAX_RETRIES" ]; then
+                  echo -n "pending, retrying in 30s... "
+                  sleep 30
+                else
+                  break
+                fi
+              done
+
+              if [ "$STATUS" = "ok" ]; then
+                echo "OK"
+                VERIFIED=$((VERIFIED + 1))
+              else
+                echo "FAILED ($STATUS)"
+                FAILED=$((FAILED + 1))
+              fi
+            done
+
+            echo ""
+            echo "=== Verification Summary ==="
+            echo "  Verified: $VERIFIED / $TAGS_CREATED"
+            if [ $FAILED -gt 0 ]; then
+              echo "  Failed: $FAILED"
+              echo "::error::$FAILED module(s) failed to publish on HCP Terraform Registry"
+              exit 1
+            else
+              echo "  All modules published successfully!"
+            fi
           fi
