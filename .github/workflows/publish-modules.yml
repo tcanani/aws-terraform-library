@@ -4,8 +4,10 @@
 # Trigger: push to main
 # Flow:
 #   Phase 1: Tag changed modules directly on HEAD (no conversion needed)
-#   Phase 2: Tag changed compositions/blueprints on a detached commit
-#            with registry sources (converted from relative paths via script)
+#   Phase 2: Tag changed compositions/blueprints on a commit in the
+#            registry-releases branch (converted from relative to registry
+#            sources via swap-sources.py)
+#   Phase 3: Push tags individually (HCP Terraform needs separate webhooks)
 # =============================================================================
 
 name: Publish Modules
@@ -124,6 +126,7 @@ jobs:
           }
 
           TAGS_CREATED=0
+          ALL_TAGS=()
 
           # =================================================================
           # Phase 1: Tag modules directly on HEAD (no source conversion)
@@ -136,14 +139,16 @@ jobs:
               NEW_TAG="${prefix}v${NEW_VERSION}"
               echo "  $module_path -> $NEW_TAG"
               git tag "$NEW_TAG"
+              ALL_TAGS+=("$NEW_TAG")
               TAGS_CREATED=$((TAGS_CREATED + 1))
             done
             echo ""
           fi
 
           # =================================================================
-          # Phase 2: Tag compositions/blueprints on a converted commit
+          # Phase 2: Tag compositions/blueprints on registry-releases branch
           # Main branch keeps relative paths; tags get registry sources.
+          # The commit must be on a branch so HCP Terraform can access it.
           # =================================================================
           if [ ${#HIGHER_LEVEL[@]} -gt 0 ]; then
             echo "Phase 2: Converting sources for ${#HIGHER_LEVEL[@]} composition/blueprint(s)..."
@@ -151,34 +156,50 @@ jobs:
             # Convert relative paths to registry sources
             python3 scripts/swap-sources.py registry
 
-            # Stage the converted files
-            git add compositions/ blueprints/
-
-            # Create a detached commit (doesn't move any branch ref)
+            # Create commit on registry-releases branch
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            TREE=$(git write-tree)
-            CONVERTED_COMMIT=$(git commit-tree "$TREE" -p HEAD \
-              -m "chore: convert sources to registry for tag publication")
 
-            echo "  Created detached commit: $CONVERTED_COMMIT"
+            # Check if branch exists on remote
+            if git ls-remote --heads origin registry-releases | grep -q registry-releases; then
+              git fetch origin registry-releases
+            fi
+
+            git checkout -B registry-releases
+            git add compositions/ blueprints/
+            git commit -m "chore: convert sources to registry for tag publication"
+            CONVERTED_COMMIT=$(git rev-parse HEAD)
+            echo "  Created commit on registry-releases: $CONVERTED_COMMIT"
 
             for module_path in "${!HIGHER_LEVEL[@]}"; do
               prefix="${HIGHER_LEVEL[$module_path]}"
               NEW_VERSION=$(next_version "$prefix")
               NEW_TAG="${prefix}v${NEW_VERSION}"
-              echo "  $module_path -> $NEW_TAG (on converted commit)"
+              echo "  $module_path -> $NEW_TAG (on registry-releases)"
               git tag "$NEW_TAG" "$CONVERTED_COMMIT"
+              ALL_TAGS+=("$NEW_TAG")
               TAGS_CREATED=$((TAGS_CREATED + 1))
             done
+
+            # Push the branch so the commit is reachable
+            git push origin registry-releases --force
+            echo "  Pushed registry-releases branch"
+
+            # Switch back to main (don't leave dirty state)
+            git checkout main
             echo ""
           fi
 
           # =================================================================
-          # Phase 3: Push all tags
+          # Phase 3: Push tags individually (HCP Terraform needs one webhook
+          # per tag to ingest each module version)
           # =================================================================
           if [ $TAGS_CREATED -gt 0 ]; then
-            echo "Pushing $TAGS_CREATED tag(s)..."
-            git push origin --tags
+            echo "Pushing $TAGS_CREATED tag(s) individually..."
+            for tag in "${ALL_TAGS[@]}"; do
+              echo "  Pushing $tag..."
+              git push origin "refs/tags/$tag"
+              sleep 3
+            done
             echo "Done! HCP Terraform will publish automatically via webhook."
           fi
