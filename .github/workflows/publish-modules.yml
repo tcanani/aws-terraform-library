@@ -30,6 +30,7 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+          token: ${{ secrets.PAT_REGISTRY_PUBLISH }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
