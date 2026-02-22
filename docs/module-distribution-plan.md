@@ -2,7 +2,9 @@
 
 > Plano para migrar de GitHub source (repo inteiro) para HCP Terraform private registry (download individual + versionamento).
 
-## Status: Pendente
+## Status: Completo (2026-02-22)
+
+Todos os 72 modulos publicados no HCP Terraform private registry com prefixos de categoria (`module-`, `composition-`, `blueprint-`). Auto-versioning via GitHub Actions com verificacao automatica (Phase 4).
 
 ---
 
@@ -54,7 +56,7 @@ version = "~> 1.0"
 ```
 
 ### Step 5: Tags iniciais v1.0.0
-Script para criar 73 tags (ex: `vpc-v1.0.0`, `ec2-asg-v1.0.0`).
+Script para criar 72 tags (ex: `module-vpc-v1.0.0`, `module-ec2-asg-v1.0.0`).
 Ordem: modulos atomicos primeiro, depois compositions/blueprints.
 
 ### Step 6: GitHub Actions auto-versioning
@@ -70,92 +72,39 @@ Atualizar `docs/getting-started.md` com auth e consumo via registry.
 
 ## Mapeamento Completo
 
-### Modulos Atomicos (61)
+### Convencao de nomes (atualizado 2026-02-22)
 
-| Registry Name | Source Directory | Tag Prefix |
-|---|---|---|
-| vpc | modules/regional/networking/vpc | vpc- |
-| nat | modules/regional/networking/nat | nat- |
-| transit-gateway | modules/regional/networking/transit-gateway | transit-gateway- |
-| vpc-endpoints | modules/regional/networking/vpc-endpoints | vpc-endpoints- |
-| ec2-asg | modules/regional/compute/ec2-asg | ec2-asg- |
-| ec2-instance | modules/regional/compute/ec2-instance | ec2-instance- |
-| ecr | modules/regional/compute/ecr | ecr- |
-| ecs-cluster | modules/regional/compute/ecs-cluster | ecs-cluster- |
-| ecs-service | modules/regional/compute/ecs-service | ecs-service- |
-| eks-cluster | modules/regional/compute/eks-cluster | eks-cluster- |
-| eks-node-group | modules/regional/compute/eks-node-group | eks-node-group- |
-| eks-fargate-profile | modules/regional/compute/eks-fargate-profile | eks-fargate-profile- |
-| eks-addons | modules/regional/compute/eks-addons | eks-addons- |
-| lambda | modules/regional/compute/lambda | lambda- |
-| api-gateway | modules/regional/compute/api-gateway | api-gateway- |
-| alb | modules/regional/load-balancing/alb | alb- |
-| nlb | modules/regional/load-balancing/nlb | nlb- |
-| target-group | modules/regional/load-balancing/target-group | target-group- |
-| rds-aurora | modules/regional/data/rds-aurora | rds-aurora- |
-| rds-instance | modules/regional/data/rds-instance | rds-instance- |
-| elasticache-redis | modules/regional/data/elasticache-redis | elasticache-redis- |
-| dynamodb | modules/regional/data/dynamodb | dynamodb- |
-| sns-topic | modules/regional/messaging/sns-topic | sns-topic- |
-| sqs-queue | modules/regional/messaging/sqs-queue | sqs-queue- |
-| eventbridge | modules/regional/messaging/eventbridge | eventbridge- |
-| cloudwatch-logs | modules/regional/observability/cloudwatch-logs | cloudwatch-logs- |
-| cloudwatch-alarms | modules/regional/observability/cloudwatch-alarms | cloudwatch-alarms- |
-| cloudwatch-dashboard | modules/regional/observability/cloudwatch-dashboard | cloudwatch-dashboard- |
-| secrets-manager | modules/regional/secrets/secrets-manager | secrets-manager- |
-| kms | modules/regional/security/kms | kms- |
-| security-group | modules/regional/security/security-group | security-group- |
-| acm | modules/regional/security/acm | acm- |
-| waf | modules/regional/security/waf | waf- |
-| guardduty | modules/regional/security/guardduty | guardduty- |
-| cloudtrail | modules/regional/security/cloudtrail | cloudtrail- |
-| backup-vault | modules/regional/security/backup-vault | backup-vault- |
-| backup-plan | modules/regional/security/backup-plan | backup-plan- |
-| security-hub | modules/regional/security/security-hub | security-hub- |
-| config-rules | modules/regional/security/config-rules | config-rules- |
-| s3-bucket | modules/regional/storage/s3-bucket | s3-bucket- |
-| efs | modules/regional/storage/efs | efs- |
-| codebuild | modules/regional/cicd/codebuild | codebuild- |
-| codepipeline | modules/regional/cicd/codepipeline | codepipeline- |
-| codedeploy | modules/regional/cicd/codedeploy | codedeploy- |
-| organization | modules/global/account/organization | organization- |
-| account-baseline | modules/global/account/account-baseline | account-baseline- |
-| cloudfront-alb | modules/global/cdn/cloudfront-alb | cloudfront-alb- |
-| route53-failover | modules/global/dns/route53-failover | route53-failover- |
-| route53-zones | modules/global/dns/route53-zones | route53-zones- |
-| iam-role | modules/global/iam/iam-role | iam-role- |
-| iam-policy | modules/global/iam/iam-policy | iam-policy- |
-| sso-permission-set | modules/global/iam/sso-permission-set | sso-permission-set- |
-| irsa | modules/global/iam/irsa | irsa- |
-| terraform-backend | modules/global/state/terraform-backend | terraform-backend- |
-| rds-global-cluster | modules/cross-region/rds-global-cluster | rds-global-cluster- |
-| elasticache-global-datastore | modules/cross-region/elasticache-global-datastore | elasticache-global-datastore- |
-| s3-replication | modules/cross-region/s3-replication | s3-replication- |
-| secrets-replication | modules/cross-region/secrets-replication | secrets-replication- |
-| backup-cross-region | modules/cross-region/backup-cross-region | backup-cross-region- |
-| backup-cross-account | modules/cross-region/backup-cross-account | backup-cross-account- |
+Todos os modulos no registry usam prefixos de categoria para facilitar filtragem:
+
+| Categoria | Prefixo | Exemplo |
+|-----------|---------|---------|
+| Modulos (60) | `module-` | `module-vpc`, `module-alb` |
+| Compositions (10) | `composition-` | `composition-network-stack` |
+| Blueprints (2) | `blueprint-` | `blueprint-standalone-web-app` |
+
+O mapeamento completo esta em `scripts/module-map.json` (single source of truth, 72 entradas).
 
 ### Compositions (10)
 
 | Registry Name | Source Directory | Tag Prefix |
 |---|---|---|
-| network-stack | compositions/network-stack | network-stack- |
-| web-tier | compositions/web-tier | web-tier- |
-| data-tier | compositions/data-tier | data-tier- |
-| security-baseline | compositions/security-baseline | security-baseline- |
-| container-tier | compositions/container-tier | container-tier- |
-| serverless-tier | compositions/serverless-tier | serverless-tier- |
-| backup-stack | compositions/backup-stack | backup-stack- |
-| messaging-stack | compositions/messaging-stack | messaging-stack- |
-| kubernetes-tier | compositions/kubernetes-tier | kubernetes-tier- |
-| ci-cd-stack | compositions/ci-cd-stack | ci-cd-stack- |
+| composition-network-stack | compositions/network-stack | composition-network-stack- |
+| composition-web-tier | compositions/web-tier | composition-web-tier- |
+| composition-data-tier | compositions/data-tier | composition-data-tier- |
+| composition-security-baseline | compositions/security-baseline | composition-security-baseline- |
+| composition-container-tier | compositions/container-tier | composition-container-tier- |
+| composition-serverless-tier | compositions/serverless-tier | composition-serverless-tier- |
+| composition-backup-stack | compositions/backup-stack | composition-backup-stack- |
+| composition-messaging-stack | compositions/messaging-stack | composition-messaging-stack- |
+| composition-kubernetes-tier | compositions/kubernetes-tier | composition-kubernetes-tier- |
+| composition-ci-cd-stack | compositions/ci-cd-stack | composition-ci-cd-stack- |
 
 ### Blueprints (2)
 
 | Registry Name | Source Directory | Tag Prefix |
 |---|---|---|
-| standalone-web-app | blueprints/standalone-web-app | standalone-web-app- |
-| multi-account-foundation | blueprints/multi-account-foundation | multi-account-foundation- |
+| blueprint-standalone-web-app | blueprints/standalone-web-app | blueprint-standalone-web-app- |
+| blueprint-multi-account-foundation | blueprints/multi-account-foundation | blueprint-multi-account-foundation- |
 
 ---
 

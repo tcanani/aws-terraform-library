@@ -84,7 +84,13 @@ Ao fazer `git push origin main`, o workflow `.github/workflows/publish-modules.y
 Tags sao pushadas **individualmente** com 3s de delay entre cada uma.
 HCP Terraform precisa de um webhook separado por tag para processar cada modulo.
 
-**Resultado**: main fica com relative paths, tags de compositions/blueprints contem registry sources.
+### Fase 4 — Verificacao automatica
+
+Aguarda 60s para o HCP Terraform processar os webhooks, depois consulta a API para cada modulo publicado. Se o status nao for `ok` apos 2 tentativas (com 30s de intervalo), o workflow falha — garantindo visibilidade de problemas de publicacao.
+
+Requer o secret `HCP_TF_TOKEN` configurado no GitHub (token de API do HCP Terraform).
+
+**Resultado**: main fica com relative paths, tags de compositions/blueprints contem registry sources, e a publicacao e verificada automaticamente.
 
 ### Exemplo
 
@@ -97,8 +103,8 @@ git commit -m "feat: Add IPAM support to VPC module"
 git push origin main
 
 # GitHub Actions:
-#   Fase 1: vpc-v1.1.0 (tag no HEAD)
-#   Fase 2: network-stack-v1.2.0 (tag no commit convertido)
+#   Fase 1: module-vpc-v1.1.0 (tag no HEAD)
+#   Fase 2: composition-network-stack-v1.2.0 (tag no commit convertido)
 # HCP Terraform publica ambos automaticamente
 ```
 
@@ -167,24 +173,30 @@ GitHub Actions
     |
     ├── Fase 1: Modulos
     │   ├── Detecta: modules/regional/networking/vpc/ mudou
-    │   ├── Ultima tag: vpc-v1.1.0, bump: minor
-    │   └── Cria tag: vpc-v1.2.0 → aponta para HEAD
+    │   ├── Ultima tag: module-vpc-v1.1.0, bump: minor
+    │   └── Cria tag: module-vpc-v1.2.0 → aponta para HEAD
     │
     ├── Fase 2: Compositions/Blueprints
     │   ├── Detecta: compositions/network-stack/ mudou
     │   ├── Roda swap-sources.py registry (converte sources)
     │   ├── Commit no branch registry-releases (push --force)
-    │   └── Cria tag: network-stack-v1.2.0 → aponta para commit convertido
+    │   └── Cria tag: composition-network-stack-v1.2.0 → aponta para commit convertido
     │
-    └── Fase 3: Push individual de cada tag (3s delay)
-         |
-         v
-    GitHub Webhook → HCP Terraform
-         |
-         ├── vpc-v1.2.0: baixa modules/regional/networking/vpc/
-         ├── network-stack-v1.2.0: baixa compositions/network-stack/
-         │   (com source = "app.terraform.io/canani/module-vpc/aws")
-         └── Publica ambos no registry
+    ├── Fase 3: Push individual de cada tag (3s delay)
+    │        |
+    │        v
+    │   GitHub Webhook → HCP Terraform
+    │        |
+    │        ├── module-vpc-v1.2.0: baixa modules/regional/networking/vpc/
+    │        ├── composition-network-stack-v1.2.0: baixa compositions/network-stack/
+    │        │   (com source = "app.terraform.io/canani/module-vpc/aws")
+    │        └── Publica ambos no registry
+    │
+    └── Fase 4: Verificacao (API check)
+         ├── Aguarda 60s para processamento
+         ├── Consulta API do HCP Terraform para cada modulo
+         ├── Retry automatico (max 2x com 30s delay) para status "pending"
+         └── Falha o workflow se algum modulo nao publicar
               |
               v
          Clientes: terraform init -upgrade
@@ -200,7 +212,7 @@ GitHub Actions
 | GitHub repo | `tcanani/aws-terraform-library` (privado) |
 | HCP Terraform org | `canani` |
 | Registry URL | `app.terraform.io/canani/<modulo>/aws` |
-| Modulos publicados | 72 (63 modulos + 10 compositions + 2 blueprints - 3 common/state) |
+| Modulos publicados | 72 (60 modulos + 10 compositions + 2 blueprints), com prefixos `module-`/`composition-`/`blueprint-` |
 | Versao inicial | v1.0.0 (todos) |
 | Module map | `scripts/module-map.json` (single source of truth) |
 | Conversao de sources | `scripts/swap-sources.py` (local ↔ registry) |
@@ -257,7 +269,7 @@ terraform plan    # reflete a alteracao local
 
 # Via API:
 curl -s -H "Authorization: Bearer $TF_TOKEN" \
-  "https://app.terraform.io/api/v2/organizations/canani/registry-modules/private/canani/vpc/aws" \
+  "https://app.terraform.io/api/v2/organizations/canani/registry-modules/private/canani/module-vpc/aws" \
   | jq '.data.attributes."version-statuses"'
 ```
 
@@ -274,7 +286,7 @@ terraform init -upgrade
 Editar `scripts/module-map.json` e adicionar a entrada:
 
 ```json
-"new-module": { "path": "modules/regional/compute/new-module", "tag_prefix": "new-module-" }
+"module-new-module": { "path": "modules/regional/compute/new-module", "tag_prefix": "module-new-module-" }
 ```
 
 Nao precisa editar o GitHub Actions workflow — ele le do JSON automaticamente.
