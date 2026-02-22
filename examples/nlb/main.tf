@@ -70,7 +70,7 @@ variable "certificate_arn" {
 # -----------------------------------------------------------------------------
 
 module "nlb" {
-  source  = "app.terraform.io/canani/nlb/aws"
+  source  = "app.terraform.io/canani/module-nlb/aws"
   version = "~> 1.0"
 
   name        = var.name

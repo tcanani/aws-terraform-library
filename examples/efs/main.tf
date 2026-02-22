@@ -70,7 +70,7 @@ variable "allowed_security_group_ids" {
 # -----------------------------------------------------------------------------
 
 module "efs" {
-  source  = "app.terraform.io/canani/efs/aws"
+  source  = "app.terraform.io/canani/module-efs/aws"
   version = "~> 1.0"
 
   name        = var.name

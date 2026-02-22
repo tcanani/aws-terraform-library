@@ -117,7 +117,7 @@ Clientes (ou nossos proprios projetos) consomem do HCP Terraform private registr
 # terraform login
 
 module "vpc" {
-  source  = "app.terraform.io/canani/vpc/aws"
+  source  = "app.terraform.io/canani/module-vpc/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -183,7 +183,7 @@ GitHub Actions
          |
          ├── vpc-v1.2.0: baixa modules/regional/networking/vpc/
          ├── network-stack-v1.2.0: baixa compositions/network-stack/
-         │   (com source = "app.terraform.io/canani/vpc/aws")
+         │   (com source = "app.terraform.io/canani/module-vpc/aws")
          └── Publica ambos no registry
               |
               v

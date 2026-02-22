@@ -53,7 +53,7 @@ variable "tier" {
 # -----------------------------------------------------------------------------
 
 module "backup" {
-  source  = "app.terraform.io/canani/backup-stack/aws"
+  source  = "app.terraform.io/canani/composition-backup-stack/aws"
   version = "~> 1.0"
 
   name        = var.name

@@ -65,7 +65,7 @@ variable "config_s3_bucket_name" {
 # -----------------------------------------------------------------------------
 
 module "security" {
-  source  = "app.terraform.io/canani/security-baseline/aws"
+  source  = "app.terraform.io/canani/composition-security-baseline/aws"
   version = "~> 1.0"
 
   name        = var.name

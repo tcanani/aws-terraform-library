@@ -97,7 +97,7 @@ variable "certificate_arn" {
 # -----------------------------------------------------------------------------
 
 module "ecs_cluster" {
-  source  = "app.terraform.io/canani/ecs-cluster/aws"
+  source  = "app.terraform.io/canani/module-ecs-cluster/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -114,7 +114,7 @@ module "ecs_cluster" {
 # -----------------------------------------------------------------------------
 
 module "alb" {
-  source  = "app.terraform.io/canani/alb/aws"
+  source  = "app.terraform.io/canani/module-alb/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -147,7 +147,7 @@ module "alb" {
 # -----------------------------------------------------------------------------
 
 module "target_group" {
-  source  = "app.terraform.io/canani/target-group/aws"
+  source  = "app.terraform.io/canani/module-target-group/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -173,7 +173,7 @@ module "target_group" {
 # -----------------------------------------------------------------------------
 
 module "ecs_service" {
-  source  = "app.terraform.io/canani/ecs-service/aws"
+  source  = "app.terraform.io/canani/module-ecs-service/aws"
   version = "~> 1.0"
 
   name        = var.name

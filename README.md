@@ -20,7 +20,7 @@ Modular Infrastructure as Code library for AWS with a tier-based configuration s
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
   version = "~> 1.0"
 
   name        = "myblog"
@@ -38,7 +38,7 @@ module "app" {
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -53,7 +53,7 @@ module "app" {
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -70,7 +70,7 @@ module "app" {
 
 ```hcl
 module "foundation" {
-  source  = "app.terraform.io/canani/multi-account-foundation/aws"
+  source  = "app.terraform.io/canani/blueprint-multi-account-foundation/aws"
   version = "~> 1.0"
 
   name        = "mycompany"
@@ -92,7 +92,7 @@ module "foundation" {
 
 ```hcl
 module "vpc" {
-  source  = "app.terraform.io/canani/vpc/aws"
+  source  = "app.terraform.io/canani/module-vpc/aws"
   version = "~> 1.0"
 
   name        = "myapp"
@@ -101,7 +101,7 @@ module "vpc" {
 }
 
 module "database" {
-  source  = "app.terraform.io/canani/rds-aurora/aws"
+  source  = "app.terraform.io/canani/module-rds-aurora/aws"
   version = "~> 1.0"
 
   name        = "myapp"

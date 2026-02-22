@@ -129,7 +129,7 @@ locals {
 # -----------------------------------------------------------------------------
 
 module "webapp" {
-  source  = "app.terraform.io/canani/standalone-web-app/aws"
+  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
   version = "~> 1.0"
 
   name        = var.name

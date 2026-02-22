@@ -54,7 +54,7 @@ variable "environment" {
 # -----------------------------------------------------------------------------
 
 module "network" {
-  source  = "app.terraform.io/canani/network-stack/aws"
+  source  = "app.terraform.io/canani/composition-network-stack/aws"
   version = "~> 1.0"
 
   name        = var.name
@@ -71,7 +71,7 @@ module "network" {
 # -----------------------------------------------------------------------------
 
 module "kubernetes" {
-  source  = "app.terraform.io/canani/kubernetes-tier/aws"
+  source  = "app.terraform.io/canani/composition-kubernetes-tier/aws"
   version = "~> 1.0"
 
   name        = var.name
