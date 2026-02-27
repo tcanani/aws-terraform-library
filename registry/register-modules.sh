@@ -10,7 +10,7 @@ set -euo pipefail
 
 ORG="canani"
 REPO="tcanani/aws-terraform-library"
-OAUTH_TOKEN_ID="ot-94tPMGVSVrzEapYN"
+OAUTH_TOKEN_ID="${TF_OAUTH_TOKEN_ID:?Set TF_OAUTH_TOKEN_ID environment variable}"
 API_URL="https://app.terraform.io/api/v2"
 
 # Get API token
