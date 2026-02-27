@@ -1,5 +1,10 @@
 # AWS Terraform Library
 
+[![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.14-7B42BC?logo=terraform&logoColor=white)](https://www.terraform.io)
+[![AWS Provider](https://img.shields.io/badge/AWS_Provider-%3E%3D6.0-FF9900?logo=amazonaws&logoColor=white)](https://registry.terraform.io/providers/hashicorp/aws/latest)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Modules](https://img.shields.io/badge/Modules-63-green)](modules/)
+
 Modular Infrastructure as Code library for AWS with a tier-based configuration system and support for standalone and multi-account deployments.
 
 ## Features
@@ -314,9 +319,9 @@ See [Getting Started](docs/getting-started.md) for full setup instructions.
 - [Getting Started](docs/getting-started.md) — Setup, first deploy, and common patterns
 - [Tier Comparison](docs/tier-comparison.md) — Detailed breakdown of what each tier provides
 - [Architecture](docs/architecture.md) — Design principles, diagrams, and module organization
-- [PRD](docs/prd.md) — Product requirements and technical decisions
+- [Business Examples](docs/business-examples.md) — Real-world infrastructure patterns by business type
 - Each module, composition, and blueprint has its own README.md with usage examples
 
 ## License
 
-Copyright 2026 Thiago Canani. All rights reserved.
+This project is licensed under the Apache License 2.0 — see [LICENSE](LICENSE) for details.

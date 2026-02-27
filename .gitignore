@@ -23,6 +23,10 @@ plans/
 secrets.tfvars
 *.auto.tfvars
 
+# Environment
+.env
+.env.*
+
 # IDE
 .idea/
 .vscode/
@@ -46,3 +50,12 @@ temp/
 
 # Claude Code
 .claude/
+
+# Entire
+.entire/
+
+# Internal docs (not for public repo)
+CLAUDE.md
+docs/prd.md
+docs/session-learnings.md
+docs/interview-prep.md
