@@ -7,6 +7,8 @@
 
 Modular Infrastructure as Code library for AWS with a tier-based configuration system and support for standalone and multi-account deployments.
 
+> **Note on module sources:** Code examples and compositions reference modules from an HCP Terraform **private registry** (`app.terraform.io/canani/...`). This is the distribution mechanism used in production deployments. To use the modules directly, clone this repository and reference them via relative paths (e.g., `source = "../../modules/regional/networking/vpc"`). All module source code is fully available in this repository.
+
 ## Features
 
 - **Tier System** — Basic (~$35/mo), Starter (~$200/mo), Standard (~$650/mo), Enterprise (~$2000/mo) with full override capability
@@ -255,7 +257,7 @@ aws-terraform-library/
 │   ├── standard.yaml
 │   └── enterprise.yaml
 │
-├── examples/                         # 25+ usage examples
+├── examples/                         # 28 usage examples
 └── docs/                             # Documentation
 ```
 
@@ -298,14 +300,27 @@ deletion_protection = coalesce(var.deletion_protection, local.tier_config.deleti
 
 ## Installation
 
-Modules are distributed via the [HCP Terraform](https://app.terraform.io) private registry under the `canani` organization.
+### Option 1: Clone and use locally
 
 ```bash
-# Authenticate once
-terraform login
+git clone https://github.com/tcanani/aws-terraform-library.git
 ```
 
-Then reference any module:
+Reference modules via relative paths:
+
+```hcl
+module "vpc" {
+  source = "../aws-terraform-library/modules/regional/networking/vpc"
+
+  name        = "myapp"
+  environment = "production"
+  tier        = "standard"
+}
+```
+
+### Option 2: HCP Terraform Private Registry
+
+For versioned module distribution, modules are published to the [HCP Terraform](https://app.terraform.io) private registry under the `canani` organization. This is how the examples and compositions reference modules internally.
 
 ```hcl
 source  = "app.terraform.io/canani/<module-name>/aws"
