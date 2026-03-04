@@ -1,0 +1,680 @@
+# =============================================================================
+# Enterprise Platform Example
+# =============================================================================
+# Full enterprise deployment using individual modules for maximum control.
+# Inspired by KTO-Platform architecture: EKS, multiple Aurora databases,
+# Redis, SQS queues, Transit Gateway, S3, CloudFront, Backup, and more.
+#
+# This example demonstrates how to use the library's atomic modules
+# (not compositions/blueprints) for complex, production-grade infrastructure
+# with full customization at every layer.
+#
+# Services NOT in library (use native resources if needed):
+#   - MSK (Managed Kafka)
+#   - Client VPN
+# =============================================================================
+
+terraform {
+  required_version = ">= 1.14.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 6.0, < 7.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = var.aws_region
+}
+
+# -----------------------------------------------------------------------------
+# Variables
+# -----------------------------------------------------------------------------
+
+variable "aws_region" {
+  description = "AWS region"
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "name" {
+  description = "Project name"
+  type        = string
+  default     = "enterprise"
+}
+
+variable "environment" {
+  description = "Environment"
+  type        = string
+  default     = "production"
+}
+
+variable "domain_name" {
+  description = "Primary domain name"
+  type        = string
+  default     = "example.com"
+}
+
+variable "certificate_arn" {
+  description = "ACM certificate ARN for HTTPS"
+  type        = string
+  default     = ""
+}
+
+# -----------------------------------------------------------------------------
+# Locals
+# -----------------------------------------------------------------------------
+
+locals {
+  tier = "enterprise"
+
+  tags = {
+    Project     = var.name
+    Environment = var.environment
+    Example     = "enterprise-platform"
+  }
+
+  # Database definitions — add more entries to scale (KTO had 10)
+  databases = {
+    core = {
+      database_name  = "core"
+      instance_count = 2
+    }
+    auth = {
+      database_name  = "auth"
+      instance_count = 2
+    }
+    audit = {
+      database_name  = "audit"
+      instance_count = 1
+    }
+  }
+
+  # SQS queue definitions — add more entries to scale (KTO had 20)
+  sqs_standard_queues = ["notification-send", "webhook-events", "audit-logs"]
+  sqs_fifo_queues     = ["order-processing", "email-delivery"]
+}
+
+# =============================================================================
+# 1. NETWORK FOUNDATION
+# =============================================================================
+
+module "vpc" {
+  source  = "app.terraform.io/canani/module-vpc/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  cidr_block       = "10.21.0.0/16"
+  az_count         = 3
+  enable_flow_logs = true
+
+  tags = local.tags
+}
+
+module "nat" {
+  source  = "app.terraform.io/canani/module-nat/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  vpc_id                  = module.vpc.id
+  public_subnet_ids       = module.vpc.public_subnet_ids
+  private_route_table_ids = module.vpc.config.private_route_table_ids
+  data_route_table_ids    = module.vpc.config.data_route_table_ids
+
+  tags = local.tags
+}
+
+module "transit_gateway" {
+  source  = "app.terraform.io/canani/module-transit-gateway/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  vpc_attachments = {
+    main = {
+      vpc_id     = module.vpc.id
+      subnet_ids = module.vpc.private_subnet_ids
+    }
+  }
+
+  # Enable RAM sharing for multi-account
+  enable_ram_sharing = true
+  # ram_principals = ["123456789012"]  # Add account IDs to share with
+
+  tags = local.tags
+}
+
+module "vpc_endpoints" {
+  source  = "app.terraform.io/canani/module-vpc-endpoints/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  vpc_id     = module.vpc.id
+  subnet_ids = module.vpc.private_subnet_ids
+
+  tags = local.tags
+}
+
+# Security Groups
+module "sg_eks" {
+  source  = "app.terraform.io/canani/module-security-group/aws"
+  version = "~> 1.0"
+
+  name        = "${var.name}-eks"
+  environment = var.environment
+  tier        = local.tier
+  vpc_id      = module.vpc.id
+  type        = "app"
+  app_port    = 443
+
+  tags = local.tags
+}
+
+module "sg_database" {
+  source  = "app.terraform.io/canani/module-security-group/aws"
+  version = "~> 1.0"
+
+  name        = "${var.name}-db"
+  environment = var.environment
+  tier        = local.tier
+  vpc_id      = module.vpc.id
+  type        = "database"
+
+  source_security_group_ids = [module.sg_eks.id]
+
+  tags = local.tags
+}
+
+module "sg_redis" {
+  source  = "app.terraform.io/canani/module-security-group/aws"
+  version = "~> 1.0"
+
+  name        = "${var.name}-redis"
+  environment = var.environment
+  tier        = local.tier
+  vpc_id      = module.vpc.id
+  type        = "cache"
+
+  source_security_group_ids = [module.sg_eks.id]
+
+  tags = local.tags
+}
+
+# =============================================================================
+# 2. SECURITY & ENCRYPTION
+# =============================================================================
+
+module "kms_rds" {
+  source  = "app.terraform.io/canani/module-kms/aws"
+  version = "~> 1.0"
+
+  name        = "${var.name}-rds"
+  environment = var.environment
+  tier        = local.tier
+  description = "KMS key for RDS Aurora encryption"
+
+  tags = local.tags
+}
+
+module "kms_general" {
+  source  = "app.terraform.io/canani/module-kms/aws"
+  version = "~> 1.0"
+
+  name        = "${var.name}-general"
+  environment = var.environment
+  tier        = local.tier
+  description = "KMS key for S3, EKS secrets, and general encryption"
+
+  tags = local.tags
+}
+
+# Secrets Manager — one per database (for_each pattern)
+module "db_secrets" {
+  source  = "app.terraform.io/canani/module-secrets-manager/aws"
+  version = "~> 1.0"
+
+  for_each = local.databases
+
+  name        = "${var.name}-${each.key}"
+  environment = var.environment
+  tier        = local.tier
+  kms_key_id  = module.kms_rds.id
+
+  tags = local.tags
+}
+
+# =============================================================================
+# 3. COMPUTE — EKS Kubernetes
+# =============================================================================
+
+module "ecr" {
+  source  = "app.terraform.io/canani/module-ecr/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  image_tag_mutability = "IMMUTABLE"
+  scan_on_push         = true
+  encryption_type      = "KMS"
+  kms_key_arn          = module.kms_general.arn
+
+  tags = local.tags
+}
+
+module "eks_cluster" {
+  source  = "app.terraform.io/canani/module-eks-cluster/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  subnet_ids                = module.vpc.private_subnet_ids
+  security_group_ids        = [module.sg_eks.id]
+  endpoint_public_access    = false
+  enable_oidc               = true
+  enable_secrets_encryption = true
+  kms_key_arn               = module.kms_general.arn
+
+  tags = local.tags
+}
+
+module "eks_node_group" {
+  source  = "app.terraform.io/canani/module-eks-node-group/aws"
+  version = "~> 1.0"
+
+  name         = var.name
+  environment  = var.environment
+  tier         = local.tier
+  cluster_name = module.eks_cluster.name
+  subnet_ids   = module.vpc.private_subnet_ids
+
+  instance_types = ["t3.xlarge"]
+  desired_size   = 5
+  min_size       = 3
+  max_size       = 15
+  disk_size      = 100
+  capacity_type  = "ON_DEMAND"
+
+  tags = local.tags
+}
+
+module "eks_addons" {
+  source  = "app.terraform.io/canani/module-eks-addons/aws"
+  version = "~> 1.0"
+
+  name         = var.name
+  environment  = var.environment
+  tier         = local.tier
+  cluster_name = module.eks_cluster.name
+
+  tags = local.tags
+}
+
+# IRSA — IAM role for Kubernetes service accounts
+module "irsa_app" {
+  source  = "app.terraform.io/canani/module-irsa/aws"
+  version = "~> 1.0"
+
+  name                 = "${var.name}-app"
+  environment          = var.environment
+  tier                 = local.tier
+  oidc_provider_arn    = module.eks_cluster.config.oidc_provider_arn
+  oidc_provider_url    = module.eks_cluster.config.oidc_provider_url
+  service_account_name = "app-service-account"
+
+  managed_policy_arns = [
+    "arn:aws:iam::aws:policy/AmazonSQSFullAccess",
+    "arn:aws:iam::aws:policy/SecretsManagerReadWrite",
+  ]
+
+  tags = local.tags
+}
+
+# =============================================================================
+# 4. DATA LAYER
+# =============================================================================
+
+# Aurora PostgreSQL clusters (for_each pattern — KTO had 10, add more to locals)
+module "rds_aurora" {
+  source  = "app.terraform.io/canani/module-rds-aurora/aws"
+  version = "~> 1.0"
+
+  for_each = local.databases
+
+  name        = "${var.name}-${each.key}"
+  environment = var.environment
+  tier        = local.tier
+
+  vpc_id             = module.vpc.id
+  subnet_ids         = module.vpc.data_subnet_ids
+  security_group_ids = [module.sg_database.id]
+
+  engine         = "aurora-postgresql"
+  engine_version = "15.4"
+  database_name  = each.value.database_name
+  instance_count = each.value.instance_count
+  kms_key_id     = module.kms_rds.id
+
+  deletion_protection          = true
+  performance_insights_enabled = true
+
+  tags = local.tags
+}
+
+# ElastiCache Redis
+module "redis" {
+  source  = "app.terraform.io/canani/module-elasticache-redis/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  vpc_id             = module.vpc.id
+  subnet_ids         = module.vpc.data_subnet_ids
+  security_group_ids = [module.sg_redis.id]
+
+  node_type      = "cache.r6g.large"
+  engine_version = "7.0"
+  kms_key_id     = module.kms_general.id
+
+  tags = local.tags
+}
+
+# =============================================================================
+# 5. MESSAGING
+# =============================================================================
+
+# Standard SQS queues (for_each pattern)
+module "sqs_standard" {
+  source  = "app.terraform.io/canani/module-sqs-queue/aws"
+  version = "~> 1.0"
+
+  for_each = toset(local.sqs_standard_queues)
+
+  name        = "${var.name}-${each.key}"
+  environment = var.environment
+  tier        = local.tier
+
+  tags = local.tags
+}
+
+# FIFO SQS queues
+module "sqs_fifo" {
+  source  = "app.terraform.io/canani/module-sqs-queue/aws"
+  version = "~> 1.0"
+
+  for_each = toset(local.sqs_fifo_queues)
+
+  name        = "${var.name}-${each.key}"
+  environment = var.environment
+  tier        = local.tier
+  fifo_queue  = true
+
+  tags = local.tags
+}
+
+# SNS topic for operational alerts
+module "sns_alerts" {
+  source  = "app.terraform.io/canani/module-sns-topic/aws"
+  version = "~> 1.0"
+
+  name        = "${var.name}-alerts"
+  environment = var.environment
+  tier        = local.tier
+
+  tags = local.tags
+}
+
+# =============================================================================
+# 6. STORAGE & CDN
+# =============================================================================
+
+module "s3_logs" {
+  source  = "app.terraform.io/canani/module-s3-bucket/aws"
+  version = "~> 1.0"
+
+  name        = "${var.name}-logs"
+  environment = var.environment
+  tier        = local.tier
+
+  tags = local.tags
+}
+
+module "s3_assets" {
+  source  = "app.terraform.io/canani/module-s3-bucket/aws"
+  version = "~> 1.0"
+
+  name        = "${var.name}-assets"
+  environment = var.environment
+  tier        = local.tier
+
+  tags = local.tags
+}
+
+# CloudFront for static assets
+# Uncomment when ALB is available:
+# module "cloudfront" {
+#   source  = "app.terraform.io/canani/module-cloudfront-alb/aws"
+#   version = "~> 1.0"
+#
+#   name            = var.name
+#   environment     = var.environment
+#   tier            = local.tier
+#   alb_domain_name = "your-alb-dns-name.elb.amazonaws.com"
+#   certificate_arn = var.certificate_arn
+#   aliases         = [var.domain_name, "www.${var.domain_name}"]
+#
+#   s3_origins = {
+#     assets = {
+#       bucket_regional_domain_name = module.s3_assets.bucket_regional_domain_name
+#       origin_path                 = ""
+#     }
+#   }
+#
+#   tags = local.tags
+# }
+
+# =============================================================================
+# 7. BACKUP & DR
+# =============================================================================
+
+module "backup_vault" {
+  source  = "app.terraform.io/canani/module-backup-vault/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  kms_key_arn = module.kms_general.arn
+
+  tags = local.tags
+}
+
+module "backup_plan" {
+  source  = "app.terraform.io/canani/module-backup-plan/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  vault_name = module.backup_vault.name
+
+  # Backup all resources tagged with Backup=true
+  selections = [
+    {
+      name = "tagged-resources"
+      selection_tags = [
+        {
+          type  = "STRINGEQUALS"
+          key   = "Backup"
+          value = "true"
+        }
+      ]
+    }
+  ]
+
+  tags = local.tags
+}
+
+# =============================================================================
+# 8. OBSERVABILITY
+# =============================================================================
+
+module "cloudwatch_logs" {
+  source  = "app.terraform.io/canani/module-cloudwatch-logs/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  tags = local.tags
+}
+
+module "cloudwatch_alarms" {
+  source  = "app.terraform.io/canani/module-cloudwatch-alarms/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  sns_topic_arn = module.sns_alerts.arn
+
+  tags = local.tags
+}
+
+# =============================================================================
+# 9. DNS
+# =============================================================================
+
+module "route53" {
+  source  = "app.terraform.io/canani/module-route53-zones/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  public_zones = {
+    primary = {
+      domain_name = var.domain_name
+    }
+  }
+
+  private_zones = {
+    internal = {
+      domain_name = "internal.${var.domain_name}"
+      vpc_ids     = [module.vpc.id]
+    }
+  }
+
+  tags = local.tags
+}
+
+# =============================================================================
+# OUTPUTS
+# =============================================================================
+
+# Network
+output "vpc_id" {
+  description = "VPC ID"
+  value       = module.vpc.id
+}
+
+output "transit_gateway_id" {
+  description = "Transit Gateway ID"
+  value       = module.transit_gateway.id
+}
+
+# Compute
+output "eks_cluster_endpoint" {
+  description = "EKS cluster endpoint"
+  value       = module.eks_cluster.config.endpoint
+}
+
+output "eks_cluster_name" {
+  description = "EKS cluster name"
+  value       = module.eks_cluster.name
+}
+
+output "ecr_repository_url" {
+  description = "ECR repository URL"
+  value       = module.ecr.config.repository_url
+}
+
+# Data
+output "rds_endpoints" {
+  description = "RDS Aurora cluster endpoints"
+  value       = { for k, v in module.rds_aurora : k => v.config.endpoint }
+}
+
+output "redis_endpoint" {
+  description = "ElastiCache Redis endpoint"
+  value       = module.redis.config.primary_endpoint_address
+}
+
+# Messaging
+output "sqs_standard_urls" {
+  description = "Standard SQS queue URLs"
+  value       = { for k, v in module.sqs_standard : k => v.id }
+}
+
+output "sqs_fifo_urls" {
+  description = "FIFO SQS queue URLs"
+  value       = { for k, v in module.sqs_fifo : k => v.id }
+}
+
+output "sns_alerts_arn" {
+  description = "SNS alerts topic ARN"
+  value       = module.sns_alerts.arn
+}
+
+# Storage
+output "s3_logs_bucket" {
+  description = "Logs S3 bucket name"
+  value       = module.s3_logs.name
+}
+
+output "s3_assets_bucket" {
+  description = "Assets S3 bucket name"
+  value       = module.s3_assets.name
+}
+
+# DNS
+output "route53_public_zone_id" {
+  description = "Route53 public zone ID"
+  value       = module.route53.public_zone_ids
+}
+
+# Summary
+output "summary" {
+  description = "Platform summary"
+  value = {
+    vpc_id             = module.vpc.id
+    eks_cluster        = module.eks_cluster.name
+    database_count     = length(local.databases)
+    sqs_queue_count    = length(local.sqs_standard_queues) + length(local.sqs_fifo_queues)
+    backup_vault       = module.backup_vault.name
+    transit_gateway_id = module.transit_gateway.id
+  }
+}
