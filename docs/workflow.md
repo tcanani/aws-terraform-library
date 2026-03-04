@@ -61,7 +61,13 @@ O mapeamento esta em `scripts/module-map.json` (single source of truth para 72 e
 
 ## 2. Publicacao (automatica via GitHub Actions)
 
-Ao fazer `git push origin main`, o workflow `.github/workflows/publish-modules.yml` executa em duas fases:
+Ao fazer `git push origin main`, o workflow `.github/workflows/publish-modules.yml` executa automaticamente:
+
+### Fase 0 — Auto-registro (se necessario)
+
+Verifica se cada modulo alterado ja existe no HCP Terraform registry. Se nao existir, registra automaticamente via API. Isso elimina a necessidade de registro manual ao adicionar novos modulos.
+
+Requer os secrets `HCP_TF_TOKEN` e `TF_OAUTH_TOKEN_ID` configurados no GitHub.
 
 ### Fase 1 — Modulos (tag direta)
 
@@ -212,7 +218,7 @@ GitHub Actions
 | GitHub repo | `tcanani/aws-terraform-library` (privado) |
 | HCP Terraform org | `canani` |
 | Registry URL | `app.terraform.io/canani/<modulo>/aws` |
-| Modulos publicados | 72 (60 modulos + 10 compositions + 2 blueprints), com prefixos `module-`/`composition-`/`blueprint-` |
+| Modulos publicados | 77 (64 modulos + 11 compositions + 2 blueprints), com prefixos `module-`/`composition-`/`blueprint-` |
 | Versao inicial | v1.0.0 (todos) |
 | Module map | `scripts/module-map.json` (single source of truth) |
 | Conversao de sources | `scripts/swap-sources.py` (local ↔ registry) |
