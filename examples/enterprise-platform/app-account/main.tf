@@ -5,7 +5,7 @@
 # infrastructure lives: EKS, databases, caches, queues, storage.
 #
 # Uses individual modules (not compositions/blueprints) for maximum control
-# and customization — the KTO-Platform pattern.
+# and customization — the enterprise platform pattern.
 #
 # DEPLOY ORDER: 3/3 — After master-account and shared-account.
 #
@@ -99,7 +99,7 @@ locals {
     Backup      = "true"
   }
 
-  # Database definitions — add more entries to scale (KTO had 10)
+  # Database definitions — add more entries to scale (enterprise setups commonly have 5-20)
   databases = {
     core = {
       database_name  = "core"
@@ -115,7 +115,7 @@ locals {
     }
   }
 
-  # SQS queue definitions — add more entries to scale (KTO had 20)
+  # SQS queue definitions — add more entries to scale (enterprise setups commonly have 10-30)
   sqs_standard_queues = ["notification-send", "webhook-events", "audit-logs"]
   sqs_fifo_queues     = ["order-processing", "email-delivery"]
 }
@@ -380,7 +380,7 @@ module "irsa_app" {
 # 4. DATA LAYER
 # =============================================================================
 
-# Aurora PostgreSQL clusters (for_each pattern — KTO had 10, add more to locals)
+# Aurora PostgreSQL clusters (for_each pattern — add more entries to locals map)
 module "rds_aurora" {
   source  = "app.terraform.io/canani/module-rds-aurora/aws"
   version = "~> 1.0"

@@ -1,7 +1,7 @@
 # Enterprise Platform Example
 
 Multi-account enterprise deployment using individual modules for maximum control.
-Inspired by the KTO-Platform architecture.
+Inspired by real-world enterprise platform architectures.
 
 ## Architecture
 
@@ -60,7 +60,7 @@ After deploying each account, pass outputs to the next:
 
 ## Not in Library
 
-These services are used in KTO but don't have library modules yet:
+These services are common in enterprise platforms but don't have library modules yet:
 
 - **MSK** (Managed Streaming for Apache Kafka)
 - **Client VPN** (AWS Client VPN endpoint)

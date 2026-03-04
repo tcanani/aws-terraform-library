@@ -101,7 +101,7 @@
 
 ## Exemplos Avancados
 
-- [x] `examples/enterprise-platform` — Exemplo tipo KTO-Platform usando modulos individuais da lib (multi-account, multi-region, EKS, 10x RDS Aurora, SQS, TGW). Demonstra como usar a lib para projetos complexos com customizacao total ao inves de compositions/blueprints.
+- [x] `examples/enterprise-platform` — Exemplo enterprise multi-account usando modulos individuais da lib (multi-account, multi-region, EKS, RDS Aurora, SQS, TGW). Demonstra como usar a lib para projetos complexos com customizacao total ao inves de compositions/blueprints.
 
 ---
 
