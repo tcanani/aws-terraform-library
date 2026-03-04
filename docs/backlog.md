@@ -78,10 +78,10 @@
 
 ### Modulos novos (servicos maduros — prontos para modularizar)
 
-- [ ] `cognito` — User pool + identity pool + JWT (auth para apps web/mobile, usado em muitos projetos)
-- [ ] `opensearch-serverless` — Collections para vector search (RAG/AI use cases)
-- [ ] `ssm-parameter` — Parameter Store (config management, simples e alta utilidade)
-- [ ] `bedrock-knowledge-base` — Knowledge base com data source S3 + OpenSearch (RAG)
+- [x] `cognito` — User pool + identity pool + JWT (auth para apps web/mobile, usado em muitos projetos)
+- [x] `opensearch-serverless` — Collections para vector search (RAG/AI use cases)
+- [x] `ssm-parameter` — Parameter Store (config management, simples e alta utilidade)
+- [x] `bedrock-knowledge-base` — Knowledge base com data source S3 + OpenSearch (RAG)
 
 ### Modulos futuros (servicos novos — aguardar estabilizacao do provider)
 
@@ -91,11 +91,11 @@
 
 ### Compositions
 
-- [ ] `ai-agent-stack` — Cognito + Lambda + API Gateway + DynamoDB + S3 + CloudWatch (infra base para agentes AI)
+- [x] `ai-agent-stack` — Cognito + Lambda + API Gateway + DynamoDB + S3 + CloudWatch (infra base para agentes AI)
 
 ### Exemplos
 
-- [ ] `examples/multi-agent-platform` — Arquitetura completa de multi-agent com Bedrock, usando modulos da lib para infra + recursos diretos para AgentCore
+- [x] `examples/multi-agent-platform` — Arquitetura completa de multi-agent com Bedrock, usando modulos da lib para infra + recursos diretos para AgentCore
 
 ---
 
