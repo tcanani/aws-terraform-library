@@ -1,15 +1,20 @@
 # =============================================================================
-# Enterprise Platform Example
+# Enterprise Platform — Application Account
 # =============================================================================
-# Full enterprise deployment using individual modules for maximum control.
-# Inspired by KTO-Platform architecture: EKS, multiple Aurora databases,
-# Redis, SQS queues, Transit Gateway, S3, CloudFront, Backup, and more.
+# The workload account where applications run. This is where the heavy
+# infrastructure lives: EKS, databases, caches, queues, storage.
 #
-# This example demonstrates how to use the library's atomic modules
-# (not compositions/blueprints) for complex, production-grade infrastructure
-# with full customization at every layer.
+# Uses individual modules (not compositions/blueprints) for maximum control
+# and customization — the KTO-Platform pattern.
 #
-# Services NOT in library (use native resources if needed):
+# DEPLOY ORDER: 3/3 — After master-account and shared-account.
+#
+# Cross-account dependencies (from shared-account outputs):
+#   var.transit_gateway_id          — TGW for cross-account routing
+#   var.backup_destination_vault_arn — Centralized backup vault
+#   var.shared_backup_kms_key_arn   — KMS key for cross-account backup
+#
+# NOT IN LIBRARY (use native resources if needed):
 #   - MSK (Managed Kafka)
 #   - Client VPN
 # =============================================================================
@@ -63,6 +68,22 @@ variable "certificate_arn" {
   default     = ""
 }
 
+# Cross-account variables (from shared-account outputs)
+variable "transit_gateway_id" {
+  description = "Transit Gateway ID from shared-account"
+  type        = string
+}
+
+variable "backup_destination_vault_arn" {
+  description = "Centralized backup vault ARN from shared-account"
+  type        = string
+}
+
+variable "shared_backup_kms_key_arn" {
+  description = "Backup KMS key ARN from shared-account"
+  type        = string
+}
+
 # -----------------------------------------------------------------------------
 # Locals
 # -----------------------------------------------------------------------------
@@ -73,7 +94,9 @@ locals {
   tags = {
     Project     = var.name
     Environment = var.environment
+    Account     = "app"
     Example     = "enterprise-platform"
+    Backup      = "true"
   }
 
   # Database definitions — add more entries to scale (KTO had 10)
@@ -132,26 +155,20 @@ module "nat" {
   tags = local.tags
 }
 
-module "transit_gateway" {
-  source  = "app.terraform.io/canani/module-transit-gateway/aws"
-  version = "~> 1.0"
+# Attach app VPC to shared Transit Gateway (cross-account via RAM)
+# The TGW is created in shared-account and RAM-shared to this account.
+# Use native resource since the module always creates a new TGW.
+resource "aws_ec2_transit_gateway_vpc_attachment" "app" {
+  transit_gateway_id = var.transit_gateway_id
+  vpc_id             = module.vpc.id
+  subnet_ids         = module.vpc.private_subnet_ids
 
-  name        = var.name
-  environment = var.environment
-  tier        = local.tier
+  transit_gateway_default_route_table_association = true
+  transit_gateway_default_route_table_propagation = true
 
-  vpc_attachments = {
-    main = {
-      vpc_id     = module.vpc.id
-      subnet_ids = module.vpc.private_subnet_ids
-    }
-  }
-
-  # Enable RAM sharing for multi-account
-  enable_ram_sharing = true
-  # ram_principals = ["123456789012"]  # Add account IDs to share with
-
-  tags = local.tags
+  tags = merge(local.tags, {
+    Name = "${var.name}-${var.environment}-tgw-attachment"
+  })
 }
 
 module "vpc_endpoints" {
@@ -216,6 +233,19 @@ module "sg_redis" {
 # =============================================================================
 # 2. SECURITY & ENCRYPTION
 # =============================================================================
+
+module "account_baseline" {
+  source  = "app.terraform.io/canani/module-account-baseline/aws"
+  version = "~> 1.0"
+
+  name        = var.name
+  environment = var.environment
+  tier        = local.tier
+
+  account_alias = "${var.name}-app"
+
+  tags = local.tags
+}
 
 module "kms_rds" {
   source  = "app.terraform.io/canani/module-kms/aws"
@@ -443,7 +473,7 @@ module "sns_alerts" {
 }
 
 # =============================================================================
-# 6. STORAGE & CDN
+# 6. STORAGE
 # =============================================================================
 
 module "s3_logs" {
@@ -492,7 +522,7 @@ module "s3_assets" {
 # }
 
 # =============================================================================
-# 7. BACKUP & DR
+# 7. BACKUP & DR — Local vault + cross-account copy to shared
 # =============================================================================
 
 module "backup_vault" {
@@ -531,6 +561,11 @@ module "backup_plan" {
       ]
     }
   ]
+
+  # Cross-account copy to shared account's centralized vault
+  # Note: requires KMS cross-account policy on shared vault key
+  # copy_action_destination_vault_arn = var.backup_destination_vault_arn
+  # copy_action_kms_key_arn          = var.shared_backup_kms_key_arn
 
   tags = local.tags
 }
@@ -597,13 +632,8 @@ module "route53" {
 
 # Network
 output "vpc_id" {
-  description = "VPC ID"
+  description = "Application VPC ID"
   value       = module.vpc.id
-}
-
-output "transit_gateway_id" {
-  description = "Transit Gateway ID"
-  value       = module.transit_gateway.id
 }
 
 # Compute
@@ -670,11 +700,10 @@ output "route53_public_zone_id" {
 output "summary" {
   description = "Platform summary"
   value = {
-    vpc_id             = module.vpc.id
-    eks_cluster        = module.eks_cluster.name
-    database_count     = length(local.databases)
-    sqs_queue_count    = length(local.sqs_standard_queues) + length(local.sqs_fifo_queues)
-    backup_vault       = module.backup_vault.name
-    transit_gateway_id = module.transit_gateway.id
+    vpc_id          = module.vpc.id
+    eks_cluster     = module.eks_cluster.name
+    database_count  = length(local.databases)
+    sqs_queue_count = length(local.sqs_standard_queues) + length(local.sqs_fifo_queues)
+    backup_vault    = module.backup_vault.name
   }
 }
