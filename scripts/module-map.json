@@ -59,6 +59,10 @@
   "module-secrets-replication"                 : { "path": "modules/cross-region/secrets-replication", "tag_prefix": "module-secrets-replication-" },
   "module-backup-cross-region"                 : { "path": "modules/cross-region/backup-cross-region", "tag_prefix": "module-backup-cross-region-" },
   "module-backup-cross-account"                : { "path": "modules/cross-region/backup-cross-account", "tag_prefix": "module-backup-cross-account-" },
+  "module-ssm-parameter"                       : { "path": "modules/regional/security/ssm-parameter", "tag_prefix": "module-ssm-parameter-" },
+  "module-cognito"                             : { "path": "modules/regional/security/cognito", "tag_prefix": "module-cognito-" },
+  "module-opensearch-serverless"               : { "path": "modules/regional/data/opensearch-serverless", "tag_prefix": "module-opensearch-serverless-" },
+  "module-bedrock-knowledge-base"              : { "path": "modules/regional/data/bedrock-knowledge-base", "tag_prefix": "module-bedrock-knowledge-base-" },
   "composition-network-stack"                  : { "path": "compositions/network-stack", "tag_prefix": "composition-network-stack-" },
   "composition-web-tier"                       : { "path": "compositions/web-tier", "tag_prefix": "composition-web-tier-" },
   "composition-data-tier"                      : { "path": "compositions/data-tier", "tag_prefix": "composition-data-tier-" },
@@ -69,6 +73,7 @@
   "composition-messaging-stack"                : { "path": "compositions/messaging-stack", "tag_prefix": "composition-messaging-stack-" },
   "composition-kubernetes-tier"                : { "path": "compositions/kubernetes-tier", "tag_prefix": "composition-kubernetes-tier-" },
   "composition-ci-cd-stack"                    : { "path": "compositions/ci-cd-stack", "tag_prefix": "composition-ci-cd-stack-" },
+  "composition-ai-agent-stack"                 : { "path": "compositions/ai-agent-stack", "tag_prefix": "composition-ai-agent-stack-" },
   "blueprint-standalone-web-app"               : { "path": "blueprints/standalone-web-app", "tag_prefix": "blueprint-standalone-web-app-" },
   "blueprint-multi-account-foundation"         : { "path": "blueprints/multi-account-foundation", "tag_prefix": "blueprint-multi-account-foundation-" }
 }
