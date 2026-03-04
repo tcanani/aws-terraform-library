@@ -72,6 +72,39 @@
 
 ---
 
+## Phase 9: AI/ML & Identity
+
+> Ref: [Multi-Agent Orchestration with Bedrock AgentCore](https://github.com/aws-solutions-library-samples/guidance-for-multi-agent-orchestration-using-bedrock-agentcore-on-aws)
+
+### Modulos novos (servicos maduros — prontos para modularizar)
+
+- [ ] `cognito` — User pool + identity pool + JWT (auth para apps web/mobile, usado em muitos projetos)
+- [ ] `opensearch-serverless` — Collections para vector search (RAG/AI use cases)
+- [ ] `ssm-parameter` — Parameter Store (config management, simples e alta utilidade)
+- [ ] `bedrock-knowledge-base` — Knowledge base com data source S3 + OpenSearch (RAG)
+
+### Modulos futuros (servicos novos — aguardar estabilizacao do provider)
+
+- [ ] `bedrock-agentcore-runtime` — Agent runtime serverless (aguardar suporte estavel no hashicorp/aws provider)
+- [ ] `bedrock-agentcore-gateway` — MCP endpoint transformation (aguardar)
+- [ ] `bedrock-agentcore-memory` — Context persistence para agentes (aguardar)
+
+### Compositions
+
+- [ ] `ai-agent-stack` — Cognito + Lambda + API Gateway + DynamoDB + S3 + CloudWatch (infra base para agentes AI)
+
+### Exemplos
+
+- [ ] `examples/multi-agent-platform` — Arquitetura completa de multi-agent com Bedrock, usando modulos da lib para infra + recursos diretos para AgentCore
+
+---
+
+## Exemplos Avancados
+
+- [ ] `examples/enterprise-platform` — Exemplo tipo KTO-Platform usando modulos individuais da lib (multi-account, multi-region, EKS, 10x RDS Aurora, SQS, TGW). Demonstra como usar a lib para projetos complexos com customizacao total ao inves de compositions/blueprints.
+
+---
+
 ## Melhorias Tecnicas
 
 - [x] Revisar e padronizar outputs `config` em todos os 52 modulos — auditado, 100% compliant
