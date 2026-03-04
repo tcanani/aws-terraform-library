@@ -249,7 +249,7 @@ waf (tier = "standard")
 
 ## 7. High-Traffic Platform (Betting / Media / Gaming)
 
-**Who:** Platform with strict latency requirements, high concurrency, regulatory compliance. Like KTO, a betting platform.
+**Who:** Platform with strict latency requirements, high concurrency, regulatory compliance (e.g., a betting or media platform).
 
 **Tier:** Enterprise
 

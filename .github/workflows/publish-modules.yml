@@ -298,7 +298,7 @@ jobs:
               STATUS="unknown"
               for attempt in $(seq 1 $MAX_RETRIES); do
                 RESPONSE=$(curl -sf \
-                  -H "Authorization: Bearer ${{ secrets.HCP_TF_TOKEN }}" \
+                  -H "Authorization: Bearer $HCP_TF_TOKEN" \
                   -H "Content-Type: application/vnd.api+json" \
                   "https://app.terraform.io/api/v2/organizations/canani/registry-modules/private/canani/${MODULE_NAME}/aws" \
                   2>/dev/null || echo "")

@@ -3,7 +3,7 @@
 [![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.14-7B42BC?logo=terraform&logoColor=white)](https://www.terraform.io)
 [![AWS Provider](https://img.shields.io/badge/AWS_Provider-%3E%3D6.0-FF9900?logo=amazonaws&logoColor=white)](https://registry.terraform.io/providers/hashicorp/aws/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Modules](https://img.shields.io/badge/Modules-63-green)](modules/)
+[![Modules](https://img.shields.io/badge/Modules-67-green)](modules/)
 
 Modular Infrastructure as Code library for AWS with a tier-based configuration system and support for standalone and multi-account deployments.
 
@@ -147,7 +147,7 @@ All tier defaults can be overridden individually. Set `tier = null` for fully cu
 ```
 aws-terraform-library/
 │
-├── modules/                          # 63 atomic modules
+├── modules/                          # 67 atomic modules
 │   ├── _common/                      # Shared utilities
 │   │   ├── naming/                   #   Resource naming conventions
 │   │   └── tags/                     #   Standard tag generation
@@ -233,7 +233,7 @@ aws-terraform-library/
 │       ├── backup-cross-region/      #   Cross-region backup replication
 │       └── backup-cross-account/     #   Cross-account backup sharing
 │
-├── compositions/                     # 10 module combinations
+├── compositions/                     # 11 module combinations
 │   ├── network-stack/                #   VPC + NAT + Security Groups
 │   ├── web-tier/                     #   ALB + Target Group + EC2 (basic) or ASG (starter+)
 │   ├── data-tier/                    #   RDS Aurora + ElastiCache + Secrets Manager
