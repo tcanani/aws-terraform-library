@@ -33,6 +33,6 @@ output "config" {
     log_group_name     = local.logging_enabled ? aws_cloudwatch_log_group.this[0].name : null
     logging_level      = local.logging_level
     tracing_enabled    = local.tracing_enabled
-    status = aws_sfn_state_machine.this.status
+    status             = aws_sfn_state_machine.this.status
   }
 }
