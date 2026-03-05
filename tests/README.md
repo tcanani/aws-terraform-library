@@ -1,0 +1,56 @@
+# Testes de Infraestrutura — Terratest
+
+Testes automatizados que validam os módulos Terraform criando recursos reais na AWS e verificando os outputs.
+
+## Pre-requisitos
+
+- [Go](https://go.dev/) >= 1.22
+- [Terraform](https://www.terraform.io/) >= 1.14.0
+- AWS CLI configurado com profile `BureauIT` (conta BureauIT)
+
+## Como executar
+
+### Todos os testes
+
+```bash
+cd tests
+AWS_PROFILE=BureauIT go test -v -timeout 30m ./...
+```
+
+### Teste individual
+
+```bash
+# VPC
+AWS_PROFILE=BureauIT go test -v -run TestVPC -timeout 10m ./...
+
+# Security Group
+AWS_PROFILE=BureauIT go test -v -run TestSecurityGroup -timeout 10m ./...
+
+# S3 Bucket
+AWS_PROFILE=BureauIT go test -v -run TestS3Bucket -timeout 10m ./...
+
+# IAM Role
+AWS_PROFILE=BureauIT go test -v -run TestIAMRole -timeout 10m ./...
+
+# SSM Parameter
+AWS_PROFILE=BureauIT go test -v -run TestSSMParameter -timeout 10m ./...
+```
+
+## O que cada teste faz
+
+| Teste | Modulo | Recursos criados | Custo |
+|-------|--------|------------------|-------|
+| `TestVPC` | `networking/vpc` | VPC, subnets, route tables, IGW | Gratuito |
+| `TestSecurityGroup` | `security/security-group` | VPC + Security Group (type=app, port 80) | Gratuito |
+| `TestS3Bucket` | `storage/s3-bucket` | S3 bucket (tier starter, encryption, versioning) | ~Gratuito |
+| `TestIAMRole` | `iam/iam-role` | IAM Role (trust policy Lambda) | Gratuito |
+| `TestSSMParameter` | `security/ssm-parameter` | SSM Parameter (String) | Gratuito |
+
+Todos os testes executam o ciclo completo: `init` → `apply` → validar outputs → `destroy`.
+
+## Notas
+
+- Os testes criam recursos reais na AWS — certifique-se de que o `destroy` executou corretamente
+- Cada teste usa nomes unicos com timestamp para evitar colisoes entre execucoes paralelas
+- O timeout padrao de 30 minutos e suficiente para todos os testes em paralelo
+- Se um teste falhar no meio, recursos podem ficar orphaned — verifique a conta manualmente
