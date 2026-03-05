@@ -66,7 +66,7 @@
 
 - [x] EKS (eks-cluster + eks-node-group + eks-addons + IRSA) — implementado Phase 8
 - [x] Lambda@Edge para CloudFront
-- [ ] Step Functions state machine
+- [x] Step Functions state machine
 - [ ] ec2-asg: instance_refresh.triggers option para auto-refresh em LT changes
 
 ---
