@@ -45,11 +45,10 @@
 ## CI/CD
 
 - [x] Setup `.github/workflows/` com GitHub Actions
-  - [x] `terraform fmt -check` em PRs (`validate-pr.yml`)
-  - [x] `terraform validate` em PRs (`validate-pr.yml`, only changed modules)
-  - [ ] terraform-docs check em PRs (READMEs são hand-written, padronizar antes)
-  - [x] Enforce PR workflow — block direct pushes to main (`enforce-pr-workflow.yml`)
-- [x] Pre-commit hooks — `.pre-commit-config.yaml` (fmt, validate, docs)
+  - [x] `validate-pr.yml` — feedback rapido em PRs (fmt + validate changed modules)
+  - [x] `ci.yml` — pipeline encadeado no main: enforce-pr → fmt → validate → publish
+  - [ ] terraform-docs check (READMEs sao hand-written, padronizar antes de adicionar)
+- [x] Pre-commit hooks — `.pre-commit-config.yaml` (fmt, validate)
 
 ---
 
