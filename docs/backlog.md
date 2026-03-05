@@ -47,7 +47,7 @@
 - [x] Setup `.github/workflows/` com GitHub Actions
   - [x] `terraform fmt -check` em PRs (`validate-pr.yml`)
   - [x] `terraform validate` em PRs (`validate-pr.yml`, only changed modules)
-  - [x] terraform-docs check em PRs (`validate-pr.yml`, check-only mode)
+  - [ ] terraform-docs check em PRs (READMEs são hand-written, padronizar antes)
   - [x] Enforce PR workflow — block direct pushes to main (`enforce-pr-workflow.yml`)
 - [x] Pre-commit hooks — `.pre-commit-config.yaml` (fmt, validate, docs)
 
