@@ -1,7 +1,8 @@
 # =============================================================================
 # Auto-version and publish modules to HCP Terraform Private Registry
 # =============================================================================
-# Trigger: push to main
+# Trigger: workflow_run after Validate Terraform succeeds
+# Chain: push to main → Enforce PR → Validate Terraform → Publish Modules
 # Flow:
 #   Phase 0: Auto-register new modules on HCP Terraform (if not yet registered)
 #   Phase 1: Tag changed modules directly on HEAD (no conversion needed)
@@ -15,13 +16,10 @@
 name: Publish Modules
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Validate Terraform"]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'modules/**'
-      - 'compositions/**'
-      - 'blueprints/**'
-      - 'scripts/module-map.json'
 
 permissions:
   contents: write
@@ -29,10 +27,14 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # Only run if the upstream Validate Terraform workflow succeeded
+    if: github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # Checkout the commit that triggered the chain
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           fetch-tags: true
           token: ${{ secrets.PAT_REGISTRY_PUBLISH }}

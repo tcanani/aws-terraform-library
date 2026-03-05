@@ -1,18 +1,20 @@
 # =============================================================================
-# Validate PR: terraform fmt, validate, and terraform-docs checks
+# Validate Terraform: fmt check + validate changed modules
 # =============================================================================
-# Trigger: pull_request to main
-# Jobs:
-#   1. terraform-fmt    - Check formatting (entire repo, fast)
-#   2. detect-changes   - Find changed modules via git diff
-#   3. terraform-validate - Validate only changed modules
-#   4. terraform-docs   - Check READMEs are up to date
+# Triggers:
+#   1. pull_request to main  - Feedback to developer before merge
+#   2. workflow_run           - Gate after enforce-pr passes on main
+#                               (blocks publish-modules if validation fails)
 # =============================================================================
 
-name: Validate PR
+name: Validate Terraform
 
 on:
   pull_request:
+    branches: [main]
+  workflow_run:
+    workflows: ["Enforce PR Workflow"]
+    types: [completed]
     branches: [main]
 
 permissions:
@@ -25,8 +27,15 @@ jobs:
   terraform-fmt:
     name: Terraform Format
     runs-on: ubuntu-latest
+    # On workflow_run: only run if enforce-pr succeeded
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          # For workflow_run, checkout the commit that triggered the chain
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
         with:
@@ -42,6 +51,9 @@ jobs:
   detect-changes:
     name: Detect Changes
     runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     outputs:
       modules: ${{ steps.changes.outputs.modules }}
       has_changes: ${{ steps.changes.outputs.has_changes }}
@@ -49,12 +61,18 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Find changed module directories
         id: changes
         run: |
-          # Get changed files compared to base branch
-          CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          # Detect changed files based on trigger type
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          else
+            # workflow_run: compare with previous commit
+            CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || git diff --name-only HEAD)
+          fi
 
           # Extract unique module directories (modules/, compositions/, blueprints/)
           MODULES=$(echo "$CHANGED_FILES" | \
@@ -99,6 +117,8 @@ jobs:
         module: ${{ fromJson(needs.detect-changes.outputs.modules) }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
         with:

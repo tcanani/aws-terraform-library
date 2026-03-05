@@ -49,7 +49,8 @@
   - [x] `terraform validate` em PRs (`validate-pr.yml`, only changed modules)
   - [ ] terraform-docs check em PRs (READMEs são hand-written, padronizar antes)
   - [x] Enforce PR workflow — block direct pushes to main (`enforce-pr-workflow.yml`)
-- [x] Pre-commit hooks — `.pre-commit-config.yaml` (fmt, validate, docs)
+- [x] Pre-commit hooks — `.pre-commit-config.yaml` (fmt, validate)
+- [x] Pipeline encadeado via `workflow_run`: Enforce PR → Validate Terraform → Publish Modules
 
 ---
 
