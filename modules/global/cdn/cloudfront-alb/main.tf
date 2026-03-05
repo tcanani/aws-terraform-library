@@ -67,6 +67,15 @@ resource "aws_cloudfront_distribution" "this" {
     cache_policy_id            = local.default_cache_policy
     origin_request_policy_id   = local.default_origin_request_policy
     response_headers_policy_id = var.default_response_headers_policy_id
+
+    dynamic "lambda_function_association" {
+      for_each = var.lambda_function_associations
+      content {
+        event_type   = lambda_function_association.value.event_type
+        lambda_arn   = lambda_function_association.value.lambda_arn
+        include_body = lambda_function_association.value.include_body
+      }
+    }
   }
 
   # ---------------------------------------------------------------------------

@@ -46,6 +46,7 @@
   "module-organization"                        : { "path": "modules/global/account/organization", "tag_prefix": "module-organization-" },
   "module-account-baseline"                    : { "path": "modules/global/account/account-baseline", "tag_prefix": "module-account-baseline-" },
   "module-cloudfront-alb"                      : { "path": "modules/global/cdn/cloudfront-alb", "tag_prefix": "module-cloudfront-alb-" },
+  "module-lambda-at-edge"                      : { "path": "modules/global/cdn/lambda-at-edge", "tag_prefix": "module-lambda-at-edge-" },
   "module-route53-failover"                    : { "path": "modules/global/dns/route53-failover", "tag_prefix": "module-route53-failover-" },
   "module-route53-zones"                       : { "path": "modules/global/dns/route53-zones", "tag_prefix": "module-route53-zones-" },
   "module-iam-role"                            : { "path": "modules/global/iam/iam-role", "tag_prefix": "module-iam-role-" },
