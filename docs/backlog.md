@@ -44,11 +44,12 @@
 
 ## CI/CD
 
-- [ ] Setup `.github/workflows/` com GitHub Actions
-  - [ ] `terraform fmt -check` em PRs
-  - [ ] `terraform validate` em PRs
-  - [ ] terraform-docs auto-generation
-- [ ] Pre-commit hooks (fmt, validate, docs)
+- [x] Setup `.github/workflows/` com GitHub Actions
+  - [x] `terraform fmt -check` em PRs (`validate-pr.yml`)
+  - [x] `terraform validate` em PRs (`validate-pr.yml`, only changed modules)
+  - [x] terraform-docs check em PRs (`validate-pr.yml`, check-only mode)
+  - [x] Enforce PR workflow — block direct pushes to main (`enforce-pr-workflow.yml`)
+- [x] Pre-commit hooks — `.pre-commit-config.yaml` (fmt, validate, docs)
 
 ---
 
@@ -120,7 +121,10 @@
 
 ## Nice-to-haves
 
-<!-- Coisas legais mas nao prioritarias -->
+- [ ] Diagramas de infraestrutura profissionais com draw.io (ícones AWS Architecture) para exemplos e blueprints
+  - enterprise-platform (multi-account), standalone-web-app, multi-account-foundation
+  - Exportar como SVG/PNG e incluir nos READMEs dos exemplos
+  - Considerar ícones AWS 3D para versões de apresentação/portfolio
 
 ---
 
