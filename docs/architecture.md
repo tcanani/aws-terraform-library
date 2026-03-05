@@ -39,7 +39,7 @@ The library provides three levels of abstraction. Use the level that matches you
 +-----------------------------------------------------------------------+
 ```
 
-### Modules (52 total)
+### Modules (68 total)
 
 Atomic building blocks. Each module manages a single AWS resource type. Modules have no opinion about what else exists in your infrastructure -- they take inputs, create resources, and expose outputs.
 
@@ -52,7 +52,7 @@ module "vpc" {
 }
 ```
 
-### Compositions (8 total)
+### Compositions (11 total)
 
 Pre-wired combinations of modules that are commonly deployed together. Compositions handle the inter-module wiring (passing VPC IDs to security groups, subnet IDs to databases, etc.).
 
@@ -106,22 +106,24 @@ Modules that other modules use internally for consistent naming and tagging. Not
 Resources that are global in scope or operate at the account level. These are not tied to a specific region.
 
 - `account/` -- AWS Organizations, account baseline (IAM password policy, EBS encryption, IMDSv2)
-- `cdn/` -- CloudFront distributions
+- `cdn/` -- CloudFront distributions, Lambda@Edge
 - `dns/` -- Route53 hosted zones, failover routing
-- `iam/` -- IAM roles, policies, SSO permission sets
+- `iam/` -- IAM roles, policies, SSO permission sets, IRSA
+- `state/` -- Terraform backend (S3 + DynamoDB bootstrap)
 
 ### `regional/` -- Region-Scoped Resources
 
 The majority of modules. Resources that exist within a single AWS region.
 
-- `compute/` -- EC2 ASG, ECR, ECS Cluster, ECS Service, Lambda, API Gateway
-- `data/` -- RDS Aurora, RDS Instance, ElastiCache Redis, DynamoDB
+- `compute/` -- EC2 ASG, EC2 Instance, ECR, ECS Cluster, ECS Service, Lambda, API Gateway, EKS (cluster, node group, Fargate, addons)
+- `data/` -- RDS Aurora, RDS Instance, ElastiCache Redis, DynamoDB, OpenSearch Serverless, Bedrock Knowledge Base
 - `load-balancing/` -- ALB, NLB, Target Group
 - `messaging/` -- SNS, SQS, EventBridge
 - `networking/` -- VPC, NAT, Transit Gateway, VPC Endpoints
 - `observability/` -- CloudWatch Logs, Alarms, Dashboard
 - `secrets/` -- Secrets Manager
-- `security/` -- KMS, Security Group, ACM, WAF, GuardDuty, CloudTrail, Backup Vault/Plan, Security Hub, Config Rules
+- `security/` -- KMS, Security Group, ACM, WAF, GuardDuty, CloudTrail, Backup Vault/Plan, Security Hub, Config Rules, SSM Parameter, Cognito
+- `cicd/` -- CodeBuild, CodePipeline, CodeDeploy
 - `storage/` -- S3 Bucket, EFS
 
 ### `cross-region/` -- Multi-Region Replication
