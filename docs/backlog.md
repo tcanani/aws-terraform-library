@@ -65,9 +65,8 @@
 ## Features Futuras
 
 - [x] EKS (eks-cluster + eks-node-group + eks-addons + IRSA) — implementado Phase 8
-- [ ] Lambda@Edge para CloudFront
+- [x] Lambda@Edge para CloudFront
 - [ ] Step Functions state machine
-- [ ] Scripts utilitarios (`scripts/preset_to_tfvars.py`, `scripts/validate_config.py`)
 - [ ] ec2-asg: instance_refresh.triggers option para auto-refresh em LT changes
 
 ---
@@ -120,6 +119,7 @@
 
 ## Nice-to-haves
 
+- [ ] Scripts utilitarios (`scripts/preset_to_tfvars.py`, `scripts/validate_config.py`) — provavelmente redundante com o sistema de tiers via locals.tf
 - [ ] Diagramas de infraestrutura profissionais com draw.io (ícones AWS Architecture) para exemplos e blueprints
   - enterprise-platform (multi-account), standalone-web-app, multi-account-foundation
   - Exportar como SVG/PNG e incluir nos READMEs dos exemplos
