@@ -1,0 +1,10 @@
+# Pre-commit hooks for Terraform validation
+# Install: pip install pre-commit && pre-commit install
+# Run all: pre-commit run -a
+repos:
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.96.3
+    hooks:
+      - id: terraform_fmt
+      - id: terraform_validate
+      - id: terraform_docs

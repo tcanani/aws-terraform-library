@@ -1,0 +1,170 @@
+# =============================================================================
+# Validate PR: terraform fmt, validate, and terraform-docs checks
+# =============================================================================
+# Trigger: pull_request to main
+# Jobs:
+#   1. terraform-fmt    - Check formatting (entire repo, fast)
+#   2. detect-changes   - Find changed modules via git diff
+#   3. terraform-validate - Validate only changed modules
+#   4. terraform-docs   - Check READMEs are up to date
+# =============================================================================
+
+name: Validate PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # ============================================================
+  # Job 1: Check terraform formatting (entire repo)
+  # ============================================================
+  terraform-fmt:
+    name: Terraform Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: "1.14.0"
+          terraform_wrapper: false
+
+      - name: Check formatting
+        run: terraform fmt -recursive -check -diff
+
+  # ============================================================
+  # Job 2: Detect changed modules/compositions/blueprints
+  # ============================================================
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.changes.outputs.modules }}
+      has_changes: ${{ steps.changes.outputs.has_changes }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+
+      - name: Find changed module directories
+        id: changes
+        run: |
+          # Get changed files compared to base branch
+          CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+
+          # Extract unique module directories (modules/, compositions/, blueprints/)
+          MODULES=$(echo "$CHANGED_FILES" | \
+            grep -E "^(modules|compositions|blueprints)/" | \
+            while IFS= read -r file; do
+              # Find the directory containing versions.tf (module root)
+              dir=$(dirname "$file")
+              while [ "$dir" != "." ]; do
+                if [ -f "$dir/versions.tf" ]; then
+                  echo "$dir"
+                  break
+                fi
+                dir=$(dirname "$dir")
+              done
+            done | sort -u)
+
+          if [ -z "$MODULES" ]; then
+            echo "No module changes detected"
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "modules=[]" >> $GITHUB_OUTPUT
+          else
+            echo "Changed modules:"
+            echo "$MODULES"
+
+            # Convert to JSON array
+            JSON_ARRAY=$(echo "$MODULES" | jq -R -s -c 'split("\n") | map(select(length > 0))')
+            echo "modules=$JSON_ARRAY" >> $GITHUB_OUTPUT
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          fi
+
+  # ============================================================
+  # Job 3: Validate changed modules
+  # ============================================================
+  terraform-validate:
+    name: Terraform Validate
+    runs-on: ubuntu-latest
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_changes == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJson(needs.detect-changes.outputs.modules) }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: "1.14.0"
+          terraform_wrapper: false
+
+      - name: Cache Terraform providers
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ matrix.module }}/.terraform
+          key: terraform-providers-${{ hashFiles(format('{0}/versions.tf', matrix.module)) }}
+          restore-keys: |
+            terraform-providers-
+
+      - name: Terraform Init
+        run: terraform -chdir=${{ matrix.module }} init -backend=false
+
+      - name: Terraform Validate
+        run: terraform -chdir=${{ matrix.module }} validate
+
+  # ============================================================
+  # Job 4: Check terraform-docs READMEs are up to date
+  # ============================================================
+  terraform-docs:
+    name: Terraform Docs Check
+    runs-on: ubuntu-latest
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_changes == 'true'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - name: Install terraform-docs
+        run: |
+          TDOCS_VERSION="v0.19.0"
+          curl -sSLo terraform-docs.tar.gz \
+            "https://github.com/terraform-docs/terraform-docs/releases/download/${TDOCS_VERSION}/terraform-docs-${TDOCS_VERSION}-linux-amd64.tar.gz"
+          tar -xzf terraform-docs.tar.gz terraform-docs
+          chmod +x terraform-docs
+          sudo mv terraform-docs /usr/local/bin/
+
+      - name: Check READMEs are up to date
+        run: |
+          MODULES='${{ needs.detect-changes.outputs.modules }}'
+          FAILED=0
+
+          for module in $(echo "$MODULES" | jq -r '.[]'); do
+            if [ ! -f "$module/README.md" ]; then
+              echo "::warning::$module has no README.md - consider adding one"
+              continue
+            fi
+
+            # Generate expected README
+            terraform-docs markdown table "$module" > /tmp/expected-readme.md
+
+            # Compare
+            if ! diff -q "$module/README.md" /tmp/expected-readme.md > /dev/null 2>&1; then
+              echo "::error::$module/README.md is outdated. Run: terraform-docs markdown table $module > $module/README.md"
+              diff --color "$module/README.md" /tmp/expected-readme.md || true
+              FAILED=1
+            else
+              echo "$module/README.md is up to date"
+            fi
+          done
+
+          if [ "$FAILED" -eq 1 ]; then
+            echo ""
+            echo "::error::Some READMEs are outdated. Run 'terraform-docs markdown table <module>' to update them."
+            exit 1
+          fi
