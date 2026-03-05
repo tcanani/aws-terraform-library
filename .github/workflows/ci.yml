@@ -1,34 +1,212 @@
 # =============================================================================
-# Auto-version and publish modules to HCP Terraform Private Registry
+# CI Pipeline: Enforce PR → Validate → Publish
 # =============================================================================
-# Trigger: push to main
+# Trigger: push to main (PR merge or direct push)
 # Flow:
-#   Phase 0: Auto-register new modules on HCP Terraform (if not yet registered)
-#   Phase 1: Tag changed modules directly on HEAD (no conversion needed)
-#   Phase 2: Tag changed compositions/blueprints on a commit in the
-#            registry-releases branch (converted from relative to registry
-#            sources via swap-sources.py)
-#   Phase 3: Push tags individually (HCP Terraform needs separate webhooks)
-#   Phase 4: Verify publication via HCP Terraform API
+#   1. enforce-pr       - Block direct pushes, allow PR merges and bots
+#   2. detect-changes   - Find changed modules via git diff
+#   3. terraform-fmt    - Check formatting (entire repo)
+#   4. terraform-validate - Validate changed modules
+#   5. publish          - Tag and publish to HCP Terraform Registry
 # =============================================================================
 
-name: Publish Modules
+name: CI
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'modules/**'
-      - 'compositions/**'
-      - 'blueprints/**'
-      - 'scripts/module-map.json'
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
-  publish:
+  # ============================================================
+  # Job 1: Block direct pushes to main
+  # ============================================================
+  enforce-pr:
+    name: Enforce PR
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check if push is allowed
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          COMMIT_SHA="${{ github.sha }}"
+          COMMIT_MSG="${{ github.event.head_commit.message }}"
+          ACTOR="${{ github.actor }}"
+
+          # Allow bot pushes (publish job uses PAT)
+          if [[ "$ACTOR" == "github-actions[bot]" ]] || [[ "$ACTOR" == "github-actions" ]]; then
+            echo "Bot push detected (actor: $ACTOR) - allowed"
+            echo "is_allowed=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # Method 1: Check if commit message indicates a PR merge
+          if echo "$COMMIT_MSG" | grep -qE "^Merge pull request #[0-9]+ from "; then
+            echo "Commit is a PR merge (commit message pattern)"
+            echo "is_allowed=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # Method 2: Search for PRs that contain this commit via API
+          PR_COUNT=$(gh api "repos/${{ github.repository }}/commits/${COMMIT_SHA}/pulls" \
+            --jq 'map(select(.merged_at != null)) | length' 2>/dev/null || echo "0")
+
+          if [ "$PR_COUNT" -gt 0 ]; then
+            echo "Commit came from a merged PR (verified via API)"
+            echo "is_allowed=true" >> $GITHUB_OUTPUT
+          else
+            echo "DIRECT PUSH DETECTED from actor: $ACTOR"
+            echo "is_allowed=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Auto-revert direct push
+        if: steps.check.outputs.is_allowed == 'false'
+        run: |
+          echo "Reverting direct push..."
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git cat-file -p ${{ github.sha }} | grep -q "^parent.*parent"; then
+            git revert --no-edit -m 1 ${{ github.sha }}
+          else
+            git revert --no-edit ${{ github.sha }}
+          fi
+          git push origin main
+
+      - name: Fail workflow for direct push
+        if: steps.check.outputs.is_allowed == 'false'
+        run: |
+          echo "::error::Direct pushes to main are not allowed!"
+          echo ""
+          echo "Your commit has been automatically reverted."
+          echo "Please create a branch and open a Pull Request instead."
+          echo ""
+          echo "  git checkout -b feature/your-branch"
+          echo "  git cherry-pick ${{ github.sha }}"
+          echo "  git push -u origin feature/your-branch"
+          echo "  gh pr create"
+          echo ""
+          exit 1
+
+  # ============================================================
+  # Job 2: Detect changed modules
+  # ============================================================
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    needs: enforce-pr
+    outputs:
+      modules: ${{ steps.changes.outputs.modules }}
+      has_changes: ${{ steps.changes.outputs.has_changes }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+
+      - name: Find changed module directories
+        id: changes
+        run: |
+          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || git diff --name-only HEAD)
+
+          MODULES=$(echo "$CHANGED_FILES" | \
+            grep -E "^(modules|compositions|blueprints)/" | \
+            while IFS= read -r file; do
+              dir=$(dirname "$file")
+              while [ "$dir" != "." ]; do
+                if [ -f "$dir/versions.tf" ]; then
+                  echo "$dir"
+                  break
+                fi
+                dir=$(dirname "$dir")
+              done
+            done | sort -u)
+
+          if [ -z "$MODULES" ]; then
+            echo "No module changes detected"
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "modules=[]" >> $GITHUB_OUTPUT
+          else
+            echo "Changed modules:"
+            echo "$MODULES"
+            JSON_ARRAY=$(echo "$MODULES" | jq -R -s -c 'split("\n") | map(select(length > 0))')
+            echo "modules=$JSON_ARRAY" >> $GITHUB_OUTPUT
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          fi
+
+  # ============================================================
+  # Job 3: Check terraform formatting
+  # ============================================================
+  terraform-fmt:
+    name: Terraform Format
+    runs-on: ubuntu-latest
+    needs: enforce-pr
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: "1.14.0"
+          terraform_wrapper: false
+
+      - name: Check formatting
+        run: terraform fmt -recursive -check -diff
+
+  # ============================================================
+  # Job 4: Validate changed modules
+  # ============================================================
+  terraform-validate:
+    name: Terraform Validate
+    runs-on: ubuntu-latest
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_changes == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJson(needs.detect-changes.outputs.modules) }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: "1.14.0"
+          terraform_wrapper: false
+
+      - name: Cache Terraform providers
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ matrix.module }}/.terraform
+          key: terraform-providers-${{ hashFiles(format('{0}/versions.tf', matrix.module)) }}
+          restore-keys: |
+            terraform-providers-
+
+      - name: Terraform Init
+        run: terraform -chdir=${{ matrix.module }} init -backend=false
+
+      - name: Terraform Validate
+        run: terraform -chdir=${{ matrix.module }} validate
+
+  # ============================================================
+  # Job 5: Publish to HCP Terraform Registry
+  # ============================================================
+  publish:
+    name: Publish Modules
+    runs-on: ubuntu-latest
+    needs: [terraform-fmt, terraform-validate, detect-changes]
+    # Always run after dependencies, but skip if no module changes
+    if: |
+      always() &&
+      needs.enforce-pr.result == 'success' &&
+      needs.terraform-fmt.result == 'success' &&
+      (needs.terraform-validate.result == 'success' || needs.terraform-validate.result == 'skipped') &&
+      needs.detect-changes.outputs.has_changes == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -85,15 +263,12 @@ jobs:
 
           # =================================================================
           # Phase 0: Auto-register new modules on HCP Terraform
-          # Checks if each changed module exists in the registry. If not,
-          # registers it via API so that tag webhooks will be processed.
           # =================================================================
           if [ -n "$HCP_TF_TOKEN" ] && [ -n "$TF_OAUTH_TOKEN_ID" ]; then
             echo "Phase 0: Checking module registration..."
             REGISTERED=0
             for module_path in "${!MODULES_TO_TAG[@]}"; do
               mod_name="${NAME_MAP[$module_path]}"
-              # Check if module exists in registry
               http_code=$(curl -s -o /dev/null -w "%{http_code}" \
                 -H "Authorization: Bearer $HCP_TF_TOKEN" \
                 -H "Content-Type: application/vnd.api+json" \
@@ -218,20 +393,15 @@ jobs:
 
           # =================================================================
           # Phase 2: Tag compositions/blueprints on registry-releases branch
-          # Main branch keeps relative paths; tags get registry sources.
-          # The commit must be on a branch so HCP Terraform can access it.
           # =================================================================
           if [ ${#HIGHER_LEVEL[@]} -gt 0 ]; then
             echo "Phase 2: Converting sources for ${#HIGHER_LEVEL[@]} composition/blueprint(s)..."
 
-            # Convert relative paths to registry sources
             python3 scripts/swap-sources.py registry
 
-            # Create commit on registry-releases branch
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
 
-            # Check if branch exists on remote
             if git ls-remote --heads origin registry-releases | grep -q registry-releases; then
               git fetch origin registry-releases
             fi
@@ -252,18 +422,14 @@ jobs:
               TAGS_CREATED=$((TAGS_CREATED + 1))
             done
 
-            # Push the branch so the commit is reachable
             git push origin registry-releases --force
             echo "  Pushed registry-releases branch"
-
-            # Switch back to main (don't leave dirty state)
             git checkout main
             echo ""
           fi
 
           # =================================================================
-          # Phase 3: Push tags individually (HCP Terraform needs one webhook
-          # per tag to ingest each module version)
+          # Phase 3: Push tags individually
           # =================================================================
           if [ $TAGS_CREATED -gt 0 ]; then
             echo "Pushing $TAGS_CREATED tag(s) individually..."
@@ -288,8 +454,6 @@ jobs:
             MAX_RETRIES=2
 
             for tag in "${ALL_TAGS[@]}"; do
-              # Extract module name and version from tag
-              # Tag format: <name>-v<version> (e.g., module-vpc-v1.1.0)
               MODULE_NAME=$(echo "$tag" | sed 's/-v[0-9]\{1,\}\.[0-9]\{1,\}\.[0-9]\{1,\}$//')
               VERSION=$(echo "$tag" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+$')
 
