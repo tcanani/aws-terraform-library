@@ -186,6 +186,20 @@ variable "ordered_cache_behaviors" {
 }
 
 # -----------------------------------------------------------------------------
+# Lambda@Edge Associations
+# -----------------------------------------------------------------------------
+
+variable "lambda_function_associations" {
+  description = "Lambda@Edge function associations for default cache behavior"
+  type = list(object({
+    event_type   = string # viewer-request, viewer-response, origin-request, origin-response
+    lambda_arn   = string # Must be qualified ARN (with version)
+    include_body = optional(bool, false)
+  }))
+  default = []
+}
+
+# -----------------------------------------------------------------------------
 # Security
 # -----------------------------------------------------------------------------
 
