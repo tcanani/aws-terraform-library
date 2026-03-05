@@ -3,7 +3,7 @@
 [![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.14-7B42BC?logo=terraform&logoColor=white)](https://www.terraform.io)
 [![AWS Provider](https://img.shields.io/badge/AWS_Provider-%3E%3D6.0-FF9900?logo=amazonaws&logoColor=white)](https://registry.terraform.io/providers/hashicorp/aws/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Modules](https://img.shields.io/badge/Modules-67-green)](modules/)
+[![Modules](https://img.shields.io/badge/Modules-68-green)](modules/)
 
 Modular Infrastructure as Code library for AWS with a tier-based configuration system and support for standalone and multi-account deployments.
 
@@ -18,8 +18,11 @@ Modular Infrastructure as Code library for AWS with a tier-based configuration s
 - **Security-First** — Encryption at rest/in transit, WAF, GuardDuty, CloudTrail, Security Hub, Config Rules, IMDSv2, S3 public access block
 - **Container Ready** — ECR, ECS Fargate with autoscaling, VPC endpoints for private deployments
 - **Serverless** — Lambda, API Gateway (HTTP API), DynamoDB with global tables
+- **Edge Computing** — Lambda@Edge for CloudFront (security headers, URL rewriting, auth at edge)
+- **AI/ML** — Cognito, OpenSearch Serverless, Bedrock Knowledge Base, SSM Parameter Store
 - **Enterprise Backup** — AWS Backup with cross-region and cross-account replication
 - **Messaging** — SNS, SQS with DLQ, EventBridge for event-driven architectures
+- **CI/CD** — GitHub Actions pipelines for PR validation, formatting, and HCP registry publishing
 
 ## Quick Start
 
@@ -149,7 +152,7 @@ All tier defaults can be overridden individually. Set `tier = null` for fully cu
 ```
 aws-terraform-library/
 │
-├── modules/                          # 67 atomic modules
+├── modules/                          # 68 atomic modules
 │   ├── _common/                      # Shared utilities
 │   │   ├── naming/                   #   Resource naming conventions
 │   │   └── tags/                     #   Standard tag generation
@@ -159,7 +162,8 @@ aws-terraform-library/
 │   │   │   ├── organization/         #   AWS Organizations, OUs, SCPs
 │   │   │   └── account-baseline/     #   IAM password policy, EBS encryption, IMDSv2
 │   │   ├── cdn/
-│   │   │   └── cloudfront-alb/       #   CloudFront distribution for ALB origin
+│   │   │   ├── cloudfront-alb/       #   CloudFront distribution for ALB origin
+│   │   │   └── lambda-at-edge/       #   Lambda@Edge for CloudFront customization
 │   │   ├── dns/
 │   │   │   ├── route53-failover/     #   DNS failover with health checks
 │   │   │   └── route53-zones/        #   Hosted zones (public/private) with query logging
@@ -188,7 +192,9 @@ aws-terraform-library/
 │   │   │   ├── rds-aurora/           #   Aurora PostgreSQL/MySQL (serverless or provisioned)
 │   │   │   ├── rds-instance/         #   RDS instances with parameter groups
 │   │   │   ├── elasticache-redis/    #   Redis with replication or cluster mode
-│   │   │   └── dynamodb/             #   DynamoDB with autoscaling and global tables
+│   │   │   ├── dynamodb/             #   DynamoDB with autoscaling and global tables
+│   │   │   ├── opensearch-serverless/ #  OpenSearch Serverless collections (vector search)
+│   │   │   └── bedrock-knowledge-base/ # Bedrock Knowledge Base with S3 + OpenSearch
 │   │   ├── load-balancing/
 │   │   │   ├── alb/                  #   Application Load Balancer
 │   │   │   ├── target-group/         #   ALB target group with health checks
@@ -218,7 +224,9 @@ aws-terraform-library/
 │   │   │   ├── backup-vault/         #   AWS Backup vaults with vault lock
 │   │   │   ├── backup-plan/          #   Backup plans with schedules and selections
 │   │   │   ├── security-hub/         #   Security Hub with standards subscriptions
-│   │   │   └── config-rules/         #   AWS Config recorder with managed rules
+│   │   │   ├── config-rules/         #   AWS Config recorder with managed rules
+│   │   │   ├── ssm-parameter/       #   SSM Parameter Store for configuration
+│   │   │   └── cognito/             #   Cognito User Pool + Identity Pool
 │   │   ├── cicd/
 │   │   │   ├── codebuild/            #   Build projects with VPC support
 │   │   │   ├── codepipeline/         #   Multi-stage pipelines
@@ -245,7 +253,8 @@ aws-terraform-library/
 │   ├── backup-stack/                 #   Backup Vault + Plan + Cross-Region
 │   ├── messaging-stack/              #   SNS + SQS + EventBridge
 │   ├── kubernetes-tier/              #   EKS + Node Groups + Fargate + Addons + IRSA
-│   └── ci-cd-stack/                  #   CodeBuild + CodePipeline + CodeDeploy
+│   ├── ci-cd-stack/                  #   CodeBuild + CodePipeline + CodeDeploy
+│   └── ai-agent-stack/              #   Cognito + Lambda + API GW + DynamoDB + S3 + CW
 │
 ├── blueprints/                       # 2 complete architectures
 │   ├── standalone-web-app/           #   Network + Web + Data + Observability + Backup

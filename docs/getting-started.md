@@ -259,7 +259,7 @@ module "network" {
 }
 ```
 
-Available compositions: `network-stack`, `web-tier`, `data-tier`, `security-baseline`, `container-tier`, `serverless-tier`, `backup-stack`, `messaging-stack`, `kubernetes-tier`, `ci-cd-stack`.
+Available compositions: `network-stack`, `web-tier`, `data-tier`, `security-baseline`, `container-tier`, `serverless-tier`, `backup-stack`, `messaging-stack`, `kubernetes-tier`, `ci-cd-stack`, `ai-agent-stack`.
 
 ### Use blueprints for complete architectures
 
@@ -299,7 +299,7 @@ module "app" {
 
 - **[Tier Comparison](tier-comparison.md)** -- Detailed breakdown of what each tier provides
 - **[Architecture](architecture.md)** -- Design principles, diagrams, and module organization
-- **Examples** -- Browse the `examples/` directory for 20 ready-to-use configurations:
+- **Examples** -- Browse the `examples/` directory for 28 ready-to-use configurations:
   - `standalone-standard` -- Production standalone with Standard tier
   - `multi-account-standard` -- Multi-account with AWS Organizations
   - `container-tier` -- ECS Fargate deployment
