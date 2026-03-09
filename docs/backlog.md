@@ -6,7 +6,7 @@
 
 - [ ] **Assessment client** — Analisar infra AWS actual de produção do cliente example, propor gestão via Terraform com módulos da lib, e roadmap de evolução (ASG, backup, WAF, monitoring). Caso real para portfolio. Ver `docs/handoff-wordpress-client.md`
 - [ ] **terraform-docs check** — READMEs são hand-written, padronizar antes de adicionar ao CI
-- [ ] **Terratest para novos módulos** — Testes unitários para ECS, Lambda, DynamoDB
+- [ ] **Terratest para novos módulos** — Testes unitários para ECS, Lambda e outros módulos pagos
 
 ## Média prioridade
 
@@ -70,7 +70,7 @@
 
 ### Testes
 
-- [x] **Setup Terratest** — `tests/` com 5 módulos gratuitos (VPC, SG, S3, IAM Role, SSM Parameter)
+- [x] **Setup Terratest** — `tests/` com 10 módulos gratuitos (VPC, SG, S3, IAM Role, SSM Parameter, IAM Policy, CloudWatch Logs, SNS Topic, SQS Queue, DynamoDB)
 
 ### Features
 
@@ -102,7 +102,7 @@
 ### Module Distribution — HCP Terraform Private Registry (2026-02-22)
 
 - [x] **Org `canani` no HCP Terraform** — VCS conectado
-- [x] **72 módulos publicados** — prefixos de categoria (`module-`, `composition-`, `blueprint-`)
+- [x] **83 entradas publicadas** — prefixos de categoria (`module-`, `composition-`, `blueprint-`)
 - [x] **Auto-versioning via GitHub Actions** — `publish-modules.yml`
 - [x] **Dual-source strategy** — main=local, registry-releases=registry
 - [x] **Phase 4: verificação automática de publicação** — via API
