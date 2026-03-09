@@ -11,7 +11,8 @@
 # -----------------------------------------------------------------------------
 
 module "cognito" {
-  source = "../../modules/regional/security/cognito"
+  source  = "app.terraform.io/canani/module-cognito/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -32,7 +33,8 @@ module "cognito" {
 # -----------------------------------------------------------------------------
 
 module "lambda" {
-  source = "../../modules/regional/compute/lambda"
+  source  = "app.terraform.io/canani/module-lambda/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -69,7 +71,8 @@ module "lambda" {
 # -----------------------------------------------------------------------------
 
 module "api_gateway" {
-  source = "../../modules/regional/compute/api-gateway"
+  source  = "app.terraform.io/canani/module-api-gateway/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -85,7 +88,8 @@ module "api_gateway" {
 # -----------------------------------------------------------------------------
 
 module "dynamodb" {
-  source = "../../modules/regional/data/dynamodb"
+  source  = "app.terraform.io/canani/module-dynamodb/aws"
+  version = "~> 1.0"
   count  = var.create_dynamodb ? 1 : 0
 
   name        = var.name
@@ -104,7 +108,8 @@ module "dynamodb" {
 # -----------------------------------------------------------------------------
 
 module "s3" {
-  source = "../../modules/regional/storage/s3-bucket"
+  source  = "app.terraform.io/canani/module-s3-bucket/aws"
+  version = "~> 1.0"
   count  = var.create_s3 ? 1 : 0
 
   name        = var.name
@@ -119,7 +124,8 @@ module "s3" {
 # -----------------------------------------------------------------------------
 
 module "cloudwatch_logs" {
-  source = "../../modules/regional/observability/cloudwatch-logs"
+  source  = "app.terraform.io/canani/module-cloudwatch-logs/aws"
+  version = "~> 1.0"
 
   name        = "${var.name}-agent"
   environment = var.environment

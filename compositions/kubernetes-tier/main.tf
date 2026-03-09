@@ -9,7 +9,8 @@
 # -----------------------------------------------------------------------------
 
 module "eks_cluster" {
-  source = "../../modules/regional/compute/eks-cluster"
+  source  = "app.terraform.io/canani/module-eks-cluster/aws"
+  version = "~> 1.0"
   count  = local.enabled ? 1 : 0
 
   name        = var.name
@@ -28,7 +29,8 @@ module "eks_cluster" {
 # -----------------------------------------------------------------------------
 
 module "node_group" {
-  source = "../../modules/regional/compute/eks-node-group"
+  source  = "app.terraform.io/canani/module-eks-node-group/aws"
+  version = "~> 1.0"
   count  = local.enabled && local.node_group_count > 0 ? 1 : 0
 
   name        = var.name
@@ -46,7 +48,8 @@ module "node_group" {
 # -----------------------------------------------------------------------------
 
 module "fargate_profile" {
-  source = "../../modules/regional/compute/eks-fargate-profile"
+  source  = "app.terraform.io/canani/module-eks-fargate-profile/aws"
+  version = "~> 1.0"
   count  = local.enabled && local.enable_fargate ? 1 : 0
 
   name        = var.name
@@ -65,7 +68,8 @@ module "fargate_profile" {
 # -----------------------------------------------------------------------------
 
 module "ebs_csi_irsa" {
-  source = "../../modules/global/iam/irsa"
+  source  = "app.terraform.io/canani/module-irsa/aws"
+  version = "~> 1.0"
   count  = local.enabled && local.enable_addons && var.ebs_csi_irsa ? 1 : 0
 
   name        = "${var.name}-ebs-csi"
@@ -88,7 +92,8 @@ module "ebs_csi_irsa" {
 # -----------------------------------------------------------------------------
 
 module "addons" {
-  source = "../../modules/regional/compute/eks-addons"
+  source  = "app.terraform.io/canani/module-eks-addons/aws"
+  version = "~> 1.0"
   count  = local.enabled && local.enable_addons ? 1 : 0
 
   name        = var.name
@@ -106,7 +111,8 @@ module "addons" {
 # -----------------------------------------------------------------------------
 
 module "vpc_endpoints" {
-  source = "../../modules/regional/networking/vpc-endpoints"
+  source  = "app.terraform.io/canani/module-vpc-endpoints/aws"
+  version = "~> 1.0"
   count  = local.enabled && local.enable_vpc_endpoints ? 1 : 0
 
   name        = var.name

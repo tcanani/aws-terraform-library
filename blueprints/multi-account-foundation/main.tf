@@ -13,7 +13,8 @@
 # -----------------------------------------------------------------------------
 
 module "organization" {
-  source = "../../modules/global/account/organization"
+  source  = "app.terraform.io/canani/module-organization/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -30,7 +31,8 @@ module "organization" {
 # -----------------------------------------------------------------------------
 
 module "security_baseline" {
-  source = "../../compositions/security-baseline"
+  source  = "app.terraform.io/canani/composition-security-baseline/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -63,7 +65,8 @@ module "security_baseline" {
 # -----------------------------------------------------------------------------
 
 module "sso_permission_set" {
-  source   = "../../modules/global/iam/sso-permission-set"
+  source  = "app.terraform.io/canani/module-sso-permission-set/aws"
+  version = "~> 1.0"
   for_each = var.enable_sso ? var.sso_permission_sets : {}
 
   name        = "${var.name}-${each.key}"
@@ -87,7 +90,8 @@ module "sso_permission_set" {
 # -----------------------------------------------------------------------------
 
 module "security_hub" {
-  source = "../../modules/regional/security/security-hub"
+  source  = "app.terraform.io/canani/module-security-hub/aws"
+  version = "~> 1.0"
   count  = var.enable_security_hub_aggregation ? 1 : 0
 
   name        = var.name
