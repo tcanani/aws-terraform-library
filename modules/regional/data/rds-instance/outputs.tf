@@ -25,6 +25,11 @@ output "name" {
 # Configuration Summary
 # -----------------------------------------------------------------------------
 
+output "master_user_secret_arn" {
+  description = "Secret ARN for RDS-managed master user password (null if manage_master_user_password is false)"
+  value       = var.manage_master_user_password ? aws_db_instance.this.master_user_secret[0].secret_arn : null
+}
+
 output "config" {
   description = "Resolved configuration for this RDS instance"
   value = {
