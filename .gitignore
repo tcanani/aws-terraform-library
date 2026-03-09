@@ -50,6 +50,7 @@ temp/
 
 # Claude Code
 .claude/
+.claude/settings.local.json
 
 # Entire
 .entire/
