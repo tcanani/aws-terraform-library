@@ -88,7 +88,7 @@ module "codedeploy" {
 
 ## Tier Defaults
 
-| Setting | Free | Starter | Standard | Enterprise |
+| Setting | Basic | Starter | Standard | Enterprise |
 |---------|------|---------|----------|------------|
 | Enabled | No | Yes | Yes | Yes |
 | Deployment Type | IN_PLACE | IN_PLACE | BLUE_GREEN | BLUE_GREEN |
