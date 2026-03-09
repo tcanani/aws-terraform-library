@@ -78,7 +78,7 @@ module "codebuild" {
 
 ## Tier Defaults
 
-| Setting | Free | Starter | Standard | Enterprise |
+| Setting | Basic | Starter | Standard | Enterprise |
 |---------|------|---------|----------|------------|
 | Compute Type | SMALL | SMALL | MEDIUM | LARGE |
 | Build Timeout | 60 min | 60 min | 120 min | 480 min |

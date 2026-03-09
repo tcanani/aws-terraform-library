@@ -80,7 +80,7 @@ module "eks_node_group" {
 
 ## Tier Defaults
 
-| Setting | Free | Starter | Standard | Enterprise |
+| Setting | Basic | Starter | Standard | Enterprise |
 |---------|------|---------|----------|------------|
 | Instance Types | t3.medium | t3.medium | t3.large, m5.large | m5.xlarge, c5.xlarge |
 | Desired Size | 1 | 2 | 2 | 3 |

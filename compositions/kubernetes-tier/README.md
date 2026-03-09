@@ -67,7 +67,7 @@ module "kubernetes" {
 
 ## Tier Defaults
 
-| Setting | Free | Starter | Standard | Enterprise |
+| Setting | Basic | Starter | Standard | Enterprise |
 |---------|------|---------|----------|------------|
 | Enabled | No | Yes | Yes | Yes |
 | Node Groups | 0 | 1 | 1 | 1 |

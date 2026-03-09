@@ -81,7 +81,7 @@ module "cicd" {
 
 ## Tier Defaults
 
-| Setting | Free | Starter | Standard | Enterprise |
+| Setting | Basic | Starter | Standard | Enterprise |
 |---------|------|---------|----------|------------|
 | Enabled | No | Yes | Yes | Yes |
 | CodePipeline | No | Yes | Yes | Yes |
