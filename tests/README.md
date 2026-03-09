@@ -34,6 +34,21 @@ AWS_PROFILE=example go test -v -run TestIAMRole -timeout 10m ./...
 
 # SSM Parameter
 AWS_PROFILE=example go test -v -run TestSSMParameter -timeout 10m ./...
+
+# IAM Policy
+AWS_PROFILE=example go test -v -run TestIAMPolicy -timeout 10m ./...
+
+# CloudWatch Logs
+AWS_PROFILE=example go test -v -run TestCloudWatchLogs -timeout 10m ./...
+
+# SNS Topic
+AWS_PROFILE=example go test -v -run TestSNSTopic -timeout 10m ./...
+
+# SQS Queue
+AWS_PROFILE=example go test -v -run TestSQSQueue -timeout 10m ./...
+
+# DynamoDB
+AWS_PROFILE=example go test -v -run TestDynamoDB -timeout 10m ./...
 ```
 
 ## O que cada teste faz
@@ -45,6 +60,11 @@ AWS_PROFILE=example go test -v -run TestSSMParameter -timeout 10m ./...
 | `TestS3Bucket` | `storage/s3-bucket` | S3 bucket (tier starter, encryption, versioning) | ~Gratuito |
 | `TestIAMRole` | `iam/iam-role` | IAM Role (trust policy Lambda) | Gratuito |
 | `TestSSMParameter` | `security/ssm-parameter` | SSM Parameter (String) | Gratuito |
+| `TestIAMPolicy` | `iam/iam-policy` | IAM Policy (S3 GetObject) | Gratuito |
+| `TestCloudWatchLogs` | `observability/cloudwatch-logs` | CloudWatch Log Group | Gratuito |
+| `TestSNSTopic` | `messaging/sns-topic` | SNS Topic | Gratuito |
+| `TestSQSQueue` | `messaging/sqs-queue` | SQS Queue | Gratuito |
+| `TestDynamoDB` | `data/dynamodb` | DynamoDB Table (on-demand) | Gratuito |
 
 Todos os testes executam o ciclo completo: `init` → `apply` → validar outputs → `destroy`.
 
