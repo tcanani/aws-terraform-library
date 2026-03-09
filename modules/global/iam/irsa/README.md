@@ -93,7 +93,7 @@ module "irsa_admin" {
 
 ## Tier Defaults
 
-| Setting | Free | Starter | Standard | Enterprise |
+| Setting | Basic | Starter | Standard | Enterprise |
 |---------|------|---------|----------|------------|
 | Max Session Duration | 3600s (1h) | 3600s (1h) | 7200s (2h) | 43200s (12h) |
 | Force Detach Policies | Yes | Yes | Yes | No |
