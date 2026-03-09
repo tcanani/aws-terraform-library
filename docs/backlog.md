@@ -4,7 +4,6 @@
 
 ## Alta prioridade
 
-- [ ] **Exemplo WordPress HA** — Criar `examples/wordpress-ha` com dois tiers: starter (EC2 + RDS single) e standard (ASG + RDS Multi-AZ + EFS + CloudFront + WAF). Caso de uso clássico. Ver `docs/handoff-wordpress-concertacao.md`
 - [ ] **Assessment Concertação Amazônia** — Analisar infra AWS actual de produção do cliente Bureau-IT, propor gestão via Terraform com módulos da lib, e roadmap de evolução (ASG, backup, WAF, monitoring). Caso real para portfolio. Ver `docs/handoff-wordpress-concertacao.md`
 - [ ] **terraform-docs check** — READMEs são hand-written, padronizar antes de adicionar ao CI
 - [ ] **Terratest para novos módulos** — Testes unitários para ECS, Lambda, DynamoDB
@@ -14,11 +13,6 @@
 - [ ] **Testes de integração para compositions** — Validar compositions completas
 - [ ] **Testes E2E para blueprints** — Validar blueprints end-to-end
 - [ ] **ec2-asg instance_refresh** — Opção `instance_refresh.triggers` para auto-refresh em LT changes
-- [ ] **bedrock-agentcore-runtime** — Agent runtime serverless (aguardar suporte estável no hashicorp/aws provider)
-- [ ] **bedrock-agentcore-gateway** — MCP endpoint transformation (aguardar estabilização do provider)
-- [ ] **bedrock-agentcore-memory** — Context persistence para agentes (aguardar estabilização do provider)
-
-> Ref Bedrock AgentCore: [Multi-Agent Orchestration with Bedrock AgentCore](https://github.com/aws-solutions-library-samples/guidance-for-multi-agent-orchestration-using-bedrock-agentcore-on-aws)
 
 ## Baixa prioridade
 
@@ -83,6 +77,14 @@
 - [x] **EKS** — eks-cluster + eks-node-group + eks-addons + IRSA — Phase 8
 - [x] **Lambda@Edge para CloudFront**
 - [x] **Step Functions state machine**
+- [x] **Exemplo WordPress HA** — `examples/wordpress-ha` com starter (EC2 + RDS + ALB) e standard (ASG + Multi-AZ RDS + EFS + CloudFront + WAF + Backup)
+
+### Phase 10: Bedrock AgentCore — Módulos
+
+- [x] **`agentcore-runtime`** — Runtime serverless para agentes AI (container/code, MCP/HTTP/A2A, VPC/PUBLIC)
+- [x] **`agentcore-gateway`** — Gateway MCP com targets Lambda/MCP server, auth IAM/JWT, interceptors
+- [x] **`agentcore-memory`** — Persistência de contexto (SEMANTIC/SUMMARIZATION/USER_PREFERENCE/CUSTOM strategies)
+- [x] **`agentcore-stack` (composition)** — Runtime + Memory + Gateway com env vars auto-injectados
 
 ### Phase 9: AI/ML & Identity — Módulos
 

@@ -14,6 +14,7 @@
   "module-eks-addons"                          : { "path": "modules/regional/compute/eks-addons", "tag_prefix": "module-eks-addons-" },
   "module-lambda"                              : { "path": "modules/regional/compute/lambda", "tag_prefix": "module-lambda-" },
   "module-step-functions"                      : { "path": "modules/regional/compute/step-functions", "tag_prefix": "module-step-functions-" },
+  "module-agentcore-runtime"                   : { "path": "modules/regional/compute/agentcore-runtime", "tag_prefix": "module-agentcore-runtime-" },
   "module-api-gateway"                         : { "path": "modules/regional/compute/api-gateway", "tag_prefix": "module-api-gateway-" },
   "module-alb"                                 : { "path": "modules/regional/load-balancing/alb", "tag_prefix": "module-alb-" },
   "module-nlb"                                 : { "path": "modules/regional/load-balancing/nlb", "tag_prefix": "module-nlb-" },
@@ -64,6 +65,8 @@
   "module-ssm-parameter"                       : { "path": "modules/regional/security/ssm-parameter", "tag_prefix": "module-ssm-parameter-" },
   "module-cognito"                             : { "path": "modules/regional/security/cognito", "tag_prefix": "module-cognito-" },
   "module-opensearch-serverless"               : { "path": "modules/regional/data/opensearch-serverless", "tag_prefix": "module-opensearch-serverless-" },
+  "module-agentcore-gateway"                   : { "path": "modules/regional/ai/agentcore-gateway", "tag_prefix": "module-agentcore-gateway-" },
+  "module-agentcore-memory"                    : { "path": "modules/regional/ai/agentcore-memory", "tag_prefix": "module-agentcore-memory-" },
   "module-bedrock-knowledge-base"              : { "path": "modules/regional/data/bedrock-knowledge-base", "tag_prefix": "module-bedrock-knowledge-base-" },
   "composition-network-stack"                  : { "path": "compositions/network-stack", "tag_prefix": "composition-network-stack-" },
   "composition-web-tier"                       : { "path": "compositions/web-tier", "tag_prefix": "composition-web-tier-" },
@@ -76,6 +79,7 @@
   "composition-kubernetes-tier"                : { "path": "compositions/kubernetes-tier", "tag_prefix": "composition-kubernetes-tier-" },
   "composition-ci-cd-stack"                    : { "path": "compositions/ci-cd-stack", "tag_prefix": "composition-ci-cd-stack-" },
   "composition-ai-agent-stack"                 : { "path": "compositions/ai-agent-stack", "tag_prefix": "composition-ai-agent-stack-" },
+  "composition-agentcore-stack"                : { "path": "compositions/agentcore-stack", "tag_prefix": "composition-agentcore-stack-" },
   "blueprint-standalone-web-app"               : { "path": "blueprints/standalone-web-app", "tag_prefix": "blueprint-standalone-web-app-" },
   "blueprint-multi-account-foundation"         : { "path": "blueprints/multi-account-foundation", "tag_prefix": "blueprint-multi-account-foundation-" }
 }
