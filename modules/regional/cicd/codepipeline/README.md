@@ -86,7 +86,7 @@ module "codepipeline" {
 
 ## Tier Defaults
 
-| Setting | Free | Starter | Standard | Enterprise |
+| Setting | Basic | Starter | Standard | Enterprise |
 |---------|------|---------|----------|------------|
 | Enabled | No | Yes | Yes | Yes |
 | Artifact Bucket | Yes | Yes | Yes | Yes |
