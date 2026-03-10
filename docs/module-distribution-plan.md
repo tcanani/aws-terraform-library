@@ -4,7 +4,7 @@
 
 ## Status: Completo (2026-02-22)
 
-Todos os 72 modulos publicados no HCP Terraform private registry com prefixos de categoria (`module-`, `composition-`, `blueprint-`). Auto-versioning via GitHub Actions com verificacao automatica (Phase 4).
+Todos os 83 componentes publicados no HCP Terraform private registry (69 modulos + 12 composicoes + 2 blueprints) com prefixos de categoria (`module-`, `composition-`, `blueprint-`). Auto-versioning via GitHub Actions com verificacao automatica (Phase 4).
 
 ---
 
