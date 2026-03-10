@@ -3,7 +3,7 @@
 [![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.14-7B42BC?logo=terraform&logoColor=white)](https://www.terraform.io)
 [![AWS Provider](https://img.shields.io/badge/AWS_Provider-%3E%3D6.0-FF9900?logo=amazonaws&logoColor=white)](https://registry.terraform.io/providers/hashicorp/aws/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Modules](https://img.shields.io/badge/Modules-69-green)](modules/)
+[![Modules](https://img.shields.io/badge/Modules-72-green)](modules/)
 
 Modular Infrastructure as Code library for AWS with a tier-based configuration system and support for standalone and multi-account deployments.
 
