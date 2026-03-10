@@ -4,7 +4,7 @@
 
 ## Alta prioridade
 
-- [ ] **Assessment client** — Analisar infra AWS actual de produção do cliente example, propor gestão via Terraform com módulos da lib, e roadmap de evolução (ASG, backup, WAF, monitoring). Caso real para portfolio. Ver `docs/handoff-wordpress-client.md`
+- [ ] **Assessment de infra AWS existente** — Analisar infra AWS actual de produção de cliente, propor gestão via Terraform com módulos da lib, e roadmap de evolução (ASG, backup, WAF, monitoring). Caso real para portfolio
 - [ ] **terraform-docs check** — READMEs são hand-written, padronizar antes de adicionar ao CI
 - [ ] **Terratest para novos módulos** — Testes unitários para ECS, Lambda e outros módulos pagos
 
