@@ -2,6 +2,7 @@ package test
 
 import (
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/gruntwork-io/terratest/modules/terraform"
@@ -9,7 +10,6 @@ import (
 
 const (
 	awsRegion  = "us-east-1"
-	awsProfile = "BureauIT"
 	namePrefix = "tflib-test"
 )
 
@@ -20,12 +20,17 @@ func uniqueName(resource string) string {
 
 // defaultTerraformOptions returns base terraform.Options for a test fixture.
 func defaultTerraformOptions(fixturePath string) *terraform.Options {
+	vars := map[string]interface{}{
+		"aws_region": awsRegion,
+	}
+	// Without AWS_PROFILE the provider uses its default credential chain.
+	if profile := os.Getenv("AWS_PROFILE"); profile != "" {
+		vars["aws_profile"] = profile
+	}
+
 	return &terraform.Options{
 		TerraformDir: fixturePath,
-		Vars: map[string]interface{}{
-			"aws_region":  awsRegion,
-			"aws_profile": awsProfile,
-		},
-		NoColor: true,
+		Vars:         vars,
+		NoColor:      true,
 	}
 }
