@@ -78,7 +78,7 @@ module "fargate_profile" {
 
 module "ebs_csi_irsa" {
   source = "../../modules/global/iam/irsa"
-  count  = local.enabled && local.enable_addons && var.ebs_csi_irsa ? 1 : 0
+  count  = local.create_ebs_csi_role ? 1 : 0
 
   name        = "${var.name}-ebs-csi"
   environment = var.environment
@@ -108,10 +108,15 @@ module "addons" {
   tier        = var.tier
 
   cluster_name = module.eks_cluster[0].name
-  addons       = local.addons_with_irsa
+  addons       = local.addons
+
+  service_account_role_arns = local.addon_role_arns
 
   enable_network_policy     = var.enable_network_policy
   enable_pod_identity_agent = var.enable_pod_identity_agent
+
+  # The driver must not start before its role has permissions.
+  depends_on = [module.ebs_csi_irsa]
 
   tags = local.tags
 }
@@ -137,6 +142,7 @@ module "vpc_endpoints" {
   )
 
   gateway_endpoints = ["s3"]
+  route_table_ids   = var.route_table_ids
 
   tags = local.tags
 }

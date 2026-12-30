@@ -106,3 +106,36 @@ run "caller_version_of_the_agent_is_kept" {
     error_message = "Turning the agent on must not replace the version the caller pinned."
   }
 }
+
+run "addon_role_reaches_a_tier_addon" {
+  command = plan
+
+  variables {
+    service_account_role_arns = {
+      aws-ebs-csi-driver = "arn:aws:iam::123456789012:role/ebs"
+    }
+  }
+
+  assert {
+    condition     = aws_eks_addon.this["aws-ebs-csi-driver"].service_account_role_arn == "arn:aws:iam::123456789012:role/ebs"
+    error_message = "The role must reach the addon that the tier installs."
+  }
+}
+
+run "role_set_on_the_addon_wins" {
+  command = plan
+
+  variables {
+    addons = {
+      aws-ebs-csi-driver = { service_account_role_arn = "arn:aws:iam::123456789012:role/own" }
+    }
+    service_account_role_arns = {
+      aws-ebs-csi-driver = "arn:aws:iam::123456789012:role/ebs"
+    }
+  }
+
+  assert {
+    condition     = aws_eks_addon.this["aws-ebs-csi-driver"].service_account_role_arn == "arn:aws:iam::123456789012:role/own"
+    error_message = "A role the caller set on the addon must be kept."
+  }
+}

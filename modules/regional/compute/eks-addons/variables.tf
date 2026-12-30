@@ -57,6 +57,12 @@ variable "addons" {
   default = null
 }
 
+variable "service_account_role_arns" {
+  description = "Map of addon names to IAM role ARNs. Unlike addons, it also works with the tier addons. A role set in addons wins"
+  type        = map(string)
+  default     = {}
+}
+
 variable "kubernetes_version" {
   description = "Kubernetes version for addon compatibility"
   type        = string

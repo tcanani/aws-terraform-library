@@ -33,6 +33,7 @@ output "config" {
     addon_names        = keys(local.addons)
     kubernetes_version = var.kubernetes_version
 
+    service_account_role_arns = { for name, addon in aws_eks_addon.this : name => addon.service_account_role_arn }
     enable_network_policy     = var.enable_network_policy
     enable_pod_identity_agent = var.enable_pod_identity_agent
   }

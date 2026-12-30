@@ -22,7 +22,7 @@ variables {
   subnet_ids  = ["subnet-a", "subnet-b"]
 }
 
-run "defaults_match_the_previous_release" {
+run "opt_in_controls_stay_off" {
   command = plan
 
   assert {
@@ -184,4 +184,73 @@ run "empty_network_list_is_rejected" {
   }
 
   expect_failures = [var.public_access_cidrs]
+}
+
+run "ebs_driver_gets_its_role_from_the_tier" {
+  command = plan
+
+  override_module {
+    target          = module.ebs_csi_irsa
+    override_during = plan
+    outputs = {
+      arn = "arn:aws:iam::123456789012:role/ebs"
+    }
+  }
+
+  assert {
+    condition     = output.config.addon_role_arns["aws-ebs-csi-driver"] == "arn:aws:iam::123456789012:role/ebs"
+    error_message = "Without its role, the EBS CSI driver cannot create volumes."
+  }
+}
+
+run "s3_endpoint_uses_the_given_route_tables" {
+  command = plan
+
+  variables {
+    route_table_ids = ["rtb-a", "rtb-b"]
+  }
+
+  assert {
+    condition     = toset(output.config.gateway_route_table_ids) == toset(["rtb-a", "rtb-b"])
+    error_message = "Without a route table, S3 traffic does not use the endpoint."
+  }
+}
+
+run "custom_addons_can_be_planned_on_a_new_cluster" {
+  command = plan
+
+  variables {
+    addons = {
+      vpc-cni            = {}
+      aws-ebs-csi-driver = {}
+    }
+  }
+
+  assert {
+    condition     = toset(keys(output.config.addon_role_arns)) == toset(["vpc-cni", "aws-ebs-csi-driver"])
+    error_message = "The addon list must be known before the driver role exists."
+  }
+}
+
+run "composition_role_still_replaces_a_custom_driver_role" {
+  command = plan
+
+  override_module {
+    target          = module.ebs_csi_irsa
+    override_during = plan
+    outputs = {
+      arn = "arn:aws:iam::123456789012:role/ebs"
+    }
+  }
+
+  variables {
+    addons = {
+      aws-ebs-csi-driver = { service_account_role_arn = "arn:aws:iam::123456789012:role/own" }
+    }
+  }
+
+  assert {
+    condition     = output.config.addon_role_arns["aws-ebs-csi-driver"] == "arn:aws:iam::123456789012:role/ebs"
+    error_message = "Callers who pass their own addons must see no change. Set ebs_csi_irsa = false to use another role."
+  }
 }
