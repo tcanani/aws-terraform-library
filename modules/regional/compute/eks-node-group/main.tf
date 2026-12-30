@@ -60,6 +60,15 @@ resource "aws_launch_template" "this" {
     }
   }
 
+  dynamic "metadata_options" {
+    for_each = var.require_imdsv2 ? [1] : []
+    content {
+      http_endpoint               = "enabled"
+      http_tokens                 = "required"
+      http_put_response_hop_limit = coalesce(var.imds_hop_limit, 1)
+    }
+  }
+
   tag_specifications {
     resource_type = "instance"
 

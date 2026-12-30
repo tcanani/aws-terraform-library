@@ -115,3 +115,14 @@ jobs:
       - name: Terraform Validate
         run: terraform -chdir=${{ matrix.module }} validate
 
+      - name: Terraform Test
+        env:
+          MODULE: ${{ matrix.module }}
+        run: |
+          # Tests use mocked providers: no AWS account or credentials.
+          if compgen -G "$MODULE/tests/*.tftest.hcl" > /dev/null; then
+            terraform -chdir="$MODULE" test
+          else
+            echo "No tests in $MODULE"
+          fi
+

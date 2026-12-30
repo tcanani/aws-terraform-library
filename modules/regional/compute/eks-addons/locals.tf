@@ -132,7 +132,35 @@ locals {
   # ---------------------------------------------------------------------------
   # Resolved Configuration
   # ---------------------------------------------------------------------------
-  addons = var.addons != null ? var.addons : local.tier_config.addons
+  base_addons = var.addons != null ? var.addons : local.tier_config.addons
+
+  # The caller's own entry wins, so a pinned agent version is kept.
+  requested_addons = merge(
+    var.enable_pod_identity_agent ? {
+      eks-pod-identity-agent = {
+        resolve_conflicts_on_create = "OVERWRITE"
+        resolve_conflicts_on_update = "OVERWRITE"
+        addon_version               = null
+        service_account_role_arn    = null
+        configuration_values        = null
+      }
+    } : {},
+    local.base_addons
+  )
+
+  # Addon settings may be JSON or YAML; yamldecode reads both.
+  network_policy_configuration = var.enable_network_policy ? {
+    vpc-cni = jsonencode(merge(
+      yamldecode(coalesce(try(local.base_addons["vpc-cni"].configuration_values, null), "{}")),
+      { enableNetworkPolicy = "true" }
+    ))
+  } : {}
+
+  addons = {
+    for name, addon in local.requested_addons : name => merge(addon, {
+      configuration_values = lookup(local.network_policy_configuration, name, addon.configuration_values)
+    })
+  }
 
   # ---------------------------------------------------------------------------
   # Naming

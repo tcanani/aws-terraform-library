@@ -12,6 +12,7 @@
   "module-eks-node-group"                      : { "path": "modules/regional/compute/eks-node-group", "tag_prefix": "module-eks-node-group-" },
   "module-eks-fargate-profile"                 : { "path": "modules/regional/compute/eks-fargate-profile", "tag_prefix": "module-eks-fargate-profile-" },
   "module-eks-addons"                          : { "path": "modules/regional/compute/eks-addons", "tag_prefix": "module-eks-addons-" },
+  "module-eks-pod-identity"                    : { "path": "modules/regional/compute/eks-pod-identity", "tag_prefix": "module-eks-pod-identity-" },
   "module-lambda"                              : { "path": "modules/regional/compute/lambda", "tag_prefix": "module-lambda-" },
   "module-step-functions"                      : { "path": "modules/regional/compute/step-functions", "tag_prefix": "module-step-functions-" },
   "module-agentcore-runtime"                   : { "path": "modules/regional/compute/agentcore-runtime", "tag_prefix": "module-agentcore-runtime-" },

@@ -108,6 +108,21 @@ resource "aws_eks_cluster" "this" {
 
   enabled_cluster_log_types = local.enabled_cluster_log_types
 
+  dynamic "upgrade_policy" {
+    for_each = var.support_type != null ? [1] : []
+    content {
+      support_type = var.support_type
+    }
+  }
+
+  dynamic "access_config" {
+    for_each = var.authentication_mode != null ? [1] : []
+    content {
+      authentication_mode                         = var.authentication_mode
+      bootstrap_cluster_creator_admin_permissions = var.bootstrap_cluster_creator_admin_permissions
+    }
+  }
+
   dynamic "encryption_config" {
     for_each = local.enable_secrets_encryption ? [1] : []
     content {
@@ -149,4 +164,34 @@ resource "aws_iam_openid_connect_provider" "this" {
   tags = merge(local.tags, {
     Name = "${local.name_prefix}-eks-oidc"
   })
+}
+
+# -----------------------------------------------------------------------------
+# Access Entries
+# -----------------------------------------------------------------------------
+
+resource "aws_eks_access_entry" "this" {
+  for_each = local.enabled ? var.access_entries : {}
+
+  cluster_name      = aws_eks_cluster.this[0].name
+  principal_arn     = each.value.principal_arn
+  type              = each.value.type
+  kubernetes_groups = each.value.kubernetes_groups
+
+  tags = merge(local.tags, {
+    Name = "${local.cluster_name}-${each.key}"
+  })
+}
+
+resource "aws_eks_access_policy_association" "this" {
+  for_each = local.enabled ? local.access_policy_associations : {}
+
+  cluster_name  = aws_eks_cluster.this[0].name
+  principal_arn = aws_eks_access_entry.this[each.value.entry_key].principal_arn
+  policy_arn    = each.value.policy_arn
+
+  access_scope {
+    type       = each.value.cluster_wide ? "cluster" : "namespace"
+    namespaces = each.value.cluster_wide ? null : each.value.namespaces
+  }
 }

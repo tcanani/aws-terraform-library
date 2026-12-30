@@ -65,6 +65,23 @@ module "kubernetes" {
 }
 ```
 
+## Security Options
+
+All of them are off by default, so existing clusters do not change. A runnable setup is in [`examples/eks-secure`](../../examples/eks-secure).
+
+| Input | Description | Default |
+|-------|-------------|---------|
+| `endpoint_public_access`, `endpoint_private_access` | Where the API server can be reached from | tier default |
+| `public_access_cidrs` | Networks allowed to reach the public endpoint | `["0.0.0.0/0"]` |
+| `support_type` | `STANDARD` or `EXTENDED` version support | not managed |
+| `authentication_mode`, `bootstrap_cluster_creator_admin_permissions`, `access_entries` | Who can enter the cluster. Best set at creation: see the [cluster module](../../modules/regional/compute/eks-cluster) | not managed |
+| `require_imdsv2`, `imds_hop_limit` | Refuse IMDSv1 and keep pods away from the node role. Replaces nodes | `false`, `1` |
+| `enable_network_policy` | Enforce Kubernetes network policies | `false` |
+| `enable_pod_identity_agent` | Install the Pod Identity agent and, with VPC endpoints on, the `eks-auth` endpoint | `false` |
+
+- **Fargate:** pods that match `fargate_selectors` get neither network policies nor Pod Identity. This matters in the enterprise tier, which creates a Fargate profile.
+- **Limited public endpoint:** also set `endpoint_private_access = true` in the starter tier, or the nodes cannot join. The composition refuses the combination.
+
 ## Tier Defaults
 
 | Setting | Basic | Starter | Standard | Enterprise |

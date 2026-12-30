@@ -10,6 +10,7 @@ Manages EKS cluster addons (vpc-cni, coredns, kube-proxy, aws-ebs-csi-driver) wi
 - IRSA (IAM Roles for Service Accounts) support
 - Custom configuration values per addon
 - Conflict resolution on create and update
+- Optional network policy enforcement and Pod Identity agent
 
 ## Usage
 
@@ -61,6 +62,27 @@ module "eks_addons" {
 }
 ```
 
+### Network Policies and Pod Identity
+
+```hcl
+module "eks_addons" {
+  source = "../../modules/regional/compute/eks-addons"
+
+  name        = "myapp"
+  environment = "production"
+  tier        = "standard"
+
+  cluster_name = module.eks.name
+
+  enable_network_policy     = true
+  enable_pod_identity_agent = true
+}
+```
+
+`enable_network_policy` makes the VPC CNI enforce `NetworkPolicy` objects and keeps any other `configuration_values` you set for it. It does not block traffic on its own: add a default-deny policy to each namespace.
+
+Both options cover Linux nodes on EC2 only. On Fargate, [network policies](https://docs.aws.amazon.com/eks/latest/userguide/cni-network-policy.html) are not enforced and [Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html) does not work.
+
 ### Basic Tier (no addons — EKS disabled)
 
 ```hcl
@@ -101,6 +123,8 @@ module "eks_addons" {
 | cluster_name | EKS cluster name | `string` | n/a | yes |
 | tier | Preset tier | `string` | `null` | no |
 | addons | Map of addons to install | `map(object)` | tier default | no |
+| enable_network_policy | Enforce network policies in the VPC CNI. Requires the `vpc-cni` addon | `bool` | `false` | no |
+| enable_pod_identity_agent | Install the EKS Pod Identity agent | `bool` | `false` | no |
 | kubernetes_version | Kubernetes version | `string` | `null` | no |
 | tags | Additional tags | `map(string)` | `{}` | no |
 
