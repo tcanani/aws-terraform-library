@@ -64,6 +64,27 @@ variable "kubernetes_version" {
 }
 
 # -----------------------------------------------------------------------------
+# Security Configuration
+# -----------------------------------------------------------------------------
+
+variable "enable_network_policy" {
+  description = "Whether the VPC CNI enforces Kubernetes network policies. Requires the vpc-cni addon"
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enable_network_policy || contains(keys(local.base_addons), "vpc-cni")
+    error_message = "enable_network_policy requires the vpc-cni addon, which is not in the addon list"
+  }
+}
+
+variable "enable_pod_identity_agent" {
+  description = "Whether to install the EKS Pod Identity agent along with the other addons"
+  type        = bool
+  default     = false
+}
+
+# -----------------------------------------------------------------------------
 # Tags
 # -----------------------------------------------------------------------------
 

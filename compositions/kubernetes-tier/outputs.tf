@@ -24,6 +24,16 @@ output "cluster_name" {
 output "cluster_endpoint" {
   description = "EKS cluster API server endpoint"
   value       = local.enabled ? module.eks_cluster[0].endpoint : null
+
+  precondition {
+    condition     = !local.enabled || (module.eks_cluster[0].config.endpoint_public_access || module.eks_cluster[0].config.endpoint_private_access)
+    error_message = "The cluster needs a public or a private API endpoint."
+  }
+
+  precondition {
+    condition     = !local.enabled || (module.eks_cluster[0].config.endpoint_private_access || !module.eks_cluster[0].config.endpoint_public_access || contains(var.public_access_cidrs, "0.0.0.0/0"))
+    error_message = "Limiting public_access_cidrs cuts the nodes off from the API unless endpoint_private_access is true."
+  }
 }
 
 output "cluster_certificate_authority" {
@@ -83,5 +93,12 @@ output "config" {
     enable_vpc_endpoints = local.enable_vpc_endpoints
     ebs_csi_irsa         = var.ebs_csi_irsa
     kubernetes_version   = var.kubernetes_version
+
+    cluster                   = local.enabled ? module.eks_cluster[0].config : null
+    require_imdsv2            = local.enabled && local.node_group_count > 0 ? module.node_group[0].config.require_imdsv2 : false
+    imds_hop_limit            = local.enabled && local.node_group_count > 0 ? module.node_group[0].config.imds_hop_limit : null
+    enable_network_policy     = local.enabled && local.enable_addons ? module.addons[0].config.enable_network_policy : false
+    enable_pod_identity_agent = local.enabled && local.enable_addons ? module.addons[0].config.enable_pod_identity_agent : false
+    interface_endpoints       = local.enabled && local.enable_vpc_endpoints ? keys(module.vpc_endpoints[0].config.interface_endpoint_ids) : []
   }
 }

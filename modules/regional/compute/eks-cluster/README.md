@@ -10,6 +10,7 @@ Creates an Amazon EKS cluster with IAM roles, OIDC provider for IRSA, control pl
 - Control plane logging to CloudWatch
 - Envelope encryption for Kubernetes secrets via KMS
 - Configurable public/private API endpoint access
+- Version support policy, authentication mode and access entries (opt-in)
 - Tier-based defaults from basic to enterprise
 
 ## Usage
@@ -65,6 +66,48 @@ module "eks_cluster" {
 }
 ```
 
+### Access Control
+
+```hcl
+module "eks_cluster" {
+  source = "../../modules/regional/compute/eks-cluster"
+
+  name        = "myapp"
+  environment = "production"
+  tier        = "enterprise"
+
+  subnet_ids         = module.vpc.private_subnet_ids
+  kubernetes_version = "1.36"
+  support_type       = "STANDARD"
+
+  authentication_mode                         = "API"
+  bootstrap_cluster_creator_admin_permissions = false
+
+  access_entries = {
+    platform = {
+      principal_arn = "arn:aws:iam::123456789012:role/platform"
+      policy_associations = {
+        admin = {
+          policy_arn   = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+          cluster_wide = true
+        }
+      }
+    }
+    developers = {
+      principal_arn = "arn:aws:iam::123456789012:role/developers"
+      policy_associations = {
+        view = {
+          policy_arn = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy"
+          namespaces = ["myapp"]
+        }
+      }
+    }
+  }
+}
+```
+
+> **Existing clusters:** set the authentication options when you create the cluster. Changing them later can make Terraform plan a cluster replacement, so read the plan before you apply. With `bootstrap_cluster_creator_admin_permissions = false`, add at least one administrator to `access_entries`, or nobody will be able to manage the cluster. If you keep the creator as administrator, do not list that same identity in `access_entries`: AWS already creates its entry.
+
 ## Tier Defaults
 
 | Setting | Basic | Starter | Standard | Enterprise |
@@ -102,6 +145,10 @@ module "eks_cluster" {
 | enable_secrets_encryption | Enable secrets encryption | `bool` | tier default | no |
 | kms_key_arn | KMS key ARN for encryption | `string` | auto-created | no |
 | enable_oidc | Create OIDC provider for IRSA | `bool` | tier default | no |
+| support_type | Version support policy: `STANDARD` or `EXTENDED` | `string` | not managed | no |
+| authentication_mode | `API`, `API_AND_CONFIG_MAP` or `CONFIG_MAP` | `string` | not managed | no |
+| bootstrap_cluster_creator_admin_permissions | Make the cluster creator an administrator. Requires `authentication_mode` | `bool` | not managed | no |
+| access_entries | IAM principals allowed into the cluster. Requires an API authentication mode | `map(object)` | `{}` | no |
 | log_retention_days | CloudWatch log retention | `number` | `30` | no |
 | tags | Additional tags | `map(string)` | `{}` | no |
 

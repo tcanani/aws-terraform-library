@@ -20,6 +20,15 @@ module "eks_cluster" {
   subnet_ids         = var.subnet_ids
   security_group_ids = var.security_group_ids
 
+  endpoint_public_access  = var.endpoint_public_access
+  endpoint_private_access = var.endpoint_private_access
+  public_access_cidrs     = var.public_access_cidrs
+
+  support_type                                = var.support_type
+  authentication_mode                         = var.authentication_mode
+  bootstrap_cluster_creator_admin_permissions = var.bootstrap_cluster_creator_admin_permissions
+  access_entries                              = var.access_entries
+
   tags = local.tags
 }
 
@@ -37,6 +46,9 @@ module "node_group" {
 
   cluster_name = module.eks_cluster[0].name
   subnet_ids   = var.subnet_ids
+
+  require_imdsv2 = var.require_imdsv2
+  imds_hop_limit = var.imds_hop_limit
 
   tags = local.tags
 }
@@ -98,6 +110,9 @@ module "addons" {
   cluster_name = module.eks_cluster[0].name
   addons       = local.addons_with_irsa
 
+  enable_network_policy     = var.enable_network_policy
+  enable_pod_identity_agent = var.enable_pod_identity_agent
+
   tags = local.tags
 }
 
@@ -116,12 +131,10 @@ module "vpc_endpoints" {
   vpc_id     = var.vpc_id
   subnet_ids = local.endpoint_subnet_ids
 
-  interface_endpoints = [
-    "ecr.api",
-    "ecr.dkr",
-    "logs",
-    "sts",
-  ]
+  interface_endpoints = concat(
+    ["ecr.api", "ecr.dkr", "logs", "sts"],
+    var.enable_pod_identity_agent ? ["eks-auth"] : []
+  )
 
   gateway_endpoints = ["s3"]
 

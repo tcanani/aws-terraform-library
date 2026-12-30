@@ -11,6 +11,7 @@ Creates an EKS managed node group with IAM roles, launch template, and configura
 - Kubernetes labels and taints
 - Optional SSH access with security group restrictions
 - Configurable update strategy
+- Optional IMDSv2 enforcement
 
 ## Usage
 
@@ -78,6 +79,25 @@ module "eks_node_group" {
 }
 ```
 
+### IMDSv2 Only
+
+```hcl
+module "eks_node_group" {
+  source = "../../modules/regional/compute/eks-node-group"
+
+  name        = "myapp"
+  environment = "production"
+  tier        = "standard"
+
+  cluster_name = module.eks.name
+  subnet_ids   = module.vpc.private_subnet_ids
+
+  require_imdsv2 = true
+}
+```
+
+Metadata responses travel one network hop by default, so pods cannot use the node's IAM role. Pods on the host network still can. Set `imds_hop_limit = 2` only for workloads that need instance metadata. Turning this on replaces the running nodes.
+
 ## Tier Defaults
 
 | Setting | Basic | Starter | Standard | Enterprise |
@@ -118,6 +138,8 @@ module "eks_node_group" {
 | kubernetes_taints | Node taints | `list(object)` | `[]` | no |
 | ssh_key_name | EC2 key pair name | `string` | `null` | no |
 | source_security_group_ids | SGs for SSH access | `list(string)` | `[]` | no |
+| require_imdsv2 | Refuse IMDSv1 on the nodes | `bool` | `false` | no |
+| imds_hop_limit | Metadata response hop limit. Requires `require_imdsv2` | `number` | `1` | no |
 | max_unavailable | Max unavailable during update | `number` | `1` | no |
 | tags | Additional tags | `map(string)` | `{}` | no |
 

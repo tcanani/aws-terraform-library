@@ -32,5 +32,8 @@ output "config" {
     addon_count        = length(local.addons)
     addon_names        = keys(local.addons)
     kubernetes_version = var.kubernetes_version
+
+    enable_network_policy     = var.enable_network_policy
+    enable_pod_identity_agent = var.enable_pod_identity_agent
   }
 }

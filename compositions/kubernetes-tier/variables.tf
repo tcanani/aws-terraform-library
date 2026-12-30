@@ -69,11 +69,91 @@ variable "security_group_ids" {
 }
 
 # -----------------------------------------------------------------------------
+# API Endpoint Access
+# -----------------------------------------------------------------------------
+
+variable "endpoint_public_access" {
+  description = "Whether the EKS API server endpoint is publicly accessible (overrides tier default)"
+  type        = bool
+  default     = null
+}
+
+variable "endpoint_private_access" {
+  description = "Whether the EKS API server endpoint is accessible from within the VPC (overrides tier default)"
+  type        = bool
+  default     = null
+}
+
+variable "public_access_cidrs" {
+  description = "List of CIDR blocks that can access the EKS public API server endpoint"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+
+  validation {
+    condition     = length(var.public_access_cidrs) > 0
+    error_message = "public_access_cidrs cannot be empty, because AWS reads that as 0.0.0.0/0. Use endpoint_public_access = false to close the endpoint"
+  }
+}
+
+# -----------------------------------------------------------------------------
+# Upgrade Policy
+# -----------------------------------------------------------------------------
+
+variable "support_type" {
+  description = "Kubernetes version support policy: STANDARD (upgraded when standard support ends) or EXTENDED (kept, at extra cost). STANDARD needs a kubernetes_version still in standard support. When null, the setting is not managed"
+  type        = string
+  default     = null
+}
+
+# -----------------------------------------------------------------------------
+# Cluster Access
+# -----------------------------------------------------------------------------
+
+variable "authentication_mode" {
+  description = "Cluster authentication mode: API, API_AND_CONFIG_MAP or CONFIG_MAP. When null, the setting is not managed"
+  type        = string
+  default     = null
+}
+
+variable "bootstrap_cluster_creator_admin_permissions" {
+  description = "Whether the identity that creates the cluster becomes its administrator. Only applies at creation and requires authentication_mode"
+  type        = bool
+  default     = null
+}
+
+variable "access_entries" {
+  description = "Map of IAM principals allowed into the cluster. Each policy needs either namespaces or cluster_wide = true. Requires authentication_mode API or API_AND_CONFIG_MAP"
+  type = map(object({
+    principal_arn     = string
+    type              = optional(string, "STANDARD")
+    kubernetes_groups = optional(list(string))
+    policy_associations = optional(map(object({
+      policy_arn   = string
+      namespaces   = optional(list(string), [])
+      cluster_wide = optional(bool, false)
+    })), {})
+  }))
+  default = {}
+}
+
+# -----------------------------------------------------------------------------
 # Node Group Configuration
 # -----------------------------------------------------------------------------
 
 variable "node_group_count" {
   description = "Number of node groups to create (overrides tier default)"
+  type        = number
+  default     = null
+}
+
+variable "require_imdsv2" {
+  description = "Whether to refuse IMDSv1 on the nodes. Changing it replaces running nodes"
+  type        = bool
+  default     = false
+}
+
+variable "imds_hop_limit" {
+  description = "Network hops allowed for instance metadata responses (defaults to 1). Requires require_imdsv2"
   type        = number
   default     = null
 }
@@ -123,6 +203,28 @@ variable "ebs_csi_irsa" {
   description = "Create IRSA role for the ebs-csi-driver addon"
   type        = bool
   default     = true
+}
+
+variable "enable_network_policy" {
+  description = "Whether the VPC CNI enforces Kubernetes network policies. Requires the vpc-cni addon"
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enable_network_policy || !local.enabled || local.enable_addons
+    error_message = "enable_network_policy requires enable_addons, because the vpc-cni addon enforces it"
+  }
+}
+
+variable "enable_pod_identity_agent" {
+  description = "Whether to install the EKS Pod Identity agent, plus its VPC endpoint when endpoints are enabled"
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enable_pod_identity_agent || !local.enabled || local.enable_addons
+    error_message = "enable_pod_identity_agent requires enable_addons, because the agent is an addon"
+  }
 }
 
 # -----------------------------------------------------------------------------
