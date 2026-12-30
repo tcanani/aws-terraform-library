@@ -243,6 +243,12 @@ variable "endpoint_subnet_ids" {
   default     = null
 }
 
+variable "route_table_ids" {
+  description = "Route tables of the private subnets. Without them, S3 traffic does not use the gateway endpoint"
+  type        = list(string)
+  default     = []
+}
+
 # -----------------------------------------------------------------------------
 # Tags
 # -----------------------------------------------------------------------------

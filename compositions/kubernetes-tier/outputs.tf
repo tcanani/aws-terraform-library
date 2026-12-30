@@ -97,6 +97,8 @@ output "config" {
     cluster                   = local.enabled ? module.eks_cluster[0].config : null
     require_imdsv2            = local.enabled && local.node_group_count > 0 ? module.node_group[0].config.require_imdsv2 : false
     imds_hop_limit            = local.enabled && local.node_group_count > 0 ? module.node_group[0].config.imds_hop_limit : null
+    addon_role_arns           = local.enabled && local.enable_addons ? module.addons[0].config.service_account_role_arns : {}
+    gateway_route_table_ids   = local.enabled && local.enable_vpc_endpoints ? module.vpc_endpoints[0].config.gateway_route_table_ids : []
     enable_network_policy     = local.enabled && local.enable_addons ? module.addons[0].config.enable_network_policy : false
     enable_pod_identity_agent = local.enabled && local.enable_addons ? module.addons[0].config.enable_pod_identity_agent : false
     interface_endpoints       = local.enabled && local.enable_vpc_endpoints ? keys(module.vpc_endpoints[0].config.interface_endpoint_ids) : []

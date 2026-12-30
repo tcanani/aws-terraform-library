@@ -123,6 +123,7 @@ module "eks_addons" {
 | cluster_name | EKS cluster name | `string` | n/a | yes |
 | tier | Preset tier | `string` | `null` | no |
 | addons | Map of addons to install | `map(object)` | tier default | no |
+| service_account_role_arns | IAM role per addon name. Also works with the tier addons; a role set in `addons` wins | `map(string)` | `{}` | no |
 | enable_network_policy | Enforce network policies in the VPC CNI. Requires the `vpc-cni` addon | `bool` | `false` | no |
 | enable_pod_identity_agent | Install the EKS Pod Identity agent | `bool` | `false` | no |
 | kubernetes_version | Kubernetes version | `string` | `null` | no |

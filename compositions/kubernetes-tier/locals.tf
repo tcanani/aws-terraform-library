@@ -53,19 +53,21 @@ locals {
   endpoint_subnet_ids = coalesce(var.endpoint_subnet_ids, var.subnet_ids)
 
   # ---------------------------------------------------------------------------
-  # IRSA Addon Merging
+  # EBS CSI Driver Role
   # ---------------------------------------------------------------------------
-  # When IRSA is created for ebs-csi-driver, merge the role ARN into addons
-  ebs_csi_irsa_arn = local.enabled && local.enable_addons && var.ebs_csi_irsa ? module.ebs_csi_irsa[0].arn : null
+  # Decided from inputs only, so the addon list is known before the role exists.
+  create_ebs_csi_role = local.enabled && local.enable_addons && var.ebs_csi_irsa
 
-  addons_with_irsa = local.ebs_csi_irsa_arn != null && var.addons != null ? merge(
-    var.addons,
-    contains(keys(var.addons), "aws-ebs-csi-driver") ? {
-      aws-ebs-csi-driver = merge(var.addons["aws-ebs-csi-driver"], {
-        service_account_role_arn = local.ebs_csi_irsa_arn
-      })
-    } : {}
-  ) : var.addons
+  addon_role_arns = local.create_ebs_csi_role ? {
+    aws-ebs-csi-driver = module.ebs_csi_irsa[0].arn
+  } : {}
+
+  # The role created here replaces one set on the driver in var.addons.
+  addons = var.addons == null ? null : {
+    for name, addon in var.addons : name => merge(addon, {
+      service_account_role_arn = local.create_ebs_csi_role && name == "aws-ebs-csi-driver" ? null : addon.service_account_role_arn
+    })
+  }
 
   # ---------------------------------------------------------------------------
   # Tags

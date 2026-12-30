@@ -82,6 +82,12 @@ All of them are off by default, so existing clusters do not change. A runnable s
 - **Fargate:** pods that match `fargate_selectors` get neither network policies nor Pod Identity. This matters in the enterprise tier, which creates a Fargate profile.
 - **Limited public endpoint:** also set `endpoint_private_access = true` in the starter tier, or the nodes cannot join. The composition refuses the combination.
 
+## Storage and S3 Traffic
+
+- **EBS CSI driver:** where the driver is installed (standard and enterprise tiers, or listed in `addons`), it uses the IAM role created here. Set `ebs_csi_irsa = false` to bring your own role through `addons`, or in the starter tier, which does not install the driver.
+- **If you already gave the driver another identity** (Pod Identity, a ServiceAccount annotation or the node role), check it before you upgrade: the role created here takes over. It has only `AmazonEBSCSIDriverPolicy`, so volumes encrypted with your own KMS key need extra permissions.
+- **S3 endpoint:** in the tiers with VPC endpoints, pass `route_table_ids = module.network.private_route_table_ids` so that S3 traffic from the private subnets uses the gateway endpoint instead of the NAT gateway. On a running cluster this interrupts open S3 connections, and bucket policies that allow the NAT address stop matching.
+
 ## Tier Defaults
 
 | Setting | Basic | Starter | Standard | Enterprise |
