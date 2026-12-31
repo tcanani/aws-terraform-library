@@ -24,7 +24,6 @@ module "asg" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.private_subnet_ids
   security_group_ids = [module.app_sg.id]
 
@@ -48,7 +47,6 @@ module "asg" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.private_subnet_ids
   security_group_ids = [module.app_sg.id]
 
@@ -69,7 +67,6 @@ module "asg" {
   environment = "production"
   tier        = "enterprise"  # Enables spot by default
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.private_subnet_ids
   security_group_ids = [module.app_sg.id]
 
@@ -91,7 +88,6 @@ module "asg" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.private_subnet_ids
   security_group_ids = [module.app_sg.id]
 
@@ -116,7 +112,6 @@ module "asg" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.private_subnet_ids
   security_group_ids = [module.app_sg.id]
 
@@ -191,7 +186,6 @@ aws ssm start-session --target i-1234567890abcdef0
 | name | Name prefix for all resources | `string` | n/a | yes |
 | security_group_ids | List of security group IDs for instances | `list(string)` | n/a | yes |
 | subnet_ids | List of subnet IDs for ASG (typically private subnets) | `list(string)` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
 | ami_id | AMI ID for instances (uses latest Amazon Linux 2023 if not specified) | `string` | `null` | no |
 | cpu_target_value | Target CPU utilization percentage for scaling | `number` | `null` | no |
 | create_iam_role | Create IAM role and instance profile | `bool` | `true` | no |

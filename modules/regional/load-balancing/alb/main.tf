@@ -7,7 +7,7 @@
 # -----------------------------------------------------------------------------
 
 resource "aws_lb" "this" {
-  name               = local.alb_name_truncated
+  name               = local.alb_name_short
   internal           = var.internal
   load_balancer_type = "application"
   security_groups    = var.security_group_ids

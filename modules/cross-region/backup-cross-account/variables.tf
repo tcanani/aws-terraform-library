@@ -26,16 +26,6 @@ variable "source_vault_name" {
   type        = string
 }
 
-variable "source_account_id" {
-  description = "AWS account ID that owns the source backup vault"
-  type        = string
-
-  validation {
-    condition     = can(regex("^[0-9]{12}$", var.source_account_id))
-    error_message = "source_account_id must be a valid 12-digit AWS account ID"
-  }
-}
-
 # -----------------------------------------------------------------------------
 # Tier Configuration
 # -----------------------------------------------------------------------------
@@ -83,14 +73,14 @@ variable "destination_kms_key_arn" {
 # Cross-Account Access
 # -----------------------------------------------------------------------------
 
-variable "destination_account_ids" {
-  description = "List of AWS account IDs allowed to copy backups to this vault"
+variable "additional_source_account_ids" {
+  description = "Other AWS account IDs allowed to copy backups to the destination vault"
   type        = list(string)
   default     = []
 
   validation {
-    condition     = alltrue([for id in var.destination_account_ids : can(regex("^[0-9]{12}$", id))])
-    error_message = "All destination_account_ids must be valid 12-digit AWS account IDs"
+    condition     = alltrue([for id in var.additional_source_account_ids : can(regex("^[0-9]{12}$", id))])
+    error_message = "All additional_source_account_ids must be valid 12-digit AWS account IDs"
   }
 }
 
@@ -102,6 +92,12 @@ variable "schedule" {
   description = "Backup schedule in AWS cron or rate expression"
   type        = string
   default     = "cron(0 5 * * ? *)"
+}
+
+variable "source_delete_after_days" {
+  description = "Number of days after creation to delete the backup in the source vault"
+  type        = number
+  default     = 7
 }
 
 variable "destination_delete_after_days" {

@@ -93,6 +93,10 @@ module "codepipeline" {
 | Pipeline Type | V2 | V2 | V2 | V2 |
 | Execution Mode | QUEUED | QUEUED | QUEUED | QUEUED |
 
+## Permissions
+
+The role reaches only what the stages name: the CodeBuild projects, CodeDeploy applications, ECS services, Lambda functions and approval topics in the `configuration` of each action. Set `passable_role_arns` to the task and execution roles of your ECS services, or the pipeline may pass any role of the account to ECS.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 

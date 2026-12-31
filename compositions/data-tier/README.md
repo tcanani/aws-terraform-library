@@ -20,7 +20,6 @@ module "data" {
   environment = "dev"
   tier        = "starter"
 
-  vpc_id                     = module.network.vpc_id
   data_subnet_ids            = module.network.data_subnet_ids
   database_security_group_id = module.network.database_security_group_id
   cache_security_group_id    = module.network.cache_security_group_id
@@ -37,7 +36,6 @@ module "data" {
   environment = "staging"
   tier        = "standard"
 
-  vpc_id                     = module.network.vpc_id
   data_subnet_ids            = module.network.data_subnet_ids
   database_security_group_id = module.network.database_security_group_id
   cache_security_group_id    = module.network.cache_security_group_id
@@ -56,7 +54,6 @@ module "data" {
   environment = "production"
   tier        = "enterprise"
 
-  vpc_id                     = module.network.vpc_id
   data_subnet_ids            = module.network.data_subnet_ids
   database_security_group_id = module.network.database_security_group_id
   cache_security_group_id    = module.network.cache_security_group_id
@@ -78,7 +75,6 @@ module "data" {
   environment = "dev"
   tier        = "starter"
 
-  vpc_id                     = module.network.vpc_id
   data_subnet_ids            = module.network.data_subnet_ids
   database_security_group_id = module.network.database_security_group_id
 
@@ -140,7 +136,6 @@ module "data" {
 | database_security_group_id | Security group ID for database | `string` | n/a | yes |
 | environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | name | Name prefix for all resources | `string` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
 | cache_cluster_mode | Enable cache cluster mode (overrides tier default) | `bool` | `null` | no |
 | cache_kms_key_id | KMS key ID for cache encryption | `string` | `null` | no |
 | cache_node_type | Cache node type (overrides tier default) | `string` | `null` | no |

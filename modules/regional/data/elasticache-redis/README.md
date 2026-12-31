@@ -22,7 +22,6 @@ module "redis" {
   environment = "dev"
   tier        = "starter"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.cache_sg.id]
 }
@@ -38,7 +37,6 @@ module "redis" {
   environment = "staging"
   tier        = "standard"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.cache_sg.id]
 
@@ -57,7 +55,6 @@ module "redis" {
   environment = "production"
   tier        = "enterprise"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.cache_sg.id]
 
@@ -81,7 +78,6 @@ module "redis" {
   environment = "production"
   # tier = null (default) for custom configuration
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.cache_sg.id]
 
@@ -135,7 +131,6 @@ module "redis" {
 | name | Name prefix for all resources | `string` | n/a | yes |
 | security_group_ids | List of security group IDs | `list(string)` | n/a | yes |
 | subnet_ids | List of subnet IDs for the subnet group (typically data subnets) | `list(string)` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
 | at_rest_encryption_enabled | Enable encryption at rest | `bool` | `true` | no |
 | auth_token | Auth token for Redis AUTH (generated if transit encryption enabled and not provided) | `string` | `null` | no |
 | automatic_failover_enabled | Enable automatic failover (requires multi-node) | `bool` | `null` | no |

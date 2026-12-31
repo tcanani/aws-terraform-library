@@ -80,7 +80,6 @@ module "nat" {
   environment = var.environment
   tier        = var.tier
 
-  vpc_id                  = module.vpc.id
   public_subnet_ids       = module.vpc.public_subnet_ids
   private_route_table_ids = module.vpc.private_route_table_ids
 
@@ -230,7 +229,6 @@ module "asg" {
   environment = var.environment
   tier        = var.tier
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.private_subnet_ids
   security_group_ids = [module.app_sg.id]
 

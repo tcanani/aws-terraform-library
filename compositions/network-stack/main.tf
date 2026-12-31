@@ -38,7 +38,6 @@ module "nat" {
   environment = var.environment
   tier        = var.tier
 
-  vpc_id            = module.vpc.id
   public_subnet_ids = module.vpc.public_subnet_ids
 
   strategy = local.nat_strategy

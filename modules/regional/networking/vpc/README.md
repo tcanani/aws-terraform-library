@@ -103,7 +103,6 @@ module "nat" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id            = module.vpc.id
   public_subnet_ids = module.vpc.public_subnet_ids
   private_route_table_ids = module.vpc.private_route_table_ids
 }

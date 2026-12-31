@@ -116,7 +116,6 @@ module "nat" {
   environment = var.environment
   tier        = local.tier
 
-  vpc_id                  = module.vpc.id
   public_subnet_ids       = module.vpc.public_subnet_ids
   private_route_table_ids = module.vpc.config.private_route_table_ids
 

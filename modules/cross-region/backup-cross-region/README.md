@@ -110,7 +110,6 @@ Use the provider of the source region. `destination_region` places the destinati
 
 | Setting | Starter | Standard | Enterprise |
 |---------|---------|----------|------------|
-| Enabled | No | No | Yes |
 | Destination Delete After | 7 days | 30 days | 90 days |
 | Destination Cold Storage After | n/a | n/a | n/a |
 

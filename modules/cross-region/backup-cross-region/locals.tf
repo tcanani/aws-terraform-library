@@ -8,29 +8,24 @@ locals {
   # ---------------------------------------------------------------------------
   tier_defaults = {
     basic = {
-      enabled                             = false
       destination_delete_after_days       = 1
       destination_cold_storage_after_days = null
     }
     starter = {
-      enabled                             = false
       destination_delete_after_days       = 7
       destination_cold_storage_after_days = null
     }
     standard = {
-      enabled                             = false
       destination_delete_after_days       = 30
       destination_cold_storage_after_days = null
     }
     enterprise = {
-      enabled                             = true
       destination_delete_after_days       = 90
       destination_cold_storage_after_days = null
     }
   }
 
   defaults = {
-    enabled                             = true
     destination_delete_after_days       = 7
     destination_cold_storage_after_days = null
   }

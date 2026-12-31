@@ -28,7 +28,6 @@ mock_provider "aws" {
 variables {
   name               = "app"
   environment        = "dev"
-  vpc_id             = "vpc-0123456789abcdef0"
   subnet_ids         = ["subnet-a", "subnet-b"]
   security_group_ids = ["sg-0123456789abcdef0"]
 }

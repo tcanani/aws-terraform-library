@@ -113,7 +113,6 @@ module "database" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.db_sg.id]
   database_name      = "myapp"

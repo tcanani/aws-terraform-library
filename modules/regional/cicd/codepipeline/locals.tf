@@ -3,6 +3,8 @@
 # =============================================================================
 
 data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
 locals {
   # ---------------------------------------------------------------------------
   # Tier Defaults
@@ -36,6 +38,19 @@ locals {
 
   defaults    = local.tier_defaults.starter
   tier_config = var.tier != null ? local.tier_defaults[var.tier] : local.defaults
+
+  # ---------------------------------------------------------------------------
+  # Targets of the stages, for the permissions of the role
+  # ---------------------------------------------------------------------------
+  region_account = "${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}"
+  actions        = flatten([for stage in var.stages : stage.actions])
+
+  codebuild_projects      = distinct([for a in local.actions : a.configuration.ProjectName if a.provider == "CodeBuild"])
+  codedeploy_applications = distinct([for a in local.actions : a.configuration.ApplicationName if contains(["CodeDeploy", "CodeDeployToECS"], a.provider)])
+  ecs_services            = distinct([for a in local.actions : "${a.configuration.ClusterName}/${a.configuration.ServiceName}" if a.provider == "ECS"])
+  deploys_to_ecs          = anytrue([for a in local.actions : contains(["ECS", "CodeDeployToECS"], a.provider)])
+  lambda_functions        = distinct([for a in local.actions : a.configuration.FunctionName if a.provider == "Lambda"])
+  approval_topics         = distinct([for a in local.actions : a.configuration.NotificationArn if a.category == "Approval" && contains(keys(a.configuration), "NotificationArn")])
 
   # ---------------------------------------------------------------------------
   # Resolved Configuration

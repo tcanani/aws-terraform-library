@@ -27,7 +27,6 @@ module "aurora" {
   environment = "production"
   tier        = "starter"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.db_sg.id]
 }
@@ -43,7 +42,6 @@ module "aurora" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.db_sg.id]
 
@@ -63,7 +61,6 @@ module "aurora" {
   environment = "production"
   tier        = "enterprise"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.db_sg.id]
 
@@ -88,7 +85,6 @@ module "aurora_mysql" {
 
   engine = "aurora-mysql"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.db_sg.id]
 }
@@ -104,7 +100,6 @@ module "aurora" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.db_sg.id]
 
@@ -185,7 +180,6 @@ aws rds generate-db-auth-token \
 | name | Name prefix for all resources | `string` | n/a | yes |
 | security_group_ids | List of security group IDs for the cluster | `list(string)` | n/a | yes |
 | subnet_ids | List of subnet IDs for the DB subnet group (typically data subnets) | `list(string)` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
 | availability_zones | List of availability zones (auto-selected if not specified) | `list(string)` | `null` | no |
 | backup_retention_period | Backup retention period in days (overrides tier default) | `number` | `null` | no |
 | cluster_parameters | List of cluster parameter overrides | <pre>list(object({<br/>    name         = string<br/>    value        = string<br/>    apply_method = optional(string, "immediate")<br/>  }))</pre> | `[]` | no |

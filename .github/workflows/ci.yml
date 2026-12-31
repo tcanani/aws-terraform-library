@@ -199,7 +199,14 @@ jobs:
       - name: Terraform Validate
         env:
           MODULE: ${{ matrix.module }}
-        run: terraform -chdir="$MODULE" validate
+        run: |
+          # Terraform cannot validate on its own a module that takes more than one
+          # provider configuration. Its tests, in the next step, do it.
+          if grep -q configuration_aliases "$MODULE/versions.tf"; then
+            compgen -G "$MODULE/tests/*.tftest.hcl" > /dev/null || { echo "::error::$MODULE needs tests"; exit 1; }
+            exit 0
+          fi
+          terraform -chdir="$MODULE" validate
 
       - name: Terraform Test
         env:

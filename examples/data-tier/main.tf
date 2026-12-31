@@ -75,7 +75,6 @@ module "data" {
   tier        = var.tier
 
   # Networking
-  vpc_id                     = var.vpc_id
   data_subnet_ids            = var.data_subnet_ids
   database_security_group_id = var.database_security_group_id
 

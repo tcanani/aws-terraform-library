@@ -7,7 +7,7 @@
 # -----------------------------------------------------------------------------
 
 resource "aws_lb_target_group" "this" {
-  name        = local.tg_name_truncated
+  name        = local.tg_name_short
   port        = var.target_type != "lambda" ? var.port : null
   protocol    = var.target_type != "lambda" ? var.protocol : null
   vpc_id      = var.target_type != "lambda" ? var.vpc_id : null

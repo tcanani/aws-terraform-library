@@ -21,11 +21,6 @@ variable "environment" {
   }
 }
 
-variable "vpc_id" {
-  description = "VPC ID where NAT Gateway(s) will be created"
-  type        = string
-}
-
 variable "public_subnet_ids" {
   description = "List of public subnet IDs for NAT Gateway placement"
   type        = list(string)

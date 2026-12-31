@@ -177,7 +177,6 @@ module "ecs_service" {
   tier        = var.tier
 
   cluster_id         = module.ecs_cluster.id
-  vpc_id             = var.vpc_id
   subnet_ids         = var.private_subnet_ids
   security_group_ids = var.ecs_security_group_ids
 
