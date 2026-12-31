@@ -64,15 +64,22 @@ resource "aws_iam_role_policy" "codepipeline" {
           ]
           Resource = ["${local.artifact_bucket_arn}/*"]
         },
+      ],
+      # Each action provider in use gets access to the targets named in the stages
+      length(local.codebuild_projects) > 0 ? [
         {
           Effect = "Allow"
           Action = [
+            "codebuild:BatchGetBuildBatches",
             "codebuild:BatchGetBuilds",
             "codebuild:StartBuild",
+            "codebuild:StartBuildBatch",
             "codebuild:StopBuild"
           ]
-          Resource = ["*"]
-        },
+          Resource = [for name in local.codebuild_projects : "arn:aws:codebuild:${local.region_account}:project/${name}"]
+        }
+      ] : [],
+      length(local.codedeploy_applications) > 0 ? [
         {
           Effect = "Allow"
           Action = [
@@ -80,38 +87,43 @@ resource "aws_iam_role_policy" "codepipeline" {
             "codedeploy:GetApplication",
             "codedeploy:GetApplicationRevision",
             "codedeploy:GetDeployment",
-            "codedeploy:GetDeploymentConfig",
+            "codedeploy:GetDeploymentGroup",
             "codedeploy:RegisterApplicationRevision"
           ]
-          Resource = ["*"]
-        },
+          Resource = flatten([for name in local.codedeploy_applications : [
+            "arn:aws:codedeploy:${local.region_account}:application:${name}",
+            "arn:aws:codedeploy:${local.region_account}:deploymentgroup:${name}/*"
+          ]])
+        }
+      ] : [],
+      length(local.codedeploy_applications) > 0 ? [
+        {
+          Effect   = "Allow"
+          Action   = ["codedeploy:GetDeploymentConfig"]
+          Resource = ["arn:aws:codedeploy:${local.region_account}:deploymentconfig:*"]
+        }
+      ] : [],
+      length(local.ecs_services) > 0 ? [
         {
           Effect = "Allow"
           Action = [
             "ecs:DescribeServices",
-            "ecs:DescribeTaskDefinition",
-            "ecs:DescribeTasks",
-            "ecs:ListTasks",
-            "ecs:RegisterTaskDefinition",
             "ecs:UpdateService"
           ]
-          Resource = ["*"]
-        },
+          Resource = [for service in local.ecs_services : "arn:aws:ecs:${local.region_account}:service/${service}"]
+        }
+      ] : [],
+      local.deploys_to_ecs ? [
         {
           Effect = "Allow"
           Action = [
-            "lambda:InvokeFunction",
-            "lambda:ListFunctions"
+            "ecs:DescribeTaskDefinition",
+            "ecs:RegisterTaskDefinition"
           ]
-          Resource = ["*"]
-        },
-        {
-          Effect = "Allow"
-          Action = [
-            "sns:Publish"
-          ]
-          Resource = ["*"]
-        },
+          Resource = ["*"] # AWS asks for every task definition here
+        }
+      ] : [],
+      local.deploys_to_ecs ? [
         {
           Effect = "Allow"
           Action = [
@@ -121,12 +133,34 @@ resource "aws_iam_role_policy" "codepipeline" {
           Condition = {
             StringEquals = {
               "iam:PassedToService" = [
+                "ecs.amazonaws.com",
                 "ecs-tasks.amazonaws.com"
               ]
             }
           }
         }
-      ],
+      ] : [],
+      length(local.lambda_functions) > 0 ? [
+        {
+          Effect   = "Allow"
+          Action   = ["lambda:InvokeFunction"]
+          Resource = [for name in local.lambda_functions : "arn:aws:lambda:${local.region_account}:function:${name}"]
+        }
+      ] : [],
+      length(local.lambda_functions) > 0 ? [
+        {
+          Effect   = "Allow"
+          Action   = ["lambda:ListFunctions"]
+          Resource = ["*"] # this action has no narrower scope
+        }
+      ] : [],
+      length(local.approval_topics) > 0 ? [
+        {
+          Effect   = "Allow"
+          Action   = ["sns:Publish"]
+          Resource = local.approval_topics
+        }
+      ] : [],
       var.connection_arn != null ? [
         {
           Effect = "Allow"

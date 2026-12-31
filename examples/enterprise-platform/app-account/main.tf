@@ -145,7 +145,6 @@ module "nat" {
   environment = var.environment
   tier        = local.tier
 
-  vpc_id                  = module.vpc.id
   public_subnet_ids       = module.vpc.public_subnet_ids
   private_route_table_ids = module.vpc.config.private_route_table_ids
   data_route_table_ids    = module.vpc.config.data_route_table_ids
@@ -353,10 +352,38 @@ module "irsa_app" {
   oidc_provider_url    = module.eks_cluster.config.oidc_provider_url
   service_account_name = "app-service-account"
 
-  managed_policy_arns = [
-    "arn:aws:iam::aws:policy/AmazonSQSFullAccess",
-    "arn:aws:iam::aws:policy/SecretsManagerReadWrite",
-  ]
+  inline_policies = {
+    app = jsonencode({
+      Version = "2012-10-17"
+      Statement = [
+        {
+          Sid    = "Queues"
+          Effect = "Allow"
+          Action = [
+            "sqs:SendMessage",
+            "sqs:ReceiveMessage",
+            "sqs:DeleteMessage",
+            "sqs:ChangeMessageVisibility",
+            "sqs:GetQueueAttributes",
+            "sqs:GetQueueUrl"
+          ]
+          Resource = concat(values(module.sqs_standard)[*].arn, values(module.sqs_fifo)[*].arn)
+        },
+        {
+          Sid      = "DatabaseSecrets"
+          Effect   = "Allow"
+          Action   = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"]
+          Resource = values(module.db_secrets)[*].arn
+        },
+        {
+          Sid      = "DatabaseSecretsKey"
+          Effect   = "Allow"
+          Action   = ["kms:Decrypt"]
+          Resource = module.kms_rds.arn
+        }
+      ]
+    })
+  }
 
   tags = local.tags
 }
@@ -375,7 +402,6 @@ module "rds_aurora" {
   environment = var.environment
   tier        = local.tier
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.sg_database.id]
 
@@ -399,7 +425,6 @@ module "redis" {
   environment = var.environment
   tier        = local.tier
 
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids
   security_group_ids = [module.sg_redis.id]
 

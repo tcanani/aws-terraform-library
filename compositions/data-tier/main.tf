@@ -16,7 +16,6 @@ module "database" {
   environment = var.environment
   tier        = var.tier
 
-  vpc_id             = var.vpc_id
   subnet_ids         = var.data_subnet_ids
   security_group_ids = [var.database_security_group_id]
 
@@ -52,7 +51,6 @@ module "cache" {
   environment = var.environment
   tier        = var.tier
 
-  vpc_id             = var.vpc_id
   subnet_ids         = var.data_subnet_ids
   security_group_ids = var.cache_security_group_id != null ? [var.cache_security_group_id] : [var.database_security_group_id]
 

@@ -81,7 +81,6 @@ module "asg" {
   environment = var.environment
   tier        = var.tier
 
-  vpc_id             = var.vpc_id
   subnet_ids         = var.private_subnet_ids
   security_group_ids = [var.app_security_group_id]
 

@@ -80,7 +80,6 @@ module "data" {
   environment = var.environment
   tier        = var.tier
 
-  vpc_id                     = module.network.vpc_id
   data_subnet_ids            = module.network.data_subnet_ids
   database_security_group_id = module.network.database_security_group_id
 

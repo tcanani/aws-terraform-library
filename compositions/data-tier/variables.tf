@@ -21,11 +21,6 @@ variable "environment" {
   }
 }
 
-variable "vpc_id" {
-  description = "VPC ID"
-  type        = string
-}
-
 variable "data_subnet_ids" {
   description = "Data subnet IDs for database and cache"
   type        = list(string)

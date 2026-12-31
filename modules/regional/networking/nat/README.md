@@ -30,7 +30,6 @@ module "nat" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id                  = module.vpc.id
   public_subnet_ids       = module.vpc.public_subnet_ids
   private_route_table_ids = module.vpc.private_route_table_ids
 }
@@ -49,7 +48,6 @@ module "nat" {
   # Override to use HA even on starter tier
   strategy = "ha"
 
-  vpc_id                  = module.vpc.id
   public_subnet_ids       = module.vpc.public_subnet_ids
   private_route_table_ids = module.vpc.private_route_table_ids
 }
@@ -65,7 +63,6 @@ module "nat" {
   environment = "production"
   tier        = "standard"
 
-  vpc_id                  = module.vpc.id
   public_subnet_ids       = module.vpc.public_subnet_ids
   private_route_table_ids = module.vpc.private_route_table_ids
 
@@ -87,7 +84,6 @@ module "nat" {
 
   enabled = false
 
-  vpc_id                  = module.vpc.id
   public_subnet_ids       = module.vpc.public_subnet_ids
   private_route_table_ids = module.vpc.private_route_table_ids
 }
@@ -135,7 +131,6 @@ How private route tables are mapped to NAT Gateways:
 | name | Name prefix for all resources | `string` | n/a | yes |
 | private_route_table_ids | List of private route table IDs to add NAT routes | `list(string)` | n/a | yes |
 | public_subnet_ids | List of public subnet IDs for NAT Gateway placement | `list(string)` | n/a | yes |
-| vpc_id | VPC ID where NAT Gateway(s) will be created | `string` | n/a | yes |
 | data_route_table_ids | List of data route table IDs to add NAT routes (optional) | `list(string)` | `[]` | no |
 | enable_data_subnet_nat | Whether to add NAT routes to data subnets | `bool` | `false` | no |
 | enabled | Whether to create NAT Gateway(s). Set to false for public-only workloads | `bool` | `true` | no |

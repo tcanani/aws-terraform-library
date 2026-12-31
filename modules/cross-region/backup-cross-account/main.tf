@@ -7,7 +7,8 @@
 # -----------------------------------------------------------------------------
 
 resource "aws_backup_vault" "destination" {
-  count = var.create_destination_vault ? 1 : 0
+  provider = aws.destination
+  count    = var.create_destination_vault ? 1 : 0
 
   name        = local.destination_vault_name
   kms_key_arn = var.destination_kms_key_arn
@@ -23,7 +24,8 @@ resource "aws_backup_vault" "destination" {
 # -----------------------------------------------------------------------------
 
 resource "aws_backup_vault_policy" "this" {
-  count = var.create_destination_vault ? 1 : 0
+  provider = aws.destination
+  count    = var.create_destination_vault ? 1 : 0
 
   backup_vault_name = aws_backup_vault.destination[0].name
 
@@ -139,7 +141,7 @@ resource "aws_backup_plan" "this" {
     completion_window = 180
 
     lifecycle {
-      delete_after = local.destination_delete_after_days
+      delete_after = var.source_delete_after_days
     }
 
     copy_action {
@@ -176,5 +178,20 @@ resource "aws_backup_selection" "this" {
       key   = selection_tag.value.key
       value = selection_tag.value.value
     }
+  }
+}
+
+# Without this, a copy that should survive the loss of the account would
+# silently stay in it.
+data "aws_caller_identity" "current" {}
+
+data "aws_caller_identity" "destination" {
+  provider = aws.destination
+}
+
+check "destination_is_another_account" {
+  assert {
+    condition     = !var.create_destination_vault || data.aws_caller_identity.destination.account_id != data.aws_caller_identity.current.account_id
+    error_message = "The destination is the same account as the source. Point the aws.destination provider to the other account."
   }
 }

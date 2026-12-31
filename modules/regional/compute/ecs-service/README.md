@@ -26,7 +26,6 @@ module "ecs_service" {
   tier        = "standard"
 
   cluster_id         = module.ecs_cluster.id
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.config.private_subnet_ids
   security_group_ids = [module.sg.id]
 
@@ -48,7 +47,6 @@ module "ecs_service" {
   tier        = "standard"
 
   cluster_id         = module.ecs_cluster.id
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.config.private_subnet_ids
   security_group_ids = [module.sg.id]
 
@@ -78,7 +76,6 @@ module "ecs_service" {
   tier        = "enterprise"
 
   cluster_id         = module.ecs_cluster.id
-  vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.config.private_subnet_ids
   security_group_ids = [module.sg.id]
 
@@ -119,7 +116,6 @@ module "ecs_service" {
 | name | Name prefix for all resources | `string` | n/a | yes |
 | security_group_ids | List of security group IDs for the service | `list(string)` | n/a | yes |
 | subnet_ids | List of subnet IDs for the service (typically private subnets) | `list(string)` | n/a | yes |
-| vpc_id | VPC ID for the service | `string` | n/a | yes |
 | assign_public_ip | Assign public IP to tasks | `bool` | `false` | no |
 | cpu | Task CPU units (overrides tier default) | `number` | `null` | no |
 | desired_count | Desired number of tasks (overrides tier default) | `number` | `null` | no |

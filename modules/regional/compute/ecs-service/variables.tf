@@ -26,11 +26,6 @@ variable "cluster_id" {
   type        = string
 }
 
-variable "vpc_id" {
-  description = "VPC ID for the service"
-  type        = string
-}
-
 variable "subnet_ids" {
   description = "List of subnet IDs for the service (typically private subnets)"
   type        = list(string)

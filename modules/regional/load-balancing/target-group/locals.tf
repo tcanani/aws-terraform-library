@@ -65,8 +65,9 @@ locals {
   name_prefix = "${var.name}-${var.environment}"
   tg_name     = "${local.name_prefix}-tg"
 
-  # Target group name has max 32 chars
-  tg_name_truncated = substr(local.tg_name, 0, min(32, length(local.tg_name)))
+  # AWS allows 32 characters and no hyphen at the end. The hash keeps two long
+  # names that start alike from becoming the same.
+  tg_name_short = length(local.tg_name) <= 32 ? local.tg_name : "${trimsuffix(substr(local.tg_name, 0, 27), "-")}-${substr(sha256(local.tg_name), 0, 4)}"
 
   # ---------------------------------------------------------------------------
   # Listener Rule

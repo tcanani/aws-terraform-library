@@ -49,7 +49,7 @@ output "config" {
     tier                          = var.tier
     schedule                      = var.schedule
     destination_delete_after_days = local.destination_delete_after_days
-    source_account_id             = var.source_account_id
+    source_account_id             = data.aws_caller_identity.current.account_id
     allowed_account_ids           = local.all_allowed_account_ids
   }
 }

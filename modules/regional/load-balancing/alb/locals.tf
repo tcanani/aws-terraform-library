@@ -70,8 +70,9 @@ locals {
   name_prefix = "${var.name}-${var.environment}"
   alb_name    = "${local.name_prefix}-alb"
 
-  # ALB name has max 32 chars, truncate if needed
-  alb_name_truncated = substr(local.alb_name, 0, min(32, length(local.alb_name)))
+  # AWS allows 32 characters and no hyphen at the end. The hash keeps two long
+  # names that start alike from becoming the same.
+  alb_name_short = length(local.alb_name) <= 32 ? local.alb_name : "${trimsuffix(substr(local.alb_name, 0, 27), "-")}-${substr(sha256(local.alb_name), 0, 4)}"
 
   # ---------------------------------------------------------------------------
   # Tags

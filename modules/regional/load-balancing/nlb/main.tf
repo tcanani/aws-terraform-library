@@ -7,7 +7,7 @@
 # -----------------------------------------------------------------------------
 
 resource "aws_lb" "this" {
-  name               = local.nlb_name_truncated
+  name               = local.nlb_name_short
   internal           = var.internal
   load_balancer_type = "network"
   subnets            = var.subnet_ids
@@ -37,7 +37,7 @@ resource "aws_lb" "this" {
 resource "aws_lb_target_group" "this" {
   for_each = var.target_groups
 
-  name                 = substr("${local.name_prefix}-${each.key}", 0, min(32, length("${local.name_prefix}-${each.key}")))
+  name                 = local.target_group_names[each.key]
   port                 = each.value.port
   protocol             = each.value.protocol
   target_type          = each.value.target_type

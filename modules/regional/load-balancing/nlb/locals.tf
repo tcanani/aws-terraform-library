@@ -55,8 +55,16 @@ locals {
   name_prefix = "${var.name}-${var.environment}"
   nlb_name    = "${local.name_prefix}-nlb"
 
-  # NLB name has max 32 chars, truncate if needed
-  nlb_name_truncated = substr(local.nlb_name, 0, min(32, length(local.nlb_name)))
+  # AWS allows 32 characters and no hyphen at the end. The hash keeps two long
+  # names that start alike from becoming the same.
+  nlb_name_short = length(local.nlb_name) <= 32 ? local.nlb_name : "${trimsuffix(substr(local.nlb_name, 0, 27), "-")}-${substr(sha256(local.nlb_name), 0, 4)}"
+
+  target_group_names = {
+    for key in keys(var.target_groups) : key => (
+      length("${local.name_prefix}-${key}") <= 32 ? "${local.name_prefix}-${key}" :
+      "${trimsuffix(substr("${local.name_prefix}-${key}", 0, 27), "-")}-${substr(sha256("${local.name_prefix}-${key}"), 0, 4)}"
+    )
+  }
 
   # ---------------------------------------------------------------------------
   # Tags
