@@ -45,7 +45,6 @@ locals {
       root_volume_type           = "gp3"
       enable_cpu_scaling         = false
       cpu_target_value           = 70
-      scale_in_cooldown          = 300
       scale_out_cooldown         = 60
     }
     starter = {
@@ -59,7 +58,6 @@ locals {
       root_volume_type           = "gp3"
       enable_cpu_scaling         = true
       cpu_target_value           = 70
-      scale_in_cooldown          = 300
       scale_out_cooldown         = 60
     }
     standard = {
@@ -73,7 +71,6 @@ locals {
       root_volume_type           = "gp3"
       enable_cpu_scaling         = true
       cpu_target_value           = 70
-      scale_in_cooldown          = 300
       scale_out_cooldown         = 60
     }
     enterprise = {
@@ -87,7 +84,6 @@ locals {
       root_volume_type           = "gp3"
       enable_cpu_scaling         = true
       cpu_target_value           = 60
-      scale_in_cooldown          = 300
       scale_out_cooldown         = 30
     }
   }
@@ -103,7 +99,6 @@ locals {
     root_volume_type           = "gp3"
     enable_cpu_scaling         = false
     cpu_target_value           = 70
-    scale_in_cooldown          = 300
     scale_out_cooldown         = 60
   }
 
@@ -124,7 +119,6 @@ locals {
   root_volume_type           = coalesce(var.root_volume_type, local.tier_config.root_volume_type)
   enable_cpu_scaling         = coalesce(var.enable_cpu_scaling, local.tier_config.enable_cpu_scaling)
   cpu_target_value           = coalesce(var.cpu_target_value, local.tier_config.cpu_target_value)
-  scale_in_cooldown          = coalesce(var.scale_in_cooldown, local.tier_config.scale_in_cooldown)
   scale_out_cooldown         = coalesce(var.scale_out_cooldown, local.tier_config.scale_out_cooldown)
 
   # User data handling

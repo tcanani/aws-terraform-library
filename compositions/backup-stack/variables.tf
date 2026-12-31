@@ -99,9 +99,14 @@ variable "enable_cross_region" {
 }
 
 variable "destination_region" {
-  description = "Destination region for cross-region backup (required if enable_cross_region is true)"
+  description = "Region of the vault that receives the copies. Required with enable_cross_region, unless destination_vault_arn is given"
   type        = string
   default     = null
+
+  validation {
+    condition     = !var.enable_cross_region || var.destination_region != null || var.destination_vault_arn != null
+    error_message = "enable_cross_region needs destination_region or destination_vault_arn, or the copy would stay in the same region"
+  }
 }
 
 variable "destination_vault_arn" {

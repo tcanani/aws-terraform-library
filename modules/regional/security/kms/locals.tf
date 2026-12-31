@@ -3,7 +3,6 @@
 # =============================================================================
 
 data "aws_caller_identity" "current" {}
-data "aws_region" "current" {}
 
 locals {
   # ---------------------------------------------------------------------------
@@ -65,7 +64,6 @@ locals {
   # Key Policy
   # ---------------------------------------------------------------------------
   account_id = data.aws_caller_identity.current.account_id
-  region     = data.aws_region.current.region
 
   # Build policy using jsonencode to avoid type issues
   key_policy = var.key_policy != null ? var.key_policy : (

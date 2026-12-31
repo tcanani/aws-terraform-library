@@ -92,7 +92,6 @@ locals {
   # Engine Configuration
   # ---------------------------------------------------------------------------
   is_postgresql = var.engine == "aurora-postgresql"
-  is_mysql      = var.engine == "aurora-mysql"
 
   default_port = local.is_postgresql ? 5432 : 3306
   port         = coalesce(var.port, local.default_port)

@@ -55,6 +55,7 @@ module "cross_region" {
 
   source_vault_name     = module.vault.name
   destination_vault_arn = var.destination_vault_arn
+  destination_region    = var.destination_region
 
   create_destination_vault = var.destination_vault_arn == null
 
