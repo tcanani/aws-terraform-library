@@ -88,9 +88,38 @@ variable "chunking_strategy" {
 }
 
 variable "max_tokens" {
-  description = "Maximum tokens per chunk for FIXED_SIZE strategy (overrides tier default)"
+  description = "Maximum tokens per chunk for the FIXED_SIZE and SEMANTIC strategies (overrides tier default)"
   type        = number
   default     = null
+}
+
+variable "semantic_chunking" {
+  description = "Settings of the SEMANTIC strategy. The size of the chunks comes from max_tokens"
+  type = object({
+    buffer_size                     = optional(number, 1)
+    breakpoint_percentile_threshold = optional(number, 95)
+  })
+  default = {}
+
+  validation {
+    condition     = contains([0, 1], var.semantic_chunking.buffer_size) && var.semantic_chunking.breakpoint_percentile_threshold >= 50 && var.semantic_chunking.breakpoint_percentile_threshold <= 99
+    error_message = "buffer_size must be 0 or 1, and breakpoint_percentile_threshold between 50 and 99"
+  }
+}
+
+variable "hierarchical_chunking" {
+  description = "Settings of the HIERARCHICAL strategy"
+  type = object({
+    parent_max_tokens = optional(number, 1500)
+    child_max_tokens  = optional(number, 300)
+    overlap_tokens    = optional(number, 60)
+  })
+  default = {}
+
+  validation {
+    condition     = var.hierarchical_chunking.parent_max_tokens > var.hierarchical_chunking.child_max_tokens
+    error_message = "parent_max_tokens must be greater than child_max_tokens"
+  }
 }
 
 variable "overlap_percentage" {

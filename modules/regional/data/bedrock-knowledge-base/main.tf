@@ -148,6 +148,30 @@ resource "aws_bedrockagent_data_source" "this" {
           overlap_percentage = local.overlap_percentage
         }
       }
+
+      dynamic "semantic_chunking_configuration" {
+        for_each = local.chunking_strategy == "SEMANTIC" ? [1] : []
+        content {
+          max_token                       = local.max_tokens
+          buffer_size                     = var.semantic_chunking.buffer_size
+          breakpoint_percentile_threshold = var.semantic_chunking.breakpoint_percentile_threshold
+        }
+      }
+
+      dynamic "hierarchical_chunking_configuration" {
+        for_each = local.chunking_strategy == "HIERARCHICAL" ? [1] : []
+        content {
+          overlap_tokens = var.hierarchical_chunking.overlap_tokens
+
+          level_configuration {
+            max_tokens = var.hierarchical_chunking.parent_max_tokens
+          }
+
+          level_configuration {
+            max_tokens = var.hierarchical_chunking.child_max_tokens
+          }
+        }
+      }
     }
   }
 }

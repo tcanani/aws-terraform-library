@@ -55,6 +55,12 @@ variable "suffix" {
 # Secondary Replication Group
 # -----------------------------------------------------------------------------
 
+variable "destination_region" {
+  description = "Region of the resources on the destination side. When null, they are created in the region of the provider, which is the same region as the source"
+  type        = string
+  default     = null
+}
+
 variable "create_secondary" {
   description = "Create a secondary replication group in another region"
   type        = bool

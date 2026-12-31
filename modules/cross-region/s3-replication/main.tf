@@ -9,7 +9,8 @@ data "aws_caller_identity" "current" {}
 # -----------------------------------------------------------------------------
 
 resource "aws_s3_bucket" "destination" {
-  count = var.create_destination_bucket ? 1 : 0
+  count  = var.create_destination_bucket ? 1 : 0
+  region = var.destination_region
 
   bucket = local.dest_bucket_name
 
@@ -20,7 +21,8 @@ resource "aws_s3_bucket" "destination" {
 }
 
 resource "aws_s3_bucket_versioning" "destination" {
-  count = var.create_destination_bucket ? 1 : 0
+  count  = var.create_destination_bucket ? 1 : 0
+  region = var.destination_region
 
   bucket = aws_s3_bucket.destination[0].id
   versioning_configuration {
@@ -29,7 +31,8 @@ resource "aws_s3_bucket_versioning" "destination" {
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "destination" {
-  count = var.create_destination_bucket ? 1 : 0
+  count  = var.create_destination_bucket ? 1 : 0
+  region = var.destination_region
 
   bucket = aws_s3_bucket.destination[0].id
 
@@ -43,7 +46,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "destination" {
 }
 
 resource "aws_s3_bucket_public_access_block" "destination" {
-  count = var.create_destination_bucket ? 1 : 0
+  count  = var.create_destination_bucket ? 1 : 0
+  region = var.destination_region
 
   bucket = aws_s3_bucket.destination[0].id
 
@@ -170,7 +174,7 @@ resource "aws_s3_bucket_replication_configuration" "this" {
     }
 
     dynamic "source_selection_criteria" {
-      for_each = var.source_kms_key_id != null ? [1] : []
+      for_each = var.source_kms_key_id != null || var.destination_kms_key_id != null ? [1] : []
       content {
         sse_kms_encrypted_objects {
           status = "Enabled"
@@ -184,4 +188,15 @@ resource "aws_s3_bucket_replication_configuration" "this" {
   }
 
   depends_on = [aws_s3_bucket_versioning.destination]
+}
+
+# Without this, a copy that should survive the loss of a region would silently
+# stay in the same region as the source.
+data "aws_region" "current" {}
+
+check "destination_is_another_region" {
+  assert {
+    condition     = !var.create_destination_bucket || coalesce(var.destination_region, data.aws_region.current.region) != data.aws_region.current.region
+    error_message = "The destination is in the same region as the source. Set destination_region."
+  }
 }

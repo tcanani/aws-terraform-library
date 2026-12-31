@@ -22,9 +22,7 @@ module "primary_db" {
 module "global_db" {
   source = "path/to/modules/cross-region/rds-global-cluster"
 
-  providers = {
-    aws = aws.secondary  # Provider for secondary region
-  }
+  destination_region = "us-west-2"
 
   name        = "myapp"
   environment = "production"
@@ -43,5 +41,5 @@ module "global_db" {
 ## Notes
 
 - The primary cluster must exist before creating the global cluster
-- The caller must configure provider aliases for cross-region resources
+- Use the provider of the source region. `destination_region` places the destination resources, so no provider alias is needed
 - During failover, promote the secondary cluster to standalone

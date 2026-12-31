@@ -112,6 +112,8 @@ module "bedrock_kb" {
 | chunking_strategy | Chunking strategy | `string` | tier default | no |
 | max_tokens | Max tokens per chunk | `number` | tier default | no |
 | overlap_percentage | Token overlap percentage | `number` | tier default | no |
+| semantic_chunking | Settings of the SEMANTIC strategy (`buffer_size`, `breakpoint_percentile_threshold`) | `object` | `{}` | no |
+| hierarchical_chunking | Settings of the HIERARCHICAL strategy (`parent_max_tokens`, `child_max_tokens`, `overlap_tokens`) | `object` | `{}` | no |
 | vector_index_name | OpenSearch index name | `string` | `"bedrock-knowledge-base-index"` | no |
 | vector_field | Embedding field name | `string` | `"bedrock-vector"` | no |
 | text_field | Text chunk field name | `string` | `"AMAZON_BEDROCK_TEXT_CHUNK"` | no |

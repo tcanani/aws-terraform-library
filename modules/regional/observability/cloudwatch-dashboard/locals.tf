@@ -147,7 +147,7 @@ locals {
   # RDS Widgets
   # ---------------------------------------------------------------------------
   rds_dimension_name  = var.rds_config.db_cluster_identifier != null ? "DBClusterIdentifier" : "DBInstanceIdentifier"
-  rds_dimension_value = coalesce(var.rds_config.db_cluster_identifier, var.rds_config.db_instance_identifier, "")
+  rds_dimension_value = try(coalesce(var.rds_config.db_cluster_identifier, var.rds_config.db_instance_identifier), "")
 
   rds_widgets = flatten([for _ in range(var.rds_config.enabled && local.rds_dimension_value != "" ? 1 : 0) : [
     {
