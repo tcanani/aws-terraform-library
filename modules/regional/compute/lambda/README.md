@@ -135,6 +135,7 @@ module "lambda" {
 | architectures | CPU architecture | `list(string)` | `["x86_64"]` | no |
 | ephemeral_storage_size | /tmp size in MB | `number` | `512` | no |
 | execution_role_arn | Existing IAM role ARN | `string` | `null` | no |
+| policy_statements | Permissions added to the role created by the module (`actions`, `resources`) | `list(object)` | `[]` | no |
 | vpc_subnet_ids | VPC subnet IDs | `list(string)` | `[]` | no |
 | vpc_security_group_ids | VPC security group IDs | `list(string)` | `[]` | no |
 | permissions | Resource-based permissions | `list(object)` | `[]` | no |

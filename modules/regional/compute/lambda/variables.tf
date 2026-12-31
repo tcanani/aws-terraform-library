@@ -180,6 +180,20 @@ variable "ephemeral_storage_size" {
 # IAM Configuration
 # -----------------------------------------------------------------------------
 
+variable "policy_statements" {
+  description = "Permissions of the function, added to the role created by this module"
+  type = list(object({
+    actions   = list(string)
+    resources = list(string)
+  }))
+  default = []
+
+  validation {
+    condition     = length(var.policy_statements) == 0 || var.execution_role_arn == null
+    error_message = "policy_statements only applies to the role created by this module: with execution_role_arn, add the permissions to that role"
+  }
+}
+
 variable "execution_role_arn" {
   description = "ARN of an existing IAM execution role (creates one if null)"
   type        = string

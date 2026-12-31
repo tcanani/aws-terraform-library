@@ -38,4 +38,24 @@ locals {
       DYNAMODB_TABLE_ARN  = module.dynamodb[0].arn
     } : {}
   )
+
+  # The function can use the resources created here, plus what the caller adds.
+  lambda_policy_statements = concat(
+    var.lambda_policy_statements,
+    var.create_dynamodb ? [{
+      actions = [
+        "dynamodb:BatchGetItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:UpdateItem",
+      ]
+      resources = [module.dynamodb[0].arn, "${module.dynamodb[0].arn}/index/*"]
+    }] : [],
+  )
 }

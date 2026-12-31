@@ -98,6 +98,20 @@ resource "aws_apigatewayv2_integration" "this" {
 # Routes
 # -----------------------------------------------------------------------------
 
+resource "aws_apigatewayv2_authorizer" "jwt" {
+  for_each = var.jwt_authorizers
+
+  api_id           = aws_apigatewayv2_api.this.id
+  name             = "${local.name_prefix}-${each.key}"
+  authorizer_type  = "JWT"
+  identity_sources = each.value.identity_sources
+
+  jwt_configuration {
+    issuer   = each.value.issuer
+    audience = each.value.audience
+  }
+}
+
 resource "aws_apigatewayv2_route" "this" {
   for_each = var.routes
 
@@ -105,8 +119,8 @@ resource "aws_apigatewayv2_route" "this" {
   route_key = "${each.value.method} ${each.value.path}"
   target    = "integrations/${aws_apigatewayv2_integration.this[each.key].id}"
 
-  authorization_type = each.value.authorization_type
-  authorizer_id      = each.value.authorizer_id
+  authorization_type = each.value.jwt_authorizer != null ? "JWT" : each.value.authorization_type
+  authorizer_id      = each.value.jwt_authorizer != null ? aws_apigatewayv2_authorizer.jwt[each.value.jwt_authorizer].id : each.value.authorizer_id
 }
 
 # -----------------------------------------------------------------------------

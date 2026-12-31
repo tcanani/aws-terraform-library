@@ -38,6 +38,7 @@ module "ai_agent" {
     health = {
       method = "GET"
       path   = "/health"
+      public = true
     }
   }
 
@@ -65,7 +66,8 @@ module "ai_agent" {
 | `s3_key` | Chave S3 do pacote Lambda | `string` | `null` |
 | `image_uri` | ECR image URI (container Lambda) | `string` | `null` |
 | `package_type` | Tipo de pacote: Zip ou Image | `string` | `"Zip"` |
-| `api_routes` | Mapa de rotas da API | `map(object)` | `{}` |
+| `api_routes` | Mapa de rotas da API. Exigem token do Cognito, salvo com `public = true` | `map(object)` | `{}` |
+| `lambda_policy_statements` | Permissões extras da função. O acesso à tabela e ao bucket criados aqui já está incluído | `list(object)` | `[]` |
 | `cognito_callback_urls` | URLs de callback do Cognito | `list(string)` | `["http://localhost:3000/callback"]` |
 | `cognito_logout_urls` | URLs de logout do Cognito | `list(string)` | `["http://localhost:3000/logout"]` |
 | `create_dynamodb` | Criar tabela DynamoDB | `bool` | `true` |

@@ -16,6 +16,8 @@ module "sns" {
   environment = var.environment
   tier        = var.tier
 
+  create_kms_key = true
+
   subscriptions = local.sns_all_subscriptions
 
   tags = local.tags
@@ -32,6 +34,8 @@ module "sqs" {
   name        = var.name
   environment = var.environment
   tier        = var.tier
+
+  create_kms_key = true
 
   create_dlq = var.enable_dlq
 

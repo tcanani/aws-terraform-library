@@ -93,6 +93,15 @@ variable "environment_variables" {
   default     = {}
 }
 
+variable "lambda_policy_statements" {
+  description = "Extra permissions for the function. Access to the resources created by this composition is already included"
+  type = list(object({
+    actions   = list(string)
+    resources = list(string)
+  }))
+  default = []
+}
+
 variable "vpc_subnet_ids" {
   description = "List of subnet IDs for VPC-attached Lambda"
   type        = list(string)

@@ -133,6 +133,8 @@ module "order_events" {
 | content_based_deduplication | Enable content-based deduplication (FIFO only) | `bool` | `false` | no |
 | enable_encryption | Enable server-side encryption | `bool` | `null` | no |
 | kms_master_key_id | KMS key ID for encryption | `string` | `null` | no |
+| create_kms_key | Create a customer managed key for the topic | `bool` | `false` | no |
+| kms_service_principals | AWS services allowed to use that key | `list(string)` | `["cloudwatch.amazonaws.com", "events.amazonaws.com"]` | no |
 | delivery_policy | SNS delivery policy JSON | `string` | `null` | no |
 | policy | SNS topic policy JSON | `string` | `null` | no |
 | subscriptions | List of topic subscriptions | `list(object)` | `[]` | no |
@@ -150,6 +152,7 @@ module "order_events" {
 
 ## Notes
 
+- With encryption on, set `create_kms_key = true` (or pass a key that allows them) when other AWS services send messages to the topic. The AWS managed key does not let them use it, and the messages are lost without an error in Terraform
 - **FIFO Topics**: Topic name is automatically suffixed with `.fifo` when `fifo_topic = true`
 - **Encryption**: When encryption is enabled without a custom KMS key, `alias/aws/sns` is used
 - **Content-based Deduplication**: Only applicable when `fifo_topic = true`

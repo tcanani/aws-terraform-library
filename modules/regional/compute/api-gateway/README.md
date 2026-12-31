@@ -114,6 +114,7 @@ module "api_gateway" {
 | throttling_burst_limit | Burst limit | `number` | tier default | no |
 | throttling_rate_limit | Rate limit (rps) | `number` | tier default | no |
 | routes | Map of route configs | `map(object)` | `{}` | no |
+| jwt_authorizers | Map of JWT authorizers (`issuer`, `audience`). A route uses one through `jwt_authorizer` | `map(object)` | `{}` | no |
 | domain_name | Custom domain | `string` | `null` | no |
 | certificate_arn | ACM cert ARN | `string` | `null` | no |
 | tags | Additional tags | `map(string)` | `{}` | no |

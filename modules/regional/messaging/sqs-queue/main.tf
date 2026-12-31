@@ -82,3 +82,73 @@ resource "aws_sqs_queue_policy" "this" {
   queue_url = aws_sqs_queue.this.url
   policy    = var.policy
 }
+
+# -----------------------------------------------------------------------------
+# KMS Key
+# -----------------------------------------------------------------------------
+
+# The AWS managed key does not let other AWS services use it, so messages from
+# them never arrive at an encrypted queue. This key allows the services in
+# kms_service_principals, and any principal of this account that goes through
+# SQS, as the AWS managed key does.
+
+data "aws_caller_identity" "current" {
+  count = local.create_kms_key ? 1 : 0
+}
+
+data "aws_partition" "current" {
+  count = local.create_kms_key ? 1 : 0
+}
+
+data "aws_region" "current" {
+  count = local.create_kms_key ? 1 : 0
+}
+
+resource "aws_kms_key" "this" {
+  count = local.create_kms_key ? 1 : 0
+
+  description             = "SQS queue ${local.queue_name}"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = concat(
+      [
+        {
+          Sid       = "AccountAdministration"
+          Effect    = "Allow"
+          Principal = { AWS = "arn:${data.aws_partition.current[0].partition}:iam::${data.aws_caller_identity.current[0].account_id}:root" }
+          Action    = "kms:*"
+          Resource  = "*"
+        },
+        {
+          Sid       = "AccountUseThroughSQS"
+          Effect    = "Allow"
+          Principal = { AWS = "*" }
+          Action    = ["kms:Decrypt", "kms:GenerateDataKey*", "kms:DescribeKey"]
+          Resource  = "*"
+          Condition = {
+            StringEquals = {
+              "kms:CallerAccount" = data.aws_caller_identity.current[0].account_id
+              "kms:ViaService"    = "sqs.${data.aws_region.current[0].region}.amazonaws.com"
+            }
+          }
+        }
+      ],
+      length(var.kms_service_principals) > 0 ? [
+        {
+          Sid       = "ServicesSendMessages"
+          Effect    = "Allow"
+          Principal = { Service = var.kms_service_principals }
+          Action    = ["kms:Decrypt", "kms:GenerateDataKey*"]
+          Resource  = "*"
+        }
+      ] : []
+    )
+  })
+
+  tags = merge(local.tags, {
+    Name = "${local.name_prefix}-sqs"
+  })
+}

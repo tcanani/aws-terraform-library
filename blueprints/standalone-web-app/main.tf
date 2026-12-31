@@ -216,6 +216,9 @@ module "alarm_sns_topic" {
 
   display_name = "${var.name}-${var.environment}-alarms"
 
+  # CloudWatch cannot publish to a topic encrypted with the AWS managed key.
+  create_kms_key = true
+
   subscriptions = var.alarm_email != null ? [
     {
       protocol = "email"

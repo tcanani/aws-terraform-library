@@ -24,6 +24,7 @@ module "lambda" {
   package_type = var.package_type
 
   environment_variables = local.lambda_env_vars
+  policy_statements     = local.lambda_policy_statements
 
   vpc_subnet_ids         = var.vpc_subnet_ids
   vpc_security_group_ids = var.vpc_security_group_ids

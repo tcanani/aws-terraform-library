@@ -136,6 +136,22 @@ variable "routes" {
     integration_uri    = string
     authorization_type = optional(string, "NONE")
     authorizer_id      = optional(string)
+    jwt_authorizer     = optional(string) # key of jwt_authorizers
+  }))
+  default = {}
+
+  validation {
+    condition     = alltrue([for r in var.routes : r.jwt_authorizer == null || contains(keys(var.jwt_authorizers), coalesce(r.jwt_authorizer, "-"))])
+    error_message = "jwt_authorizer must be a key of jwt_authorizers"
+  }
+}
+
+variable "jwt_authorizers" {
+  description = "Map of JWT authorizers, such as a Cognito user pool. Routes refer to them by key"
+  type = map(object({
+    issuer           = string
+    audience         = list(string)
+    identity_sources = optional(list(string), ["$request.header.Authorization"])
   }))
   default = {}
 }

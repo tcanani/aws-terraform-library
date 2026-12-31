@@ -36,7 +36,10 @@ locals {
   # Resolved Configuration
   # ---------------------------------------------------------------------------
   enable_encryption = coalesce(var.enable_encryption, local.tier_config.kms_encryption)
-  kms_master_key_id = local.enable_encryption ? coalesce(var.kms_master_key_id, "alias/aws/sns") : null
+  create_kms_key    = local.enable_encryption && var.create_kms_key
+  kms_master_key_id = !local.enable_encryption ? null : (
+    local.create_kms_key ? aws_kms_key.this[0].arn : coalesce(var.kms_master_key_id, "alias/aws/sns")
+  )
 
   # ---------------------------------------------------------------------------
   # Naming
