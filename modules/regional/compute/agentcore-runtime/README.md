@@ -27,6 +27,10 @@ module "agentcore_runtime" {
 }
 ```
 
+## Models
+
+By default the agent may call every Bedrock model and inference profile of the account. Set `model_arns` to limit it. An inference profile also needs the model ARN of each region it uses.
+
 ## Tier Defaults
 
 | Setting | Basic | Starter | Standard | Enterprise |

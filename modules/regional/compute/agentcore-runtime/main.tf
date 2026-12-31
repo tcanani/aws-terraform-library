@@ -80,7 +80,7 @@ resource "aws_iam_role_policy" "this" {
             "bedrock:InvokeModel",
             "bedrock:InvokeModelWithResponseStream"
           ]
-          Resource = "arn:aws:bedrock:${data.aws_region.current.region}::foundation-model/*"
+          Resource = local.model_arns
         }
       ],
       # CloudWatch Logs

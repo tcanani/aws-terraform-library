@@ -47,6 +47,7 @@ locals {
 
   # Artifact bucket resolution
   artifact_bucket_name = local.create_artifact_bucket ? "${local.name_prefix}-pipeline-artifacts-${data.aws_caller_identity.current.account_id}" : var.artifact_bucket_name
+  artifact_bucket_arn  = "arn:aws:s3:::${local.artifact_bucket_name}"
 
   # ---------------------------------------------------------------------------
   # Naming

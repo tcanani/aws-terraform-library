@@ -170,6 +170,12 @@ variable "artifact_type" {
   default     = "CODEPIPELINE"
 }
 
+variable "bucket_arns" {
+  description = "ARNs of the S3 buckets that the builds may read and write. With CodePipeline, pass its artifact bucket"
+  type        = list(string)
+  default     = []
+}
+
 variable "artifact_location" {
   description = "S3 bucket for artifacts (when artifact_type is S3)"
   type        = string

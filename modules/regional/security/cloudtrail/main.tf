@@ -2,6 +2,9 @@
 # CloudTrail Module - Main
 # =============================================================================
 
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
 # -----------------------------------------------------------------------------
 # S3 Bucket for CloudTrail Logs
 # -----------------------------------------------------------------------------
@@ -83,6 +86,11 @@ resource "aws_s3_bucket_policy" "cloudtrail" {
         Principal = { Service = "cloudtrail.amazonaws.com" }
         Action    = "s3:GetBucketAcl"
         Resource  = aws_s3_bucket.cloudtrail[0].arn
+        Condition = {
+          StringEquals = {
+            "aws:SourceArn" = local.trail_arn
+          }
+        }
       },
       {
         Sid       = "AWSCloudTrailWrite"
@@ -92,7 +100,8 @@ resource "aws_s3_bucket_policy" "cloudtrail" {
         Resource  = "${aws_s3_bucket.cloudtrail[0].arn}/${var.s3_key_prefix}/AWSLogs/*"
         Condition = {
           StringEquals = {
-            "s3:x-amz-acl" = "bucket-owner-full-control"
+            "s3:x-amz-acl"  = "bucket-owner-full-control"
+            "aws:SourceArn" = local.trail_arn
           }
         }
       },

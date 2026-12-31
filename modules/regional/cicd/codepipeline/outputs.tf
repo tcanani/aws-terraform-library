@@ -32,7 +32,7 @@ output "artifact_bucket_name" {
 
 output "artifact_bucket_arn" {
   description = "S3 artifact bucket ARN"
-  value       = local.enabled && local.create_artifact_bucket ? aws_s3_bucket.artifacts[0].arn : ""
+  value       = local.enabled && local.create_artifact_bucket ? aws_s3_bucket.artifacts[0].arn : (var.artifact_bucket_name != null ? local.artifact_bucket_arn : "")
 }
 
 output "service_role_arn" {

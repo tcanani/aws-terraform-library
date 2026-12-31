@@ -85,4 +85,12 @@ locals {
   }
 
   tags = merge(local.default_tags, var.tags)
+
+  # Inference profiles route requests to other regions, so they need the
+  # profile and the model in every region
+  model_arns = var.model_arns != null ? var.model_arns : [
+    "arn:aws:bedrock:*::foundation-model/*",
+    "arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/*",
+    "arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:application-inference-profile/*",
+  ]
 }

@@ -71,6 +71,7 @@ resource "aws_lambda_function" "this" {
 
   # Deployment package (Zip only - Lambda@Edge does not support container images)
   filename          = var.filename
+  source_code_hash  = var.source_code_hash != null ? var.source_code_hash : try(filebase64sha256(var.filename), null)
   s3_bucket         = var.s3_bucket
   s3_key            = var.s3_key
   s3_object_version = var.s3_object_version

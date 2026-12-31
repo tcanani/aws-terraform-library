@@ -110,6 +110,8 @@ module "codepipeline" {
 | enabled | Enable pipeline | `bool` | tier default | no |
 | create_artifact_bucket | Create S3 artifact bucket | `bool` | tier default | no |
 | artifact_bucket_name | Existing bucket name | `string` | `null` | no |
+| source_bucket_arns | Other S3 buckets the pipeline reads | `list(string)` | `[]` | no |
+| passable_role_arns | ECS roles the pipeline may pass | `list(string)` | roles of the account, only to ECS tasks | no |
 | pipeline_type | Pipeline type (V1/V2) | `string` | tier default | no |
 | execution_mode | Execution mode | `string` | tier default | no |
 | stages | Pipeline stages | `list(object)` | `[]` | no |

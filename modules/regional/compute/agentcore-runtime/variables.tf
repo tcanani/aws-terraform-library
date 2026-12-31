@@ -144,6 +144,12 @@ variable "server_protocol" {
 # Auth Configuration
 # -----------------------------------------------------------------------------
 
+variable "model_arns" {
+  description = "ARNs of the Bedrock models and inference profiles that the agent may call. An inference profile also needs the model ARN of each region it uses. When null, every model"
+  type        = list(string)
+  default     = null
+}
+
 variable "enable_jwt_auth" {
   description = "Enable JWT authorizer for inbound requests (overrides tier default)"
   type        = bool

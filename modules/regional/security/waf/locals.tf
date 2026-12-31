@@ -8,8 +8,8 @@ locals {
   # ---------------------------------------------------------------------------
   tier_defaults = {
     basic = {
-      enable_common_rules     = false
-      enable_known_bad_inputs = false
+      enable_common_rules     = true
+      enable_known_bad_inputs = true
       enable_sql_injection    = false
       enable_bot_control      = false
       enable_rate_limiting    = false
@@ -17,11 +17,11 @@ locals {
       logging_enabled         = false
     }
     starter = {
-      enable_common_rules     = false
-      enable_known_bad_inputs = false
+      enable_common_rules     = true
+      enable_known_bad_inputs = true
       enable_sql_injection    = false
       enable_bot_control      = false
-      enable_rate_limiting    = false
+      enable_rate_limiting    = true
       rate_limit              = 2000
       logging_enabled         = false
     }

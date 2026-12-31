@@ -145,6 +145,7 @@ module "opensearch" {
   tier        = var.tier
 
   collection_type          = "VECTORSEARCH"
+  network_policy_type      = "public" # the knowledge base reaches it over HTTPS, with IAM
   kms_key_arn              = module.kms.arn
   access_policy_principals = [data.aws_caller_identity.current.arn]
 

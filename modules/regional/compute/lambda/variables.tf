@@ -64,6 +64,12 @@ variable "filename" {
   default     = null
 }
 
+variable "source_code_hash" {
+  description = "Base64-encoded SHA-256 of the package, which triggers a new deploy when it changes. When null, it is calculated from filename"
+  type        = string
+  default     = null
+}
+
 variable "s3_bucket" {
   description = "S3 bucket containing the function deployment package"
   type        = string

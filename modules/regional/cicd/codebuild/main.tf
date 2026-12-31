@@ -46,7 +46,9 @@ resource "aws_iam_role_policy" "codebuild" {
             "arn:aws:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:${local.log_group_name}",
             "arn:aws:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:${local.log_group_name}:*"
           ]
-        },
+        }
+      ],
+      length(local.bucket_arns) > 0 ? [
         {
           Effect = "Allow"
           Action = [
@@ -55,9 +57,9 @@ resource "aws_iam_role_policy" "codebuild" {
             "s3:GetBucketVersioning",
             "s3:PutObject"
           ]
-          Resource = ["*"]
+          Resource = concat(local.bucket_arns, [for arn in local.bucket_arns : "${arn}/*"])
         }
-      ],
+      ] : [],
       local.privileged_mode ? [
         {
           Effect = "Allow"
@@ -195,4 +197,11 @@ resource "aws_codebuild_project" "this" {
   tags = merge(local.tags, {
     Name = local.project_name
   })
+}
+
+check "pipeline_bucket_is_known" {
+  assert {
+    condition     = (var.source_type != "CODEPIPELINE" && var.artifact_type != "CODEPIPELINE") || length(var.bucket_arns) > 0
+    error_message = "Builds started by CodePipeline need its artifact bucket in bucket_arns, or they cannot read the source."
+  }
 }

@@ -56,3 +56,15 @@ run "enterprise_records_s3_and_lambda_data_events" {
     error_message = "Both S3 and Lambda data events must be recorded."
   }
 }
+
+run "bucket_accepts_only_this_trail" {
+  command = apply
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_s3_bucket_policy.cloudtrail[0].policy).Statement :
+      s.Condition.StringEquals["aws:SourceArn"] == "arn:aws:cloudtrail:us-east-1:123456789012:trail/app-dev-trail" if s.Effect == "Allow"
+    ])
+    error_message = "Trails of other accounts must not write to the bucket."
+  }
+}

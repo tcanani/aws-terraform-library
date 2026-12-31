@@ -24,6 +24,7 @@ module "codebuild" {
   environment_variables = var.environment_variables
   vpc_config            = var.vpc_config
   kms_key_arn           = var.kms_key_arn
+  bucket_arns           = concat(module.codepipeline[*].artifact_bucket_arn, var.build_bucket_arns)
 
   tags = local.tags
 }

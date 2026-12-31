@@ -154,7 +154,7 @@ resource "aws_autoscaling_group" "this" {
       launch_template {
         launch_template_specification {
           launch_template_id = aws_launch_template.this.id
-          version            = "$Latest"
+          version            = aws_launch_template.this.latest_version
         }
 
         dynamic "override" {
@@ -178,7 +178,7 @@ resource "aws_autoscaling_group" "this" {
     for_each = local.use_mixed_instances ? [] : [1]
     content {
       id      = aws_launch_template.this.id
-      version = "$Latest"
+      version = aws_launch_template.this.latest_version
     }
   }
 
