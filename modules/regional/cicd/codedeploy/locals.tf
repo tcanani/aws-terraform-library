@@ -48,14 +48,27 @@ locals {
   # Resolved Configuration
   # ---------------------------------------------------------------------------
   enabled                     = coalesce(var.enabled, local.tier_config.enabled)
-  deployment_type             = coalesce(var.deployment_type, local.tier_config.deployment_type)
-  deployment_option           = coalesce(var.deployment_option, local.tier_config.deployment_option)
+  deployment_type             = coalesce(var.deployment_type, local.is_server ? local.tier_config.deployment_type : "BLUE_GREEN")
+  deployment_option           = coalesce(var.deployment_option, local.is_server ? local.tier_config.deployment_option : "WITH_TRAFFIC_CONTROL")
   minimum_healthy_hosts_type  = coalesce(var.minimum_healthy_hosts_type, local.tier_config.minimum_healthy_hosts_type)
   minimum_healthy_hosts_value = coalesce(var.minimum_healthy_hosts_value, local.tier_config.minimum_healthy_hosts_value)
   auto_rollback               = coalesce(var.auto_rollback, local.tier_config.auto_rollback)
 
   # Determine managed policy based on compute platform
-  managed_policy_arn = var.compute_platform == "ECS" ? "arn:aws:iam::aws:policy/AWSCodeDeployRoleForECS" : "arn:aws:iam::aws:policy/AWSCodeDeployRole"
+  # ECS and Lambda deployments are always blue/green with traffic control.
+  is_server = var.compute_platform == "Server"
+
+  managed_policy_arn = {
+    Server = "arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole"
+    ECS    = "arn:aws:iam::aws:policy/AWSCodeDeployRoleForECS"
+    Lambda = "arn:aws:iam::aws:policy/service-role/AWSCodeDeployRoleForLambda"
+  }[var.compute_platform]
+
+  deployment_config_name = coalesce(var.deployment_config_name, {
+    Server = "CodeDeployDefault.AllAtOnce"
+    ECS    = "CodeDeployDefault.ECSAllAtOnce"
+    Lambda = "CodeDeployDefault.LambdaAllAtOnce"
+  }[var.compute_platform])
 
   # ---------------------------------------------------------------------------
   # Naming

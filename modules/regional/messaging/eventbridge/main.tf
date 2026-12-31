@@ -25,7 +25,7 @@ resource "aws_cloudwatch_event_rule" "this" {
 
   name                = "${local.name_prefix}-${each.key}"
   description         = each.value.description
-  event_bus_name      = local.create_custom_bus ? aws_cloudwatch_event_bus.this[0].name : "default"
+  event_bus_name      = local.rule_bus_names[each.key]
   event_pattern       = each.value.event_pattern
   schedule_expression = each.value.schedule_expression
   state               = each.value.state
@@ -43,7 +43,7 @@ resource "aws_cloudwatch_event_target" "this" {
   for_each = local.rule_targets
 
   rule           = aws_cloudwatch_event_rule.this[each.value.rule_name].name
-  event_bus_name = local.create_custom_bus ? aws_cloudwatch_event_bus.this[0].name : "default"
+  event_bus_name = local.rule_bus_names[each.value.rule_name]
   arn            = each.value.target.arn
   input          = each.value.target.input
   input_path     = each.value.target.input_path

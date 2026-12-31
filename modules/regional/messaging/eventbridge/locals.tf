@@ -44,6 +44,14 @@ locals {
   name_prefix    = "${var.name}-${var.environment}"
   event_bus_name = local.create_custom_bus ? local.name_prefix : "default"
 
+  # EventBridge only runs scheduled rules on the default bus, so they go there
+  # even when a custom bus is created for the event patterns.
+  rule_bus_names = {
+    for rule_name, rule in var.rules : rule_name => (
+      local.create_custom_bus && rule.schedule_expression == null ? aws_cloudwatch_event_bus.this[0].name : "default"
+    )
+  }
+
   # ---------------------------------------------------------------------------
   # Flatten rules -> targets for for_each
   # ---------------------------------------------------------------------------

@@ -14,7 +14,7 @@ locals {
 
   standard_arns = {
     aws_foundational = "arn:${local.partition}:securityhub:${local.region}::standards/aws-foundational-security-best-practices/v/1.0.0"
-    cis_benchmark    = "arn:${local.partition}:securityhub:::ruleset/cis-aws-foundations-benchmark/v/1.4.0"
+    cis_benchmark    = "arn:${local.partition}:securityhub:${local.region}::standards/cis-aws-foundations-benchmark/v/5.0.0"
     pci_dss          = "arn:${local.partition}:securityhub:${local.region}::standards/pci-dss/v/3.2.1"
   }
 

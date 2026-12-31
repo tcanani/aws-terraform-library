@@ -76,6 +76,11 @@ variable "allocated_storage" {
   description = "Allocated storage in GB (overrides tier default)"
   type        = number
   default     = null
+
+  validation {
+    condition     = var.allocated_storage == null || var.allocated_storage >= 20
+    error_message = "allocated_storage must be at least 20 GB, the minimum for gp2 and gp3"
+  }
 }
 
 variable "max_allocated_storage" {

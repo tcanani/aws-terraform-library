@@ -11,6 +11,17 @@ resource "aws_cognito_user_pool" "this" {
 
   mfa_configuration = local.mfa_configuration
 
+  # Threat protection (AUDIT/ENFORCED) is only available on the Plus plan.
+  user_pool_tier = local.advanced_security_mode != "OFF" ? "PLUS" : null
+
+  # MFA needs at least one factor. TOTP has no cost and no SMS setup.
+  dynamic "software_token_mfa_configuration" {
+    for_each = local.mfa_configuration != "OFF" ? [1] : []
+    content {
+      enabled = true
+    }
+  }
+
   # Password policy
   password_policy {
     minimum_length    = local.password_min_length

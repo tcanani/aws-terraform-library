@@ -6,7 +6,7 @@ Creates a cross-region backup copy configuration with an optional destination va
 
 - Automatic destination vault creation in target region
 - Cross-region backup copy with lifecycle management
-- Cold storage transition for destination copies (Enterprise)
+- Optional cold storage transition for destination copies
 - Tag-based and resource-based selections
 - Automatic IAM role creation
 - Tier-based defaults
@@ -61,7 +61,7 @@ module "backup_cross_region" {
   destination_kms_key_arn = module.kms_replica.arn
 
   # Custom schedule and lifecycle
-  schedule                            = "rate(6 hours)"
+  schedule                            = "cron(0 0/6 * * ? *)"
   source_delete_after_days            = 60
   destination_delete_after_days       = 180
   destination_cold_storage_after_days = 30
@@ -114,7 +114,7 @@ module "backup_cross_region" {
 |---------|---------|----------|------------|
 | Enabled | No | No | Yes |
 | Destination Delete After | 7 days | 30 days | 90 days |
-| Destination Cold Storage After | n/a | n/a | 30 days |
+| Destination Cold Storage After | n/a | n/a | n/a |
 
 ## Requirements
 

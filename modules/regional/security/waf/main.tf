@@ -63,10 +63,6 @@ resource "aws_wafv2_web_acl" "this" {
       name     = "ip-allowlist"
       priority = 1
 
-      override_action {
-        none {}
-      }
-
       statement {
         ip_set_reference_statement {
           arn = aws_wafv2_ip_set.allowlist[0].arn

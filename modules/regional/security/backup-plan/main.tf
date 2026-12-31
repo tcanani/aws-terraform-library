@@ -54,11 +54,34 @@ resource "aws_backup_plan" "this" {
     schedule                 = local.schedule
     start_window             = var.start_window_minutes
     completion_window        = var.completion_window_minutes
-    enable_continuous_backup = local.enable_continuous_backup
+    enable_continuous_backup = local.enable_continuous_backup && !local.separate_continuous_rule
 
     lifecycle {
       cold_storage_after = local.cold_storage_after_days
       delete_after       = local.delete_after_days
+    }
+  }
+
+  dynamic "rule" {
+    for_each = local.separate_continuous_rule ? [1] : []
+    content {
+      rule_name                = "${local.name_prefix}-continuous-rule"
+      target_vault_name        = var.vault_name
+      schedule                 = local.schedule
+      start_window             = var.start_window_minutes
+      completion_window        = var.completion_window_minutes
+      enable_continuous_backup = true
+
+      lifecycle {
+        delete_after = min(local.delete_after_days, local.continuous_max_days)
+      }
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = local.cold_storage_after_days == null || local.delete_after_days >= coalesce(local.cold_storage_after_days, 0) + 90
+      error_message = "delete_after_days must be at least 90 days after cold_storage_after_days: AWS Backup keeps recovery points in cold storage for 90 days or more."
     }
   }
 

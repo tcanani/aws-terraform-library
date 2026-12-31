@@ -134,7 +134,7 @@ module "aurora" {
 | Instance Class | N/A | N/A | db.r6g.large |
 | Instance Count | 1 | 2 | 2 |
 | Multi-AZ | No | Yes | Yes |
-| Backup Retention | 7 days | 30 days | 90 days |
+| Backup Retention | 7 days | 30 days | 35 days (RDS maximum) |
 | Deletion Protection | No | Yes | Yes |
 | Performance Insights | No | Yes (7 days) | Yes (31 days) |
 
