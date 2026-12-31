@@ -54,8 +54,7 @@ variable "tier" {
 # -----------------------------------------------------------------------------
 
 module "dynamodb" {
-  source  = "app.terraform.io/canani/module-dynamodb/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/data/dynamodb"
 
   name        = var.name
   environment = var.environment

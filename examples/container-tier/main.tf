@@ -80,8 +80,7 @@ variable "container_port" {
 # -----------------------------------------------------------------------------
 
 module "containers" {
-  source  = "app.terraform.io/canani/composition-container-tier/aws"
-  version = "~> 1.0"
+  source = "../../compositions/container-tier"
 
   name        = var.name
   environment = var.environment

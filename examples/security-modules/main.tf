@@ -69,8 +69,7 @@ variable "alb_arn" {
 # -----------------------------------------------------------------------------
 
 module "kms" {
-  source  = "app.terraform.io/canani/module-kms/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/kms"
 
   name        = var.name
   environment = var.environment
@@ -93,8 +92,7 @@ module "kms" {
 # -----------------------------------------------------------------------------
 
 module "acm" {
-  source  = "app.terraform.io/canani/module-acm/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/acm"
 
   name        = var.name
   environment = var.environment
@@ -121,8 +119,7 @@ module "acm" {
 # -----------------------------------------------------------------------------
 
 module "waf" {
-  source  = "app.terraform.io/canani/module-waf/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/waf"
 
   name        = var.name
   environment = var.environment

@@ -84,8 +84,7 @@ variable "sns_topic_arn" {
 # -----------------------------------------------------------------------------
 
 module "logs" {
-  source  = "app.terraform.io/canani/module-cloudwatch-logs/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/observability/cloudwatch-logs"
 
   name        = var.name
   environment = var.environment
@@ -129,8 +128,7 @@ module "logs" {
 # -----------------------------------------------------------------------------
 
 module "alarms" {
-  source  = "app.terraform.io/canani/module-cloudwatch-alarms/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/observability/cloudwatch-alarms"
 
   name        = var.name
   environment = var.environment
@@ -180,8 +178,7 @@ module "alarms" {
 # -----------------------------------------------------------------------------
 
 module "dashboard" {
-  source  = "app.terraform.io/canani/module-cloudwatch-dashboard/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/observability/cloudwatch-dashboard"
 
   name        = var.name
   environment = var.environment

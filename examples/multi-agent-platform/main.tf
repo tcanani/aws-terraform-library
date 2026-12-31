@@ -58,8 +58,7 @@ variable "tier" {
 # -----------------------------------------------------------------------------
 
 module "kms" {
-  source  = "app.terraform.io/canani/module-kms/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/kms"
 
   name        = var.name
   environment = var.environment
@@ -75,8 +74,7 @@ module "kms" {
 # -----------------------------------------------------------------------------
 
 module "agent_stack" {
-  source  = "app.terraform.io/canani/composition-ai-agent-stack/aws"
-  version = "~> 1.0"
+  source = "../../compositions/ai-agent-stack"
 
   name        = var.name
   environment = var.environment
@@ -140,8 +138,7 @@ module "agent_stack" {
 # -----------------------------------------------------------------------------
 
 module "opensearch" {
-  source  = "app.terraform.io/canani/module-opensearch-serverless/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/data/opensearch-serverless"
 
   name        = var.name
   environment = var.environment
@@ -159,8 +156,7 @@ module "opensearch" {
 # -----------------------------------------------------------------------------
 
 module "bedrock_kb" {
-  source  = "app.terraform.io/canani/module-bedrock-knowledge-base/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/data/bedrock-knowledge-base"
 
   name        = var.name
   environment = var.environment
@@ -177,8 +173,7 @@ module "bedrock_kb" {
 # -----------------------------------------------------------------------------
 
 module "ssm_api_endpoint" {
-  source  = "app.terraform.io/canani/module-ssm-parameter/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/ssm-parameter"
 
   name        = var.name
   environment = var.environment
@@ -192,8 +187,7 @@ module "ssm_api_endpoint" {
 }
 
 module "ssm_cognito_pool_id" {
-  source  = "app.terraform.io/canani/module-ssm-parameter/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/ssm-parameter"
 
   name        = var.name
   environment = var.environment

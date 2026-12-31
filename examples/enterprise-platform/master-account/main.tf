@@ -77,8 +77,7 @@ locals {
 # =============================================================================
 
 module "organization" {
-  source  = "app.terraform.io/canani/module-organization/aws"
-  version = "~> 1.0"
+  source = "../../../modules/global/account/organization"
 
   name        = var.name
   environment = var.environment
@@ -114,8 +113,7 @@ module "organization" {
 # =============================================================================
 
 module "account_baseline" {
-  source  = "app.terraform.io/canani/module-account-baseline/aws"
-  version = "~> 1.0"
+  source = "../../../modules/global/account/account-baseline"
 
   name        = var.name
   environment = var.environment
@@ -131,8 +129,7 @@ module "account_baseline" {
 # =============================================================================
 
 module "cloudtrail" {
-  source  = "app.terraform.io/canani/module-cloudtrail/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/cloudtrail"
 
   name        = var.name
   environment = var.environment
@@ -155,8 +152,7 @@ module "cloudtrail" {
 # =============================================================================
 
 module "security_hub" {
-  source  = "app.terraform.io/canani/module-security-hub/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/security-hub"
 
   name        = var.name
   environment = var.environment

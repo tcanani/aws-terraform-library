@@ -80,8 +80,7 @@ locals {
 # =============================================================================
 
 module "account_baseline" {
-  source  = "app.terraform.io/canani/module-account-baseline/aws"
-  version = "~> 1.0"
+  source = "../../../modules/global/account/account-baseline"
 
   name        = var.name
   environment = var.environment
@@ -97,8 +96,7 @@ module "account_baseline" {
 # =============================================================================
 
 module "vpc" {
-  source  = "app.terraform.io/canani/module-vpc/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/networking/vpc"
 
   name        = "${var.name}-shared"
   environment = var.environment
@@ -112,8 +110,7 @@ module "vpc" {
 }
 
 module "nat" {
-  source  = "app.terraform.io/canani/module-nat/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/networking/nat"
 
   name        = "${var.name}-shared"
   environment = var.environment
@@ -127,8 +124,7 @@ module "nat" {
 }
 
 module "sg_bastion" {
-  source  = "app.terraform.io/canani/module-security-group/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/security-group"
 
   name        = "${var.name}-bastion"
   environment = var.environment
@@ -144,8 +140,7 @@ module "sg_bastion" {
 # =============================================================================
 
 module "transit_gateway" {
-  source  = "app.terraform.io/canani/module-transit-gateway/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/networking/transit-gateway"
 
   name        = var.name
   environment = var.environment
@@ -169,8 +164,7 @@ module "transit_gateway" {
 # =============================================================================
 
 module "kms_backup" {
-  source  = "app.terraform.io/canani/module-kms/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/kms"
 
   name        = "${var.name}-backup"
   environment = var.environment
@@ -181,8 +175,7 @@ module "kms_backup" {
 }
 
 module "kms_general" {
-  source  = "app.terraform.io/canani/module-kms/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/kms"
 
   name        = "${var.name}-shared"
   environment = var.environment
@@ -197,8 +190,7 @@ module "kms_general" {
 # =============================================================================
 
 module "backup_vault" {
-  source  = "app.terraform.io/canani/module-backup-vault/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/backup-vault"
 
   name        = "${var.name}-central"
   environment = var.environment
@@ -213,8 +205,7 @@ module "backup_vault" {
 }
 
 module "backup_plan" {
-  source  = "app.terraform.io/canani/module-backup-plan/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/backup-plan"
 
   name        = "${var.name}-shared"
   environment = var.environment

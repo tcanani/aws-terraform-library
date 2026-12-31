@@ -70,8 +70,7 @@ variable "allowed_security_group_ids" {
 # -----------------------------------------------------------------------------
 
 module "efs" {
-  source  = "app.terraform.io/canani/module-efs/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/storage/efs"
 
   name        = var.name
   environment = var.environment

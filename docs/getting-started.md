@@ -9,7 +9,6 @@ This guide walks you through deploying your first infrastructure with the AWS Te
 | Terraform | >= 1.14.0 | [Install guide](https://developer.hashicorp.com/terraform/install) |
 | AWS CLI | v2 | [Install guide](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) |
 | AWS Account | - | With admin-level IAM credentials configured |
-| HCP Terraform | - | Free account for private registry access |
 
 Verify your setup:
 
@@ -26,30 +25,11 @@ aws sts get-caller-identity
 
 ## Installation
 
-Modules are distributed via the HCP Terraform private registry. Each module is downloaded individually (not the entire repository).
-
-### Step 1: Authenticate with HCP Terraform
-
-Run this once to save your credentials:
-
-```bash
-terraform login
-```
-
-This opens a browser to generate an API token. The token is saved to `~/.terraform.d/credentials.tfrc.json`.
-
-Alternatively, set an environment variable:
-
-```bash
-export TF_TOKEN_app_terraform_io="your-token-here"
-```
-
-### Step 2: Reference modules from the registry
+There is nothing to install: Terraform downloads the modules from this public repository, without an account or a token.
 
 ```hcl
 module "vpc" {
-  source  = "app.terraform.io/canani/module-vpc/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -57,17 +37,19 @@ module "vpc" {
 }
 ```
 
-All modules, compositions, and blueprints follow the format: `app.terraform.io/canani/<name>/aws`
+The part after `//` is the folder of the module, composition or blueprint. Replace `ref=main` with a commit hash to pin the version, so that a later change here does not reach your infrastructure without your review.
 
 ## Your First Deploy
 
 The fastest path is the **standalone-starter** example, which deploys a complete web application stack using the Starter tier (~$200/month).
 
-### Step 1: Copy the example
+### Step 1: Get the example
+
+The examples refer to the modules by relative path, so run them inside the repository:
 
 ```bash
-cp -r examples/standalone-starter my-project
-cd my-project
+git clone https://github.com/tcanani/aws-terraform-library.git
+cd aws-terraform-library/examples/standalone-starter
 ```
 
 ### Step 2: Review and configure variables
@@ -98,8 +80,7 @@ The blueprint is already configured with sensible defaults:
 
 ```hcl
 module "webapp" {
-  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//blueprints/standalone-web-app?ref=main"
 
   name        = var.name
   environment = var.environment
@@ -197,8 +178,7 @@ Tiers provide defaults, but every setting can be overridden. Set a variable expl
 
 ```hcl
 module "vpc" {
-  source  = "app.terraform.io/canani/module-vpc/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -221,8 +201,7 @@ You do not need to use blueprints or compositions. Every module works standalone
 
 ```hcl
 module "vpc" {
-  source  = "app.terraform.io/canani/module-vpc/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -230,8 +209,7 @@ module "vpc" {
 }
 
 module "alb" {
-  source  = "app.terraform.io/canani/module-alb/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/alb?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -250,8 +228,7 @@ Compositions combine related modules with pre-wired connections:
 ```hcl
 # Instead of configuring VPC + NAT + Security Groups separately:
 module "network" {
-  source  = "app.terraform.io/canani/composition-network-stack/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/network-stack?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -267,8 +244,7 @@ Blueprints wire together multiple compositions into a full architecture:
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//blueprints/standalone-web-app?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -282,8 +258,7 @@ Blueprints let you toggle components on or off:
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//blueprints/standalone-web-app?ref=main"
 
   name        = "myapp"
   environment = "dev"

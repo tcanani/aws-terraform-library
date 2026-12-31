@@ -53,8 +53,7 @@ variable "tier" {
 # -----------------------------------------------------------------------------
 
 module "serverless" {
-  source  = "app.terraform.io/canani/composition-serverless-tier/aws"
-  version = "~> 1.0"
+  source = "../../compositions/serverless-tier"
 
   name        = var.name
   environment = var.environment

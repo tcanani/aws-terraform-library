@@ -85,8 +85,7 @@ variable "service_name" {
 # -----------------------------------------------------------------------------
 
 module "cicd" {
-  source  = "app.terraform.io/canani/composition-ci-cd-stack/aws"
-  version = "~> 1.0"
+  source = "../../compositions/ci-cd-stack"
 
   name        = var.name
   environment = var.environment

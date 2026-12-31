@@ -125,8 +125,7 @@ locals {
 # =============================================================================
 
 module "vpc" {
-  source  = "app.terraform.io/canani/module-vpc/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/networking/vpc"
 
   name        = var.name
   environment = var.environment
@@ -140,8 +139,7 @@ module "vpc" {
 }
 
 module "nat" {
-  source  = "app.terraform.io/canani/module-nat/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/networking/nat"
 
   name        = var.name
   environment = var.environment
@@ -172,8 +170,7 @@ resource "aws_ec2_transit_gateway_vpc_attachment" "app" {
 }
 
 module "vpc_endpoints" {
-  source  = "app.terraform.io/canani/module-vpc-endpoints/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/networking/vpc-endpoints"
 
   name        = var.name
   environment = var.environment
@@ -187,8 +184,7 @@ module "vpc_endpoints" {
 
 # Security Groups
 module "sg_eks" {
-  source  = "app.terraform.io/canani/module-security-group/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/security-group"
 
   name        = "${var.name}-eks"
   environment = var.environment
@@ -201,8 +197,7 @@ module "sg_eks" {
 }
 
 module "sg_database" {
-  source  = "app.terraform.io/canani/module-security-group/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/security-group"
 
   name        = "${var.name}-db"
   environment = var.environment
@@ -216,8 +211,7 @@ module "sg_database" {
 }
 
 module "sg_redis" {
-  source  = "app.terraform.io/canani/module-security-group/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/security-group"
 
   name        = "${var.name}-redis"
   environment = var.environment
@@ -235,8 +229,7 @@ module "sg_redis" {
 # =============================================================================
 
 module "account_baseline" {
-  source  = "app.terraform.io/canani/module-account-baseline/aws"
-  version = "~> 1.0"
+  source = "../../../modules/global/account/account-baseline"
 
   name        = var.name
   environment = var.environment
@@ -248,8 +241,7 @@ module "account_baseline" {
 }
 
 module "kms_rds" {
-  source  = "app.terraform.io/canani/module-kms/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/kms"
 
   name        = "${var.name}-rds"
   environment = var.environment
@@ -260,8 +252,7 @@ module "kms_rds" {
 }
 
 module "kms_general" {
-  source  = "app.terraform.io/canani/module-kms/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/kms"
 
   name        = "${var.name}-general"
   environment = var.environment
@@ -273,8 +264,7 @@ module "kms_general" {
 
 # Secrets Manager — one per database (for_each pattern)
 module "db_secrets" {
-  source  = "app.terraform.io/canani/module-secrets-manager/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/secrets/secrets-manager"
 
   for_each = local.databases
 
@@ -291,8 +281,7 @@ module "db_secrets" {
 # =============================================================================
 
 module "ecr" {
-  source  = "app.terraform.io/canani/module-ecr/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/compute/ecr"
 
   name        = var.name
   environment = var.environment
@@ -307,8 +296,7 @@ module "ecr" {
 }
 
 module "eks_cluster" {
-  source  = "app.terraform.io/canani/module-eks-cluster/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/compute/eks-cluster"
 
   name        = var.name
   environment = var.environment
@@ -325,8 +313,7 @@ module "eks_cluster" {
 }
 
 module "eks_node_group" {
-  source  = "app.terraform.io/canani/module-eks-node-group/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/compute/eks-node-group"
 
   name         = var.name
   environment  = var.environment
@@ -345,8 +332,7 @@ module "eks_node_group" {
 }
 
 module "eks_addons" {
-  source  = "app.terraform.io/canani/module-eks-addons/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/compute/eks-addons"
 
   name         = var.name
   environment  = var.environment
@@ -358,8 +344,7 @@ module "eks_addons" {
 
 # IRSA — IAM role for Kubernetes service accounts
 module "irsa_app" {
-  source  = "app.terraform.io/canani/module-irsa/aws"
-  version = "~> 1.0"
+  source = "../../../modules/global/iam/irsa"
 
   name                 = "${var.name}-app"
   environment          = var.environment
@@ -382,8 +367,7 @@ module "irsa_app" {
 
 # Aurora PostgreSQL clusters (for_each pattern — add more entries to locals map)
 module "rds_aurora" {
-  source  = "app.terraform.io/canani/module-rds-aurora/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/data/rds-aurora"
 
   for_each = local.databases
 
@@ -409,8 +393,7 @@ module "rds_aurora" {
 
 # ElastiCache Redis
 module "redis" {
-  source  = "app.terraform.io/canani/module-elasticache-redis/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/data/elasticache-redis"
 
   name        = var.name
   environment = var.environment
@@ -433,8 +416,7 @@ module "redis" {
 
 # Standard SQS queues (for_each pattern)
 module "sqs_standard" {
-  source  = "app.terraform.io/canani/module-sqs-queue/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/messaging/sqs-queue"
 
   for_each = toset(local.sqs_standard_queues)
 
@@ -447,8 +429,7 @@ module "sqs_standard" {
 
 # FIFO SQS queues
 module "sqs_fifo" {
-  source  = "app.terraform.io/canani/module-sqs-queue/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/messaging/sqs-queue"
 
   for_each = toset(local.sqs_fifo_queues)
 
@@ -462,8 +443,7 @@ module "sqs_fifo" {
 
 # SNS topic for operational alerts
 module "sns_alerts" {
-  source  = "app.terraform.io/canani/module-sns-topic/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/messaging/sns-topic"
 
   name        = "${var.name}-alerts"
   environment = var.environment
@@ -477,8 +457,7 @@ module "sns_alerts" {
 # =============================================================================
 
 module "s3_logs" {
-  source  = "app.terraform.io/canani/module-s3-bucket/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/storage/s3-bucket"
 
   name        = "${var.name}-logs"
   environment = var.environment
@@ -488,8 +467,7 @@ module "s3_logs" {
 }
 
 module "s3_assets" {
-  source  = "app.terraform.io/canani/module-s3-bucket/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/storage/s3-bucket"
 
   name        = "${var.name}-assets"
   environment = var.environment
@@ -501,8 +479,7 @@ module "s3_assets" {
 # CloudFront for static assets
 # Uncomment when ALB is available:
 # module "cloudfront" {
-#   source  = "app.terraform.io/canani/module-cloudfront-alb/aws"
-#   version = "~> 1.0"
+#   source = "../../../modules/global/cdn/cloudfront-alb"
 #
 #   name            = var.name
 #   environment     = var.environment
@@ -526,8 +503,7 @@ module "s3_assets" {
 # =============================================================================
 
 module "backup_vault" {
-  source  = "app.terraform.io/canani/module-backup-vault/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/backup-vault"
 
   name        = var.name
   environment = var.environment
@@ -539,8 +515,7 @@ module "backup_vault" {
 }
 
 module "backup_plan" {
-  source  = "app.terraform.io/canani/module-backup-plan/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/security/backup-plan"
 
   name        = var.name
   environment = var.environment
@@ -575,8 +550,7 @@ module "backup_plan" {
 # =============================================================================
 
 module "cloudwatch_logs" {
-  source  = "app.terraform.io/canani/module-cloudwatch-logs/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/observability/cloudwatch-logs"
 
   name        = var.name
   environment = var.environment
@@ -586,14 +560,13 @@ module "cloudwatch_logs" {
 }
 
 module "cloudwatch_alarms" {
-  source  = "app.terraform.io/canani/module-cloudwatch-alarms/aws"
-  version = "~> 1.0"
+  source = "../../../modules/regional/observability/cloudwatch-alarms"
 
   name        = var.name
   environment = var.environment
   tier        = local.tier
 
-  sns_topic_arn = module.sns_alerts.arn
+  alarm_actions = [module.sns_alerts.arn]
 
   tags = local.tags
 }
@@ -603,8 +576,7 @@ module "cloudwatch_alarms" {
 # =============================================================================
 
 module "route53" {
-  source  = "app.terraform.io/canani/module-route53-zones/aws"
-  version = "~> 1.0"
+  source = "../../../modules/global/dns/route53-zones"
 
   name        = var.name
   environment = var.environment

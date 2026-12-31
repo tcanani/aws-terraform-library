@@ -72,8 +72,7 @@ variable "lambda_handler" {
 # -----------------------------------------------------------------------------
 
 module "lambda" {
-  source  = "app.terraform.io/canani/module-lambda/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/lambda"
 
   name        = var.name
   environment = var.environment
@@ -112,8 +111,7 @@ module "lambda" {
 # -----------------------------------------------------------------------------
 
 module "api_gateway" {
-  source  = "app.terraform.io/canani/module-api-gateway/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/api-gateway"
 
   name        = var.name
   environment = var.environment
