@@ -55,7 +55,7 @@ module "eks_cluster" {
   environment = "dev"
 
   subnet_ids                = module.vpc.private_subnet_ids
-  kubernetes_version        = "1.32"
+  kubernetes_version        = "1.36"
   endpoint_public_access    = true
   endpoint_private_access   = true
   public_access_cidrs       = ["10.0.0.0/8"]

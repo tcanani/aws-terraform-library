@@ -71,7 +71,7 @@ variable "cognito_allowed_oauth_scopes" {
 # -----------------------------------------------------------------------------
 
 variable "runtime" {
-  description = "Lambda runtime (e.g., python3.12, nodejs20.x)"
+  description = "Lambda runtime (e.g., python3.13, nodejs24.x)"
   type        = string
   default     = null
 }

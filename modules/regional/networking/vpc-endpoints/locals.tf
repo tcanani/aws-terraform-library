@@ -54,7 +54,7 @@ locals {
   gateway_endpoints   = coalesce(var.gateway_endpoints, local.tier_config.gateway_endpoints)
   interface_endpoints = coalesce(var.interface_endpoints, local.tier_config.interface_endpoints)
 
-  region = data.aws_region.current.id
+  region = data.aws_region.current.region
 
   # Build full service names for gateway endpoints
   gateway_endpoint_services = {

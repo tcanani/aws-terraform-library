@@ -26,10 +26,11 @@ mock_provider "aws" {
 }
 
 variables {
-  name              = "app"
-  environment       = "dev"
-  tier              = "enterprise"
-  source_vault_name = "vault"
+  destination_region = "us-west-2"
+  name               = "app"
+  environment        = "dev"
+  tier               = "enterprise"
+  source_vault_name  = "vault"
 }
 
 run "enterprise_copy_has_a_valid_lifecycle" {

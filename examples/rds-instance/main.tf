@@ -81,11 +81,11 @@ module "rds" {
 
   # Engine
   engine         = "postgres"
-  engine_version = "16.4"
+  engine_version = "16"
 
   # Database
   database_name   = var.database_name
-  master_username = "admin"
+  master_username = "dbadmin"
 
   # Let RDS manage the master password via Secrets Manager
   manage_master_user_password = true

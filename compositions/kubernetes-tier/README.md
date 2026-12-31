@@ -41,7 +41,7 @@ module "kubernetes" {
   vpc_id     = module.network.vpc_id
   subnet_ids = module.network.private_subnet_ids
 
-  kubernetes_version = "1.32"
+  kubernetes_version = "1.36"
 }
 ```
 

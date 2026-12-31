@@ -17,7 +17,7 @@ Creates a cross-region backup copy configuration with an optional destination va
 
 ```hcl
 module "backup_cross_region" {
-  source = "../../modules/cross-region/backup-cross-region"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/cross-region/backup-cross-region?ref=main"
 
   destination_region = "us-west-2"
 
@@ -46,7 +46,7 @@ module "backup_cross_region" {
 
 ```hcl
 module "backup_cross_region" {
-  source = "../../modules/cross-region/backup-cross-region"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/cross-region/backup-cross-region?ref=main"
 
   destination_region = "us-west-2"
 
@@ -79,7 +79,7 @@ module "backup_cross_region" {
 
 ```hcl
 module "backup_cross_region" {
-  source = "../../modules/cross-region/backup-cross-region"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/cross-region/backup-cross-region?ref=main"
 
   name        = "myapp"
   environment = "production"

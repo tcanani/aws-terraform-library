@@ -56,7 +56,7 @@ resource "aws_iam_role_policy" "this" {
         Action = [
           "bedrock:InvokeModel"
         ]
-        Resource = "arn:aws:bedrock:${data.aws_region.current.id}::foundation-model/*"
+        Resource = "arn:aws:bedrock:${data.aws_region.current.region}::foundation-model/*"
       }
     ]
   })

@@ -24,7 +24,7 @@ module "terraform_backend" {
 #   backend "s3" {
 #     bucket         = "mycompany-production-terraform-state-123456789012"
 #     key            = "production/terraform.tfstate"
-#     dynamodb_table = "mycompany-production-terraform-locks"
+#     use_lockfile   = true # locks in S3; replaces the deprecated dynamodb_table
 #     region         = "us-east-1"
 #     encrypt        = true
 #   }

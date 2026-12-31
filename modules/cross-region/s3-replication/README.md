@@ -15,7 +15,7 @@ Configures S3 Cross-Region Replication (CRR) with automatic destination bucket c
 
 ```hcl
 module "s3_replication" {
-  source = "path/to/modules/cross-region/s3-replication"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/cross-region/s3-replication?ref=main"
 
   destination_region = "us-west-2"
 

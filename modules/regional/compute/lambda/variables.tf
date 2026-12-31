@@ -47,7 +47,7 @@ variable "description" {
 }
 
 variable "runtime" {
-  description = "Lambda runtime (e.g., python3.12, nodejs20.x, go1.x)"
+  description = "Lambda runtime (e.g., python3.13, nodejs24.x, provided.al2023)"
   type        = string
   default     = null
 }

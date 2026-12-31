@@ -45,7 +45,7 @@ resource "aws_iam_role_policy" "this" {
           "bedrock:InvokeModel"
         ]
         Resource = [
-          "arn:aws:bedrock:${data.aws_region.current.name}::foundation-model/${local.embedding_model_id}"
+          "arn:aws:bedrock:${data.aws_region.current.region}::foundation-model/${local.embedding_model_id}"
         ]
       },
       {
@@ -86,7 +86,7 @@ resource "aws_bedrockagent_knowledge_base" "this" {
     type = "VECTOR"
 
     vector_knowledge_base_configuration {
-      embedding_model_arn = "arn:aws:bedrock:${data.aws_region.current.name}::foundation-model/${local.embedding_model_id}"
+      embedding_model_arn = "arn:aws:bedrock:${data.aws_region.current.region}::foundation-model/${local.embedding_model_id}"
 
       embedding_model_configuration {
         bedrock_embedding_model_configuration {

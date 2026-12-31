@@ -14,13 +14,13 @@ Creates an Aurora Global Database for cross-region replication with automatic fa
 ```hcl
 # Primary cluster (us-east-1)
 module "primary_db" {
-  source = "path/to/modules/regional/data/rds-aurora"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/rds-aurora?ref=main"
   # ... primary cluster config
 }
 
 # Global cluster with secondary (us-west-2)
 module "global_db" {
-  source = "path/to/modules/cross-region/rds-global-cluster"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/cross-region/rds-global-cluster?ref=main"
 
   destination_region = "us-west-2"
 

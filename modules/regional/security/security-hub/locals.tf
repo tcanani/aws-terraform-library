@@ -10,7 +10,7 @@ locals {
   # Standard ARN Builder
   # ---------------------------------------------------------------------------
   partition = data.aws_partition.current.partition
-  region    = data.aws_region.current.id
+  region    = data.aws_region.current.region
 
   standard_arns = {
     aws_foundational = "arn:${local.partition}:securityhub:${local.region}::standards/aws-foundational-security-best-practices/v/1.0.0"

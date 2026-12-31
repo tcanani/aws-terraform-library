@@ -18,12 +18,12 @@ output "id" {
 
 output "arns" {
   description = "List of NAT Gateway ARNs"
-  value       = [for nat in aws_nat_gateway.this : "arn:aws:ec2:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:natgateway/${nat.id}"]
+  value       = [for nat in aws_nat_gateway.this : "arn:aws:ec2:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:natgateway/${nat.id}"]
 }
 
 output "arn" {
   description = "NAT Gateway ARN (first one, for single NAT setups)"
-  value       = length(aws_nat_gateway.this) > 0 ? "arn:aws:ec2:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:natgateway/${aws_nat_gateway.this[0].id}" : null
+  value       = length(aws_nat_gateway.this) > 0 ? "arn:aws:ec2:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:natgateway/${aws_nat_gateway.this[0].id}" : null
 }
 
 output "name" {

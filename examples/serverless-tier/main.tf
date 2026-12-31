@@ -60,7 +60,7 @@ module "serverless" {
   tier        = var.tier
 
   # Lambda function
-  runtime  = "python3.12"
+  runtime  = "python3.13"
   handler  = "index.handler"
   filename = "lambda.zip" # Path to your deployment package
 

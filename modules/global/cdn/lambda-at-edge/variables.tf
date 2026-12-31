@@ -47,7 +47,7 @@ variable "description" {
 }
 
 variable "runtime" {
-  description = "Lambda runtime (nodejs20.x, python3.12)"
+  description = "Lambda runtime (nodejs24.x, python3.13)"
   type        = string
 
   validation {
