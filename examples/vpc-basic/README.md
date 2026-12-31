@@ -13,7 +13,6 @@ Demonstrates the VPC and NAT Gateway modules with tier-based configuration. Crea
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 
 ## Usage
 

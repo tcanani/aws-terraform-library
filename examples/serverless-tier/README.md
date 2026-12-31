@@ -14,7 +14,6 @@ Deploys a serverless API stack with a Lambda function, API Gateway, and DynamoDB
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - A Lambda deployment package (`lambda.zip`) in the working directory
 
 ## Usage

@@ -20,7 +20,6 @@ Minimal web application setup for development environments. Uses the starter tie
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 
 ## Usage
 

@@ -15,10 +15,9 @@ mock_provider "aws" {
 }
 
 variables {
-  name           = "app"
-  environment    = "dev"
-  collection_arn = "arn:aws:aoss:us-east-1:123456789012:collection/abc"
-  s3_bucket_arn  = "arn:aws:s3:::docs"
+  name          = "app"
+  environment   = "dev"
+  s3_bucket_arn = "arn:aws:s3:::docs"
 }
 
 run "enterprise_uses_semantic_chunking" {

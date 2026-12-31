@@ -17,7 +17,6 @@ Production-ready web application with Multi-AZ high availability, HTTPS, Aurora 
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - ACM certificate ARN for HTTPS (`certificate_arn`)
 - Optionally, an email address for alarm notifications (`alarm_email`)
 

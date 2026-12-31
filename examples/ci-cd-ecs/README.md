@@ -13,7 +13,6 @@ Deploys a CI/CD pipeline using AWS CodePipeline, CodeBuild, and CodeDeploy to bu
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - An existing ECS cluster and service (e.g., from the `container-tier` example)
 - A CodeStar Connection ARN (created via AWS Console for GitHub/Bitbucket)
 

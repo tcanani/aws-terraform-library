@@ -14,7 +14,6 @@ Deploys an EFS file system with mount targets across multiple availability zones
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - An existing VPC with subnets for mount targets
 
 ## Usage

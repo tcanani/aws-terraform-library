@@ -14,7 +14,6 @@ Deploys an ECS Fargate service with an ECR repository and VPC endpoints for runn
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - An existing VPC with private subnets and security groups
 
 ## Usage

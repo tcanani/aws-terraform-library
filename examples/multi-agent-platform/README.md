@@ -6,12 +6,11 @@ Deploys a full AI agent platform powered by Amazon Bedrock, combining authentica
 
 - KMS encryption key for sensitive resources
 - Cognito user pool and app client (OAuth 2.0 authentication)
-- Lambda function (Python 3.12) for agent logic
+- Lambda function (Python 3.13) for agent logic
 - API Gateway HTTP API with routes: /chat, /agents, /sessions
 - DynamoDB table for session state
 - S3 bucket for document storage
-- OpenSearch Serverless collection (vector search)
-- Bedrock Knowledge Base (RAG with S3 + OpenSearch)
+- Bedrock Knowledge Base (RAG with documents in S3 and vectors in S3 Vectors)
 - SSM Parameters for configuration (API endpoint, Cognito pool ID)
 - CloudWatch observability
 
@@ -19,7 +18,6 @@ Deploys a full AI agent platform powered by Amazon Bedrock, combining authentica
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - A `lambda.zip` deployment package in the working directory
 - Amazon Bedrock model access enabled in your AWS account
 
@@ -37,4 +35,4 @@ Standard (configurable via `tier` variable)
 
 ## Estimated Cost
 
-~$200-400/month (OpenSearch Serverless OCUs, Bedrock usage, Lambda, DynamoDB, S3). Varies significantly by usage volume.
+Mostly pay per use: Bedrock, Lambda, DynamoDB, S3 and S3 Vectors. Nothing here runs by the hour. Use the [AWS Pricing Calculator](https://calculator.aws/) with your volumes.

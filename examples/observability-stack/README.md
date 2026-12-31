@@ -16,7 +16,6 @@ Deploys a complete CloudWatch observability setup with log groups, metric alarms
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - Existing ALB, ASG, and RDS cluster identifiers (for alarm and dashboard configuration)
 
 ## Usage

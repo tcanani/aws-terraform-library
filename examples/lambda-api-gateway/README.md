@@ -13,7 +13,6 @@ Deploys a Lambda function behind an HTTP API Gateway with a GET /hello route, CO
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - A `lambda.zip` deployment package in the working directory
 
 ## Usage

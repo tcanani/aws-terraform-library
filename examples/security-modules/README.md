@@ -13,7 +13,6 @@ Demonstrates KMS, ACM, and WAF modules working together. Creates a KMS encryptio
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - A Route 53 hosted zone (`zone_id`)
 - A registered domain name (`domain_name`)
 - An existing ALB ARN (`alb_arn`) to associate with WAF

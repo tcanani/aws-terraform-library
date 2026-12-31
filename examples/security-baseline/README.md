@@ -16,7 +16,6 @@ Deploys a comprehensive security monitoring composition for a single AWS account
 
 - Terraform >= 1.14.0
 - AWS credentials configured with sufficient permissions (IAM, GuardDuty, CloudTrail, Security Hub, Config)
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 
 ## Usage
 

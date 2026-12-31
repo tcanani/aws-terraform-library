@@ -20,6 +20,14 @@ resource "aws_iam_role" "this" {
         Principal = {
           Service = "bedrock.amazonaws.com"
         }
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+          ArnLike = {
+            "aws:SourceArn" = "arn:aws:bedrock:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:knowledge-base/*"
+          }
+        }
       }
     ]
   })
@@ -37,7 +45,7 @@ resource "aws_iam_role_policy" "this" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Sid    = "BedrockInvokeModel"
         Effect = "Allow"
@@ -46,16 +54,6 @@ resource "aws_iam_role_policy" "this" {
         ]
         Resource = [
           "arn:aws:bedrock:${data.aws_region.current.region}::foundation-model/${local.embedding_model_id}"
-        ]
-      },
-      {
-        Sid    = "OpenSearchServerlessAccess"
-        Effect = "Allow"
-        Action = [
-          "aoss:APIAccessAll"
-        ]
-        Resource = [
-          var.collection_arn
         ]
       },
       {
@@ -70,8 +68,65 @@ resource "aws_iam_role_policy" "this" {
           "${var.s3_bucket_arn}/*"
         ]
       }
-    ]
+      ],
+      local.use_s3_vectors ? [
+        {
+          Sid    = "S3VectorsAccess"
+          Effect = "Allow"
+          Action = [
+            "s3vectors:GetIndex",
+            "s3vectors:PutVectors",
+            "s3vectors:GetVectors",
+            "s3vectors:DeleteVectors",
+            "s3vectors:QueryVectors"
+          ]
+          Resource = [aws_s3vectors_index.this[0].index_arn]
+        }
+      ] : [],
+      local.use_s3_vectors ? [] : [
+        {
+          Sid    = "OpenSearchServerlessAccess"
+          Effect = "Allow"
+          Action = [
+            "aoss:APIAccessAll"
+          ]
+          Resource = [var.collection_arn]
+        }
+      ]
+    )
   })
+}
+
+# -----------------------------------------------------------------------------
+# Vector Store (S3 Vectors)
+# -----------------------------------------------------------------------------
+
+resource "aws_s3vectors_vector_bucket" "this" {
+  count = local.use_s3_vectors ? 1 : 0
+
+  vector_bucket_name = local.vector_bucket_name
+  force_destroy      = var.environment != "production"
+
+  tags = merge(local.tags, {
+    Name = local.vector_bucket_name
+  })
+}
+
+resource "aws_s3vectors_index" "this" {
+  count = local.use_s3_vectors ? 1 : 0
+
+  vector_bucket_name = aws_s3vectors_vector_bucket.this[0].vector_bucket_name
+  index_name         = var.vector_index_name
+  data_type          = "float32"
+  dimension          = local.embedding_dimensions
+  distance_metric    = "cosine"
+
+  # Bedrock keeps the text of each chunk here, which is too long to filter by
+  metadata_configuration {
+    non_filterable_metadata_keys = ["AMAZON_BEDROCK_TEXT", "AMAZON_BEDROCK_METADATA"]
+  }
+
+  tags = local.tags
 }
 
 # -----------------------------------------------------------------------------
@@ -97,16 +152,26 @@ resource "aws_bedrockagent_knowledge_base" "this" {
   }
 
   storage_configuration {
-    type = "OPENSEARCH_SERVERLESS"
+    type = var.vector_store
 
-    opensearch_serverless_configuration {
-      collection_arn    = var.collection_arn
-      vector_index_name = var.vector_index_name
+    dynamic "s3_vectors_configuration" {
+      for_each = local.use_s3_vectors ? [1] : []
+      content {
+        index_arn = aws_s3vectors_index.this[0].index_arn
+      }
+    }
 
-      field_mapping {
-        vector_field   = var.vector_field
-        text_field     = var.text_field
-        metadata_field = var.metadata_field
+    dynamic "opensearch_serverless_configuration" {
+      for_each = local.use_s3_vectors ? [] : [1]
+      content {
+        collection_arn    = var.collection_arn
+        vector_index_name = var.vector_index_name
+
+        field_mapping {
+          vector_field   = var.vector_field
+          text_field     = var.text_field
+          metadata_field = var.metadata_field
+        }
       }
     }
   }
