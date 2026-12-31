@@ -158,8 +158,9 @@ resource "aws_bedrockagentcore_agent_runtime" "this" {
     content {
       custom_jwt_authorizer {
         discovery_url    = var.jwt_discovery_url
-        allowed_audience = var.jwt_allowed_audience
-        allowed_clients  = var.jwt_allowed_clients
+        allowed_audience = length(var.jwt_allowed_audience) > 0 ? var.jwt_allowed_audience : null
+        allowed_clients  = length(var.jwt_allowed_clients) > 0 ? var.jwt_allowed_clients : null
+        allowed_scopes   = length(var.jwt_allowed_scopes) > 0 ? var.jwt_allowed_scopes : null
       }
     }
   }

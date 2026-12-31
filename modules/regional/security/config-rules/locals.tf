@@ -3,7 +3,6 @@
 # =============================================================================
 
 data "aws_caller_identity" "current" {}
-data "aws_region" "current" {}
 data "aws_partition" "current" {}
 
 locals {
@@ -128,7 +127,6 @@ locals {
 
   # IAM
   account_id   = data.aws_caller_identity.current.account_id
-  region       = data.aws_region.current.region
   partition    = data.aws_partition.current.partition
   iam_role_arn = var.create_iam_role ? aws_iam_role.config[0].arn : var.iam_role_arn
 

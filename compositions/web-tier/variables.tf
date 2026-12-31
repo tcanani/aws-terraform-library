@@ -243,12 +243,6 @@ variable "cpu_target_value" {
   default     = 70
 }
 
-variable "scale_in_cooldown" {
-  description = "Scale in cooldown in seconds"
-  type        = number
-  default     = 300
-}
-
 variable "scale_out_cooldown" {
   description = "Scale out cooldown in seconds"
   type        = number

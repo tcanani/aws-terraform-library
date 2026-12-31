@@ -105,12 +105,6 @@ variable "block_public_access" {
   default     = true
 }
 
-variable "acl" {
-  description = "Canned ACL (private, public-read, etc.) - only used if block_public_access is false"
-  type        = string
-  default     = "private"
-}
-
 variable "policy" {
   description = "Bucket policy JSON document"
   type        = string

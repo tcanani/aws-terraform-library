@@ -40,7 +40,6 @@ locals {
   destination_delete_after_days = var.destination_delete_after_days != null ? var.destination_delete_after_days : local.tier_config.destination_delete_after_days
 
   # Current account ID
-  current_account_id = data.aws_caller_identity.current.account_id
 
   # All account IDs allowed to copy to the destination vault
   all_allowed_account_ids = distinct(concat([var.source_account_id], var.destination_account_ids))

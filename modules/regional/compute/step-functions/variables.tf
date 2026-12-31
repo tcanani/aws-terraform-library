@@ -45,12 +45,6 @@ variable "tier" {
 # State Machine Configuration
 # -----------------------------------------------------------------------------
 
-variable "description" {
-  description = "Description of the state machine"
-  type        = string
-  default     = null
-}
-
 variable "type" {
   description = "State machine type: STANDARD or EXPRESS (overrides tier default)"
   type        = string

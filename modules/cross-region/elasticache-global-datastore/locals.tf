@@ -3,7 +3,6 @@
 # =============================================================================
 
 locals {
-  global_datastore_id      = "${var.name}-${var.environment}-${var.suffix}"
   secondary_replication_id = "${var.name}-${var.environment}-secondary"
 
   # ---------------------------------------------------------------------------

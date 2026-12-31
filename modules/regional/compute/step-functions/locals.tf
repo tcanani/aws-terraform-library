@@ -68,10 +68,6 @@ locals {
   name_prefix        = "${var.name}-${var.environment}"
   state_machine_name = local.name_prefix
 
-  description = coalesce(
-    var.description,
-    "Step Functions state machine for ${local.name_prefix}"
-  )
 
   # ---------------------------------------------------------------------------
   # Tags

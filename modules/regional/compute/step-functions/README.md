@@ -108,7 +108,6 @@ module "step_functions" {
 | environment | Environment | `string` | n/a | yes |
 | definition | ASL definition (JSON string) | `string` | n/a | yes |
 | tier | Preset tier | `string` | `null` | no |
-| description | State machine description | `string` | auto | no |
 | type | STANDARD or EXPRESS | `string` | tier default | no |
 | publish | Publish a version | `bool` | `false` | no |
 | execution_role_arn | Existing IAM role ARN | `string` | `null` | no |

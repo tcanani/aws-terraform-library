@@ -87,7 +87,7 @@ module "asg" {
 
   # AMI and instance type
   ami_id         = var.ami_id
-  instance_types = [local.instance_type]
+  instance_types = distinct(concat([local.instance_type], var.enable_spot_instances ? var.spot_instance_types : []))
   key_name       = var.key_name
 
   # ASG sizing
@@ -111,7 +111,6 @@ module "asg" {
   # CPU scaling
   enable_cpu_scaling = var.enable_cpu_scaling
   cpu_target_value   = var.cpu_target_value
-  scale_in_cooldown  = var.scale_in_cooldown
   scale_out_cooldown = var.scale_out_cooldown
 
   # IAM

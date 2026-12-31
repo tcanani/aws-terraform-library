@@ -183,7 +183,6 @@ module "bucket" {
 | kms_key_id | KMS key ID for encryption | `string` | `null` | no |
 | bucket_key_enabled | Enable S3 Bucket Key for KMS | `bool` | `true` | no |
 | block_public_access | Block all public access | `bool` | `true` | no |
-| acl | Canned ACL | `string` | `"private"` | no |
 | policy | Bucket policy JSON | `string` | `null` | no |
 | cors_rules | CORS rules | `list(object)` | `[]` | no |
 | lifecycle_rules | Lifecycle rules | `list(object)` | `[]` | no |
