@@ -38,6 +38,24 @@ resource "aws_iam_role_policy_attachment" "basic_execution" {
 }
 
 # VPC access policy (when VPC is configured)
+resource "aws_iam_role_policy" "this" {
+  count = local.create_role && length(var.policy_statements) > 0 ? 1 : 0
+
+  name = "${local.name_prefix}-lambda-policy"
+  role = aws_iam_role.this[0].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      for statement in var.policy_statements : {
+        Effect   = "Allow"
+        Action   = statement.actions
+        Resource = statement.resources
+      }
+    ]
+  })
+}
+
 resource "aws_iam_role_policy_attachment" "vpc_access" {
   count = local.create_role && local.vpc_enabled ? 1 : 0
 

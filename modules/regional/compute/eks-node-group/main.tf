@@ -48,6 +48,7 @@ resource "aws_iam_role_policy_attachment" "ecr_read" {
 
 resource "aws_launch_template" "this" {
   name_prefix = "${local.name_prefix}-eks-"
+  key_name    = var.ssh_key_name
 
   block_device_mappings {
     device_name = "/dev/xvda"
@@ -80,6 +81,33 @@ resource "aws_launch_template" "this" {
   tags = merge(local.tags, {
     Name = "${local.name_prefix}-eks-lt"
   })
+}
+
+# -----------------------------------------------------------------------------
+# SSH Access
+# -----------------------------------------------------------------------------
+
+# EKS does not accept remote_access together with a launch template. The key goes
+# in the template, and SSH is opened in the cluster security group, which is the
+# one the nodes use.
+
+data "aws_eks_cluster" "this" {
+  count = var.ssh_key_name != null && length(var.source_security_group_ids) > 0 ? 1 : 0
+
+  name = var.cluster_name
+}
+
+resource "aws_vpc_security_group_ingress_rule" "ssh" {
+  count = var.ssh_key_name != null ? length(var.source_security_group_ids) : 0
+
+  security_group_id            = data.aws_eks_cluster.this[0].vpc_config[0].cluster_security_group_id
+  referenced_security_group_id = var.source_security_group_ids[count.index]
+  description                  = "SSH to the nodes of ${local.node_group_name}"
+  ip_protocol                  = "tcp"
+  from_port                    = 22
+  to_port                      = 22
+
+  tags = local.tags
 }
 
 # -----------------------------------------------------------------------------
@@ -118,14 +146,6 @@ resource "aws_eks_node_group" "this" {
       key    = taint.value.key
       value  = taint.value.value
       effect = taint.value.effect
-    }
-  }
-
-  dynamic "remote_access" {
-    for_each = var.ssh_key_name != null ? [1] : []
-    content {
-      ec2_ssh_key               = var.ssh_key_name
-      source_security_group_ids = var.source_security_group_ids
     }
   }
 

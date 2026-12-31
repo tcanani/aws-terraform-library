@@ -21,6 +21,7 @@ locals {
       path             = route.path
       integration_type = "AWS_PROXY"
       integration_uri  = module.lambda.config.invoke_arn
+      jwt_authorizer   = route.public ? null : "cognito"
     }
   }
 
@@ -39,5 +40,35 @@ locals {
       S3_BUCKET_NAME = module.s3[0].name
       S3_BUCKET_ARN  = module.s3[0].arn
     } : {}
+  )
+
+  # The function can use the resources created here, plus what the caller adds.
+  lambda_policy_statements = concat(
+    var.lambda_policy_statements,
+    var.create_dynamodb ? [{
+      actions = [
+        "dynamodb:BatchGetItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:UpdateItem",
+      ]
+      resources = [module.dynamodb[0].arn, "${module.dynamodb[0].arn}/index/*"]
+    }] : [],
+    var.create_s3 ? [
+      {
+        actions   = ["s3:ListBucket"]
+        resources = [module.s3[0].arn]
+      },
+      {
+        actions   = ["s3:DeleteObject", "s3:GetObject", "s3:PutObject"]
+        resources = ["${module.s3[0].arn}/*"]
+      }
+    ] : [],
   )
 }

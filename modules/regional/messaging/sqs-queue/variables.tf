@@ -98,6 +98,23 @@ variable "kms_master_key_id" {
   default     = null
 }
 
+variable "create_kms_key" {
+  description = "Create a customer managed key for the queue instead of using kms_master_key_id. Needed when other AWS services send messages to an encrypted queue"
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.create_kms_key || var.kms_master_key_id == null
+    error_message = "Use either create_kms_key or kms_master_key_id, not both"
+  }
+}
+
+variable "kms_service_principals" {
+  description = "AWS services allowed to use the key created by create_kms_key"
+  type        = list(string)
+  default     = ["sns.amazonaws.com", "events.amazonaws.com", "s3.amazonaws.com"]
+}
+
 # -----------------------------------------------------------------------------
 # Dead Letter Queue
 # -----------------------------------------------------------------------------

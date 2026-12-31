@@ -77,7 +77,7 @@ locals {
   # ---------------------------------------------------------------------------
   name_prefix    = "${var.name}-${var.environment}"
   cluster_name   = "${local.name_prefix}-eks"
-  log_group_name = "/aws/eks/${local.name_prefix}/cluster"
+  log_group_name = "/aws/eks/${local.cluster_name}/cluster" # the name EKS writes to
 
   # ---------------------------------------------------------------------------
   # Tags

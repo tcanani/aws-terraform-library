@@ -127,6 +127,8 @@ module "queue" {
 | content_based_deduplication | Enable content-based deduplication (FIFO only) | `bool` | `false` | no |
 | enable_encryption | Enable server-side encryption | `bool` | `null` | no |
 | kms_master_key_id | KMS key ID for encryption | `string` | `null` | no |
+| create_kms_key | Create a customer managed key for the queue | `bool` | `false` | no |
+| kms_service_principals | AWS services allowed to use that key | `list(string)` | `["sns.amazonaws.com", "events.amazonaws.com", "s3.amazonaws.com"]` | no |
 | message_retention_seconds | Message retention period (60-1209600) | `number` | `null` | no |
 | visibility_timeout_seconds | Visibility timeout (0-43200) | `number` | `null` | no |
 | delay_seconds | Delivery delay (0-900) | `number` | `0` | no |
@@ -153,6 +155,7 @@ module "queue" {
 
 ## Notes
 
+- With encryption on, set `create_kms_key = true` (or pass a key that allows them) when other AWS services send messages to the queue. The AWS managed key does not let them use it, and the messages are lost without an error in Terraform
 - **FIFO Queues**: Queue name is automatically suffixed with `.fifo` when `fifo_queue = true`
 - **Encryption**: When encryption is enabled without a custom KMS key, `alias/aws/sqs` is used
 - **DLQ Encryption**: The DLQ inherits the same encryption settings as the main queue

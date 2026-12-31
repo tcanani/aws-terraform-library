@@ -235,6 +235,8 @@ resource "aws_cloudwatch_metric_alarm" "rds_connections" {
 # ElastiCache Alarms - CPU High
 # -----------------------------------------------------------------------------
 
+# With ReplicationGroupId as the only dimension, ElastiCache publishes just a few
+# metrics. CPUUtilization and DatabaseMemoryUsagePercentage are per node only.
 resource "aws_cloudwatch_metric_alarm" "elasticache_cpu_high" {
   for_each = {
     for k, v in var.elasticache_alarms : k => v
@@ -244,7 +246,7 @@ resource "aws_cloudwatch_metric_alarm" "elasticache_cpu_high" {
   alarm_name          = "${local.name_prefix}-redis-${each.key}-cpu-high"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 3
-  metric_name         = "CPUUtilization"
+  metric_name         = "EngineCPUUtilization"
   namespace           = "AWS/ElastiCache"
   period              = 300
   statistic           = "Average"
@@ -276,7 +278,7 @@ resource "aws_cloudwatch_metric_alarm" "elasticache_memory_high" {
   alarm_name          = "${local.name_prefix}-redis-${each.key}-memory-high"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2
-  metric_name         = "DatabaseMemoryUsagePercentage"
+  metric_name         = "DatabaseMemoryUsageCountedForEvictPercentage"
   namespace           = "AWS/ElastiCache"
   period              = 300
   statistic           = "Average"
