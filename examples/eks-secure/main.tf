@@ -64,6 +64,9 @@ module "kubernetes" {
   vpc_id     = module.network.vpc_id
   subnet_ids = module.network.private_subnet_ids
 
+  # Used by the S3 gateway endpoint in the tiers that create VPC endpoints.
+  route_table_ids = module.network.private_route_table_ids
+
   kubernetes_version = "1.36"
   support_type       = "STANDARD"
 
@@ -84,6 +87,9 @@ module "kubernetes" {
       }
     }
   }
+
+  # The starter tier does not install the EBS CSI driver.
+  ebs_csi_irsa = false
 
   require_imdsv2            = true
   enable_network_policy     = true

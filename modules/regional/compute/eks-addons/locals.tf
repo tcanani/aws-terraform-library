@@ -158,6 +158,8 @@ locals {
 
   addons = {
     for name, addon in local.requested_addons : name => merge(addon, {
+      service_account_role_arn = try(coalesce(addon.service_account_role_arn, lookup(var.service_account_role_arns, name, null)), null)
+
       configuration_values = lookup(local.network_policy_configuration, name, addon.configuration_values)
     })
   }

@@ -34,5 +34,6 @@ output "config" {
     interface_endpoint_ids = {
       for key, ep in aws_vpc_endpoint.interface : key => ep.id
     }
+    gateway_route_table_ids = distinct(flatten([for ep in aws_vpc_endpoint.gateway : tolist(ep.route_table_ids)]))
   }
 }
