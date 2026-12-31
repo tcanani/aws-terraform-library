@@ -18,7 +18,7 @@ Creates an AWS CodePipeline with IAM role, optional S3 artifact bucket, and conf
 
 ```hcl
 module "codepipeline" {
-  source = "../../modules/regional/cicd/codepipeline"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/cicd/codepipeline?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -68,7 +68,7 @@ module "codepipeline" {
 
 ```hcl
 module "codepipeline" {
-  source = "../../modules/regional/cicd/codepipeline"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/cicd/codepipeline?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -93,6 +93,7 @@ module "codepipeline" {
 | Pipeline Type | V2 | V2 | V2 | V2 |
 | Execution Mode | QUEUED | QUEUED | QUEUED | QUEUED |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -104,29 +105,30 @@ module "codepipeline" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| enabled | Enable pipeline | `bool` | tier default | no |
-| create_artifact_bucket | Create S3 artifact bucket | `bool` | tier default | no |
-| artifact_bucket_name | Existing bucket name | `string` | `null` | no |
-| source_bucket_arns | Other S3 buckets the pipeline reads | `list(string)` | `[]` | no |
-| passable_role_arns | ECS roles the pipeline may pass | `list(string)` | roles of the account, only to ECS tasks | no |
-| pipeline_type | Pipeline type (V1/V2) | `string` | tier default | no |
-| execution_mode | Execution mode | `string` | tier default | no |
-| stages | Pipeline stages | `list(object)` | `[]` | no |
-| kms_key_arn | KMS key ARN | `string` | `null` | no |
-| connection_arn | CodeStar connection ARN | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| artifact_bucket_name | Existing S3 bucket name for artifacts (when create_artifact_bucket is false) | `string` | `null` | no |
+| connection_arn | CodeStar connection ARN for GitHub/Bitbucket | `string` | `null` | no |
+| create_artifact_bucket | Create an S3 artifact bucket (overrides tier default) | `bool` | `null` | no |
+| enabled | Enable the pipeline (overrides tier default) | `bool` | `null` | no |
+| execution_mode | Pipeline execution mode (overrides tier default) | `string` | `null` | no |
+| kms_key_arn | KMS key ARN for artifact encryption | `string` | `null` | no |
+| passable_role_arns | ARNs of the ECS task and execution roles that the pipeline may pass when it deploys. When null, any role of the account, only to ECS tasks | `list(string)` | `null` | no |
+| pipeline_type | Pipeline type V1 or V2 (overrides tier default) | `string` | `null` | no |
+| source_bucket_arns | ARNs of other S3 buckets that the pipeline reads, for S3 source actions | `list(string)` | `[]` | no |
+| stages | Pipeline stages configuration | <pre>list(object({<br/>    name = string<br/>    actions = list(object({<br/>      name             = string<br/>      category         = string<br/>      owner            = string<br/>      provider         = string<br/>      version          = string<br/>      configuration    = map(string)<br/>      input_artifacts  = optional(list(string), [])<br/>      output_artifacts = optional(list(string), [])<br/>      run_order        = optional(number, 1)<br/>    }))<br/>  }))</pre> | `[]` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Pipeline ID (empty if disabled) |
-| arn | Pipeline ARN |
-| name | Pipeline name |
-| artifact_bucket_name | Artifact bucket name |
-| artifact_bucket_arn | Artifact bucket ARN |
-| service_role_arn | IAM service role ARN |
-| config | Resolved configuration (enabled, pipeline_type, execution_mode, etc.) |
+| arn | CodePipeline pipeline ARN |
+| artifact_bucket_arn | S3 artifact bucket ARN |
+| artifact_bucket_name | S3 artifact bucket name |
+| config | Resolved configuration for this CodePipeline |
+| id | CodePipeline pipeline ID |
+| name | CodePipeline pipeline name |
+| service_role_arn | CodePipeline IAM service role ARN |
+<!-- END_TF_DOCS -->

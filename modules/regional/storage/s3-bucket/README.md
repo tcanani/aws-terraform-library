@@ -19,7 +19,7 @@ Terraform module for creating Amazon S3 buckets with tier-based configuration, s
 
 ```hcl
 module "bucket" {
-  source = "path/to/modules/regional/storage/s3-bucket"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/storage/s3-bucket?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -33,7 +33,7 @@ module "bucket" {
 
 ```hcl
 module "bucket" {
-  source = "path/to/modules/regional/storage/s3-bucket"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/storage/s3-bucket?ref=main"
 
   name        = "myapp"
   environment = "staging"
@@ -51,7 +51,7 @@ module "bucket" {
 
 ```hcl
 module "bucket" {
-  source = "path/to/modules/regional/storage/s3-bucket"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/storage/s3-bucket?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -76,7 +76,7 @@ module "bucket" {
 
 ```hcl
 module "bucket" {
-  source = "path/to/modules/regional/storage/s3-bucket"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/storage/s3-bucket?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -110,7 +110,7 @@ module "bucket" {
 
 ```hcl
 module "bucket" {
-  source = "path/to/modules/regional/storage/s3-bucket"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/storage/s3-bucket?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -134,7 +134,7 @@ module "bucket" {
 
 ```hcl
 module "bucket" {
-  source = "path/to/modules/regional/storage/s3-bucket"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/storage/s3-bucket?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -161,6 +161,15 @@ module "bucket" {
 
 *Replication and Object Lock must be explicitly enabled with required parameters.
 
+## Notes
+
+- **Bucket Naming**: Bucket name is `{name}-{environment}-{bucket_suffix}` (suffix is optional)
+- **Object Lock**: Must be enabled at bucket creation and requires versioning
+- **Replication**: Requires versioning and a destination bucket ARN
+- **Logging**: Requires a separate log bucket to already exist
+- **Force Destroy**: Be careful with this option in production
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -172,54 +181,47 @@ module "bucket" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix for all resources | `string` | n/a | yes |
 | environment | Environment name (dev/staging/production) | `string` | n/a | yes |
-| tier | Preset tier (starter/standard/enterprise) | `string` | `null` | no |
-| bucket_suffix | Optional suffix for bucket name | `string` | `null` | no |
-| force_destroy | Allow bucket deletion even if not empty | `bool` | `false` | no |
-| versioning_enabled | Enable versioning | `bool` | `null` | no |
-| mfa_delete | Require MFA for object deletion | `bool` | `false` | no |
-| encryption_type | Encryption type (AES256 or aws:kms) | `string` | `"AES256"` | no |
-| kms_key_id | KMS key ID for encryption | `string` | `null` | no |
-| bucket_key_enabled | Enable S3 Bucket Key for KMS | `bool` | `true` | no |
-| block_public_access | Block all public access | `bool` | `true` | no |
-| policy | Bucket policy JSON | `string` | `null` | no |
-| cors_rules | CORS rules | `list(object)` | `[]` | no |
-| lifecycle_rules | Lifecycle rules | `list(object)` | `[]` | no |
-| intelligent_tiering_enabled | Enable Intelligent-Tiering | `bool` | `null` | no |
-| intelligent_tiering_archive_enabled | Also archive objects not read for 90 days; reading them needs a restore | `bool` | `false` | no |
-| access_logging_enabled | Enable access logging | `bool` | `null` | no |
+| name | Name prefix for all resources | `string` | n/a | yes |
 | access_log_bucket | Target bucket for access logs | `string` | `null` | no |
 | access_log_prefix | Prefix for access log objects | `string` | `"logs/"` | no |
-| replication_enabled | Enable cross-region replication | `bool` | `null` | no |
-| replication_destination_bucket | Destination bucket ARN for replication | `string` | `null` | no |
-| replication_role_arn | IAM role ARN for replication | `string` | `null` | no |
-| object_lock_enabled | Enable Object Lock | `bool` | `null` | no |
-| object_lock_mode | Object Lock default retention mode | `string` | `"GOVERNANCE"` | no |
+| access_logging_enabled | Enable access logging (overrides tier default) | `bool` | `null` | no |
+| block_public_access | Block all public access to the bucket | `bool` | `true` | no |
+| bucket_key_enabled | Enable S3 Bucket Key for KMS encryption (reduces KMS costs) | `bool` | `true` | no |
+| bucket_suffix | Optional suffix for bucket name (bucket name will be: name-environment-suffix) | `string` | `null` | no |
+| cors_rules | CORS rules for the bucket | <pre>list(object({<br/>    allowed_headers = optional(list(string), ["*"])<br/>    allowed_methods = list(string)<br/>    allowed_origins = list(string)<br/>    expose_headers  = optional(list(string), [])<br/>    max_age_seconds = optional(number, 3000)<br/>  }))</pre> | `[]` | no |
+| encryption_type | Encryption type: AES256 or aws:kms | `string` | `"AES256"` | no |
+| force_destroy | Allow bucket deletion even if not empty | `bool` | `false` | no |
+| intelligent_tiering_archive_enabled | Also move objects not read for 90 days to the archive tiers of Intelligent-Tiering. They then need a restore, which takes hours, before they can be read | `bool` | `false` | no |
+| intelligent_tiering_enabled | Enable Intelligent-Tiering configuration (overrides tier default) | `bool` | `null` | no |
+| kms_key_id | KMS key ID for encryption (required if encryption_type is aws:kms) | `string` | `null` | no |
+| lifecycle_rules | Lifecycle rules for the bucket | <pre>list(object({<br/>    id      = string<br/>    enabled = optional(bool, true)<br/>    prefix  = optional(string, "")<br/>    tags    = optional(map(string), {})<br/><br/>    # Transitions<br/>    transitions = optional(list(object({<br/>      days          = number<br/>      storage_class = string # STANDARD_IA, ONEZONE_IA, INTELLIGENT_TIERING, GLACIER, DEEP_ARCHIVE<br/>    })), [])<br/><br/>    # Noncurrent version transitions<br/>    noncurrent_version_transitions = optional(list(object({<br/>      noncurrent_days = number<br/>      storage_class   = string<br/>    })), [])<br/><br/>    # Expiration<br/>    expiration_days                        = optional(number)<br/>    noncurrent_version_expiration_days     = optional(number)<br/>    expired_object_delete_marker           = optional(bool, false)<br/>    abort_incomplete_multipart_upload_days = optional(number)<br/>  }))</pre> | `[]` | no |
+| mfa_delete | Require MFA for object deletion | `bool` | `false` | no |
 | object_lock_days | Object Lock default retention days | `number` | `30` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| object_lock_enabled | Enable Object Lock (overrides tier default) | `bool` | `null` | no |
+| object_lock_mode | Object Lock default retention mode (GOVERNANCE or COMPLIANCE) | `string` | `"GOVERNANCE"` | no |
+| policy | Bucket policy JSON document | `string` | `null` | no |
+| replication_destination_bucket | Destination bucket ARN for replication | `string` | `null` | no |
+| replication_enabled | Enable cross-region replication (overrides tier default) | `bool` | `null` | no |
+| replication_role_arn | IAM role ARN for replication (if not provided, a role is created) | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| versioning_enabled | Enable versioning (overrides tier default) | `bool` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Bucket name |
 | arn | Bucket ARN |
-| name | Bucket name |
 | bucket | Bucket name |
 | bucket_domain_name | Bucket domain name |
 | bucket_regional_domain_name | Bucket regional domain name |
+| config | Resolved configuration for this bucket |
+| hosted_zone_id | Route 53 hosted zone ID for the bucket |
+| id | Bucket name |
+| name | Bucket name (alias for id) |
 | region | AWS region |
-| hosted_zone_id | Route 53 hosted zone ID |
-| website_endpoint | Website endpoint (if configured) |
+| replication_role_arn | IAM role ARN used for replication (if created) |
 | website_domain | Website domain (if configured) |
-| replication_role_arn | IAM role ARN for replication |
-| config | Resolved configuration summary |
-
-## Notes
-
-- **Bucket Naming**: Bucket name is `{name}-{environment}-{bucket_suffix}` (suffix is optional)
-- **Object Lock**: Must be enabled at bucket creation and requires versioning
-- **Replication**: Requires versioning and a destination bucket ARN
-- **Logging**: Requires a separate log bucket to already exist
-- **Force Destroy**: Be careful with this option in production
+| website_endpoint | Website endpoint (if configured) |
+<!-- END_TF_DOCS -->

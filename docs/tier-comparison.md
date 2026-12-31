@@ -286,9 +286,9 @@ module "rds" {
   instance_class       = "db.r6g.xlarge"
   instance_count       = 3
   multi_az             = true
-  backup_retention_days = 35
+  backup_retention_period = 35
   deletion_protection  = true
-  performance_insights = true
+  performance_insights_enabled = true
 
   vpc_id             = module.vpc.id
   subnet_ids         = module.vpc.data_subnet_ids

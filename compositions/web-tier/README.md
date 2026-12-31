@@ -15,7 +15,7 @@ Terraform composition that combines ALB, Target Group, and EC2 Auto Scaling Grou
 
 ```hcl
 module "network" {
-  source = "path/to/compositions/network-stack"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/network-stack?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -23,7 +23,7 @@ module "network" {
 }
 
 module "web" {
-  source = "path/to/compositions/web-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/web-tier?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -42,7 +42,7 @@ module "web" {
 
 ```hcl
 module "certificate" {
-  source = "path/to/modules/regional/security/acm"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/acm?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -52,7 +52,7 @@ module "certificate" {
 }
 
 module "web" {
-  source = "path/to/compositions/web-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/web-tier?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -73,7 +73,7 @@ module "web" {
 
 ```hcl
 module "web" {
-  source = "path/to/compositions/web-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/web-tier?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -140,6 +140,7 @@ module "web" {
 └─────────────────────────────────────────────────────────────┘
 ```
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -151,38 +152,64 @@ module "web" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
+| alb_security_group_id | Security group ID for ALB | `string` | n/a | yes |
+| app_security_group_id | Security group ID for application instances | `string` | n/a | yes |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| private_subnet_ids | Private subnet IDs for EC2 instances | `list(string)` | n/a | yes |
+| public_subnet_ids | Public subnet IDs for ALB | `list(string)` | n/a | yes |
 | vpc_id | VPC ID | `string` | n/a | yes |
-| public_subnet_ids | Public subnet IDs | `list(string)` | n/a | yes |
-| private_subnet_ids | Private subnet IDs | `list(string)` | n/a | yes |
-| alb_security_group_id | ALB security group ID | `string` | n/a | yes |
-| app_security_group_id | App security group ID | `string` | n/a | yes |
-| tier | Preset tier | `string` | `"standard"` | no |
-| certificate_arn | ACM certificate ARN | `string` | `null` | no |
-| instance_type | EC2 instance type | `string` | `null` | no |
-| min_size | Minimum ASG size | `number` | `null` | no |
-| max_size | Maximum ASG size | `number` | `null` | no |
-| desired_capacity | Desired ASG capacity | `number` | `null` | no |
+| access_logs_bucket | S3 bucket for ALB access logs | `string` | `null` | no |
+| ami_id | AMI ID for EC2 instances (if null, uses latest Amazon Linux 2023) | `string` | `null` | no |
+| certificate_arn | ACM certificate ARN for HTTPS | `string` | `null` | no |
+| cpu_target_value | Target CPU utilization for scaling | `number` | `70` | no |
+| deregistration_delay | Deregistration delay in seconds | `number` | `30` | no |
+| desired_capacity | Desired ASG capacity (overrides tier default) | `number` | `null` | no |
+| ec2_subnet_id | Subnet ID for standalone EC2 (defaults to first public subnet). Only used when use_asg=false | `string` | `null` | no |
+| enable_cpu_scaling | Enable CPU-based auto scaling | `bool` | `true` | no |
+| enable_deletion_protection | Enable ALB deletion protection | `bool` | `null` | no |
+| enable_spot_instances | Enable spot instances in ASG | `bool` | `false` | no |
+| health_check_matcher | Health check response codes | `string` | `"200"` | no |
 | health_check_path | Health check path | `string` | `"/health"` | no |
-| user_data | User data script | `string` | `null` | no |
-| enable_spot_instances | Enable spot instances | `bool` | `false` | no |
-| enable_cpu_scaling | Enable CPU scaling | `bool` | `true` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| iam_instance_profile | IAM instance profile name | `string` | `null` | no |
+| idle_timeout | ALB idle timeout in seconds | `number` | `60` | no |
+| instance_type | EC2 instance type (overrides tier default) | `string` | `null` | no |
+| key_name | EC2 key pair name | `string` | `null` | no |
+| max_size | Maximum ASG size (overrides tier default) | `number` | `null` | no |
+| min_size | Minimum ASG size (overrides tier default) | `number` | `null` | no |
+| on_demand_percentage | Percentage of on-demand instances | `number` | `100` | no |
+| root_volume_size | Root volume size in GB | `number` | `30` | no |
+| scale_out_cooldown | Scale out cooldown in seconds | `number` | `60` | no |
+| spot_instance_types | Additional instance types for spot | `list(string)` | `[]` | no |
+| stickiness_duration | Stickiness duration in seconds | `number` | `86400` | no |
+| stickiness_enabled | Enable session stickiness | `bool` | `false` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| target_port | Target port for application | `number` | `80` | no |
+| target_protocol | Target protocol (HTTP or HTTPS) | `string` | `"HTTP"` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `"standard"` | no |
+| use_asg | Use Auto Scaling Group (true) or standalone EC2 (false). If null, resolved by tier (basic=false, others=true) | `bool` | `null` | no |
+| user_data | User data script for EC2 instances | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| alb_id | ALB ID |
 | alb_arn | ALB ARN |
+| alb_arn_suffix | ALB ARN suffix (for CloudWatch) |
 | alb_dns_name | ALB DNS name |
+| alb_id | ALB ID |
 | alb_zone_id | ALB Route 53 zone ID |
-| alb_arn_suffix | ALB ARN suffix |
-| target_group_arn | Target group ARN |
-| target_group_arn_suffix | Target group ARN suffix |
+| asg_arn | Auto Scaling Group ARN |
 | asg_id | Auto Scaling Group ID |
 | asg_name | Auto Scaling Group name |
+| config | Resolved configuration for this web tier |
+| ec2_instance_id | EC2 instance ID (when using standalone mode) |
+| ec2_private_ip | EC2 private IP (when using standalone mode) |
+| ec2_public_ip | EC2 public IP / EIP (when using standalone mode) |
 | http_url | HTTP URL |
-| https_url | HTTPS URL |
-| config | Resolved configuration summary |
+| https_url | HTTPS URL (if certificate configured) |
+| launch_template_id | Launch template ID |
+| target_group_arn | Target group ARN |
+| target_group_arn_suffix | Target group ARN suffix (for CloudWatch) |
+| target_group_id | Target group ID |
+<!-- END_TF_DOCS -->

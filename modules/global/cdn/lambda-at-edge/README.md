@@ -27,7 +27,7 @@ Lambda@Edge has specific limitations compared to regular Lambda:
 
 ```hcl
 module "security_headers" {
-  source = "../../modules/global/cdn/lambda-at-edge"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/cdn/lambda-at-edge?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -44,7 +44,7 @@ module "security_headers" {
 
 ```hcl
 module "url_rewrite" {
-  source = "../../modules/global/cdn/lambda-at-edge"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/cdn/lambda-at-edge?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -61,7 +61,7 @@ module "url_rewrite" {
 
 ```hcl
 module "edge_function" {
-  source = "../../modules/global/cdn/lambda-at-edge"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/cdn/lambda-at-edge?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -74,7 +74,7 @@ module "edge_function" {
 }
 
 module "cloudfront" {
-  source = "../../modules/global/cdn/cloudfront-alb"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/cdn/cloudfront-alb?ref=main"
 
   name            = "myapp"
   environment     = "production"
@@ -101,6 +101,7 @@ module "cloudfront" {
 
 > Note: Viewer events are automatically capped at 128MB/5s regardless of tier.
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -112,31 +113,32 @@ module "cloudfront" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| description | Function description | `string` | auto | no |
-| runtime | Lambda runtime | `string` | n/a | yes |
-| handler | Function entrypoint | `string` | n/a | yes |
-| filename | Local .zip file path | `string` | `null` | no |
-| source_code_hash | Base64 SHA-256 of the package | `string` | calculated from `filename` | no |
-| s3_bucket | S3 bucket for package | `string` | `null` | no |
-| s3_key | S3 key for package | `string` | `null` | no |
-| s3_object_version | S3 object version | `string` | `null` | no |
-| event_type | CloudFront event type | `string` | n/a | yes |
-| memory_size | Memory in MB | `number` | tier default | no |
-| timeout | Timeout in seconds | `number` | tier default | no |
-| execution_role_arn | Existing IAM role ARN | `string` | `null` | no |
-| log_retention_days | Log retention in days | `number` | tier default | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| event_type | CloudFront event type: viewer-request, viewer-response, origin-request, origin-response | `string` | n/a | yes |
+| handler | Function entrypoint (e.g., index.handler) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| runtime | Lambda runtime (nodejs24.x, python3.13) | `string` | n/a | yes |
+| description | Description of the Lambda@Edge function | `string` | `null` | no |
+| execution_role_arn | ARN of an existing IAM execution role (creates one if null) | `string` | `null` | no |
+| filename | Path to the function deployment package (local .zip file) | `string` | `null` | no |
+| log_retention_days | CloudWatch log group retention in days | `number` | `null` | no |
+| memory_size | Amount of memory in MB (overrides tier default). Viewer events: max 128 MB, origin events: max 10240 MB | `number` | `null` | no |
+| s3_bucket | S3 bucket containing the function deployment package | `string` | `null` | no |
+| s3_key | S3 key of the function deployment package | `string` | `null` | no |
+| s3_object_version | S3 object version of the function deployment package | `string` | `null` | no |
+| source_code_hash | Base64-encoded SHA-256 of the package, which triggers a new deploy when it changes. When null, it is calculated from filename | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (basic/starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| timeout | Function timeout in seconds (overrides tier default). Viewer events: max 5s, origin events: max 30s | `number` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Lambda function ID |
 | arn | Lambda function ARN |
+| config | Resolved configuration for this Lambda@Edge function |
+| id | Lambda function ID |
 | name | Lambda function name |
-| qualified_arn | Qualified ARN (versioned) for CloudFront association |
+| qualified_arn | Qualified ARN (versioned) - required for CloudFront association |
 | version | Published version number |
-| config | Resolved configuration (qualified_arn, version, event_type, execution_role_arn, log_group_name, memory_size, timeout) |
+<!-- END_TF_DOCS -->

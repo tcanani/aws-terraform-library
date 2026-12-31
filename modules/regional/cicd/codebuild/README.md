@@ -19,7 +19,7 @@ Creates an AWS CodeBuild project with IAM role, CloudWatch log group, and config
 
 ```hcl
 module "codebuild" {
-  source = "../../modules/regional/cicd/codebuild"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/cicd/codebuild?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -33,7 +33,7 @@ module "codebuild" {
 
 ```hcl
 module "codebuild" {
-  source = "../../modules/regional/cicd/codebuild"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/cicd/codebuild?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -56,7 +56,7 @@ module "codebuild" {
 
 ```hcl
 module "codebuild" {
-  source = "../../modules/regional/cicd/codebuild"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/cicd/codebuild?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -86,6 +86,7 @@ module "codebuild" {
 | Concurrent Builds | 1 | 1 | 5 | 20 |
 | Log Retention | 7 days | 14 days | 30 days | 90 days |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -97,36 +98,37 @@ module "codebuild" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| source_type | Source type | `string` | `"CODEPIPELINE"` | no |
-| source_location | Source location/URL | `string` | `null` | no |
-| buildspec | Buildspec content or path | `string` | `null` | no |
-| build_image | Docker image | `string` | `"aws/codebuild/amazonlinux-x86_64-standard:6.0"` | no |
-| build_compute_type | Compute type | `string` | tier default | no |
-| build_timeout | Build timeout (min) | `number` | tier default | no |
-| queued_timeout | Queue timeout (min) | `number` | tier default | no |
-| privileged_mode | Enable privileged mode | `bool` | tier default | no |
-| concurrent_build_limit | Max concurrent builds | `number` | tier default | no |
-| log_retention_days | Log retention (days) | `number` | tier default | no |
-| environment_variables | Build env vars | `list(object)` | `[]` | no |
-| vpc_config | VPC configuration | `object` | `null` | no |
-| cache_type | Cache type | `string` | `"NO_CACHE"` | no |
-| cache_location | S3 cache bucket | `string` | `null` | no |
-| kms_key_arn | KMS key ARN | `string` | `null` | no |
-| s3_logs_bucket | S3 log bucket | `string` | `null` | no |
-| artifact_type | Artifact type | `string` | `"CODEPIPELINE"` | no |
-| artifact_location | S3 artifact bucket | `string` | `null` | no |
-| bucket_arns | S3 buckets the builds may read and write; with CodePipeline, its artifact bucket | `list(string)` | `[]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| artifact_location | S3 bucket for artifacts (when artifact_type is S3) | `string` | `null` | no |
+| artifact_type | Artifact type (CODEPIPELINE, S3, NO_ARTIFACTS) | `string` | `"CODEPIPELINE"` | no |
+| bucket_arns | ARNs of the S3 buckets that the builds may read and write. With CodePipeline, pass its artifact bucket | `list(string)` | `[]` | no |
+| build_compute_type | Compute type for the build environment (overrides tier default) | `string` | `null` | no |
+| build_image | Docker image for the build environment | `string` | `"aws/codebuild/amazonlinux-x86_64-standard:6.0"` | no |
+| build_timeout | Build timeout in minutes (overrides tier default) | `number` | `null` | no |
+| buildspec | Buildspec content or file path | `string` | `null` | no |
+| cache_location | S3 bucket for cache (when cache_type is S3) | `string` | `null` | no |
+| cache_type | Cache type (NO_CACHE, S3, LOCAL) | `string` | `"NO_CACHE"` | no |
+| concurrent_build_limit | Maximum number of concurrent builds (overrides tier default) | `number` | `null` | no |
+| environment_variables | Build environment variables | <pre>list(object({<br/>    name  = string<br/>    value = string<br/>    type  = string<br/>  }))</pre> | `[]` | no |
+| kms_key_arn | KMS key ARN for encryption | `string` | `null` | no |
+| log_retention_days | CloudWatch log retention in days (overrides tier default) | `number` | `null` | no |
+| privileged_mode | Enable privileged mode for Docker builds (overrides tier default) | `bool` | `null` | no |
+| queued_timeout | Queued timeout in minutes (overrides tier default) | `number` | `null` | no |
+| s3_logs_bucket | S3 bucket for build logs | `string` | `null` | no |
+| source_location | Source repository location/URL | `string` | `null` | no |
+| source_type | Source type (CODEPIPELINE, CODECOMMIT, GITHUB, S3, etc.) | `string` | `"CODEPIPELINE"` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| vpc_config | VPC configuration for private builds | <pre>object({<br/>    vpc_id             = string<br/>    subnets            = list(string)<br/>    security_group_ids = list(string)<br/>  })</pre> | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | CodeBuild project ID |
 | arn | CodeBuild project ARN |
+| config | Resolved configuration for this CodeBuild project |
+| id | CodeBuild project ID |
 | name | CodeBuild project name |
-| service_role_arn | IAM service role ARN |
-| config | Resolved configuration (compute_type, timeouts, log_group, etc.) |
+| service_role_arn | CodeBuild IAM service role ARN |
+<!-- END_TF_DOCS -->

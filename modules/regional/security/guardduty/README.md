@@ -19,7 +19,7 @@ Enables Amazon GuardDuty threat detection with configurable protection features 
 
 ```hcl
 module "guardduty" {
-  source = "path/to/modules/regional/security/guardduty"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/guardduty?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -33,7 +33,7 @@ module "guardduty" {
 
 ```hcl
 module "guardduty" {
-  source = "path/to/modules/regional/security/guardduty"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/guardduty?ref=main"
 
   name        = "mycompany"
   environment = "production"
@@ -58,3 +58,43 @@ module "guardduty" {
 | Runtime Monitoring | No | No | Yes |
 | Lambda Protection | No | No | Yes |
 | Finding Frequency | 6 hours | 1 hour | 15 minutes |
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| admin_account_id | Account ID to designate as GuardDuty delegated administrator | `string` | `null` | no |
+| auto_enable_members | Automatically enable GuardDuty for new organization members | `bool` | `true` | no |
+| enable_eks_runtime_monitoring | Enable EKS runtime monitoring (requires enable_runtime_monitoring) | `bool` | `null` | no |
+| enable_lambda_protection | Enable Lambda function network activity monitoring | `bool` | `null` | no |
+| enable_malware_protection | Enable EBS malware scanning | `bool` | `null` | no |
+| enable_runtime_monitoring | Enable runtime monitoring for EC2 instances | `bool` | `null` | no |
+| enable_s3_protection | Enable S3 data event monitoring | `bool` | `null` | no |
+| finding_publishing_frequency | Frequency of finding notifications: FIFTEEN_MINUTES, ONE_HOUR, SIX_HOURS | `string` | `null` | no |
+| is_organization_admin | Register this account as the GuardDuty delegated administrator | `bool` | `false` | no |
+| member_account_ids | Map of member account IDs to their email addresses | `map(string)` | `{}` | no |
+| notification_severity_filter | Minimum severity for SNS notifications: LOW, MEDIUM, HIGH | `string` | `"MEDIUM"` | no |
+| sns_topic_arn | SNS topic ARN for GuardDuty finding notifications | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| account_id | AWS account ID where GuardDuty is enabled |
+| arn | GuardDuty detector ARN |
+| config | Resolved configuration for this GuardDuty detector |
+| id | GuardDuty detector ID |
+| name | GuardDuty detector name |
+<!-- END_TF_DOCS -->

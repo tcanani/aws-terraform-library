@@ -19,7 +19,7 @@ Creates a KMS key with configurable key policy, rotation, and optional multi-reg
 
 ```hcl
 module "kms" {
-  source = "../../modules/regional/security/kms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/kms?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -31,7 +31,7 @@ module "kms" {
 
 ```hcl
 module "rds_kms" {
-  source = "../../modules/regional/security/kms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/kms?ref=main"
 
   name        = "myapp-rds"
   environment = "production"
@@ -50,7 +50,7 @@ module "rds_kms" {
 
 ```hcl
 module "s3_kms" {
-  source = "../../modules/regional/security/kms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/kms?ref=main"
 
   name        = "myapp-s3"
   environment = "production"
@@ -68,7 +68,7 @@ module "s3_kms" {
 
 ```hcl
 module "logs_kms" {
-  source = "../../modules/regional/security/kms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/kms?ref=main"
 
   name        = "myapp-logs"
   environment = "production"
@@ -86,7 +86,7 @@ module "logs_kms" {
 
 ```hcl
 module "kms" {
-  source = "../../modules/regional/security/kms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/kms?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -100,7 +100,7 @@ module "kms" {
 
 ```hcl
 module "kms" {
-  source = "../../modules/regional/security/kms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/kms?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -120,7 +120,7 @@ module "kms" {
 
 ```hcl
 module "kms" {
-  source = "../../modules/regional/security/kms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/kms?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -148,7 +148,7 @@ module "kms" {
 
 ```hcl
 module "signing_key" {
-  source = "../../modules/regional/security/kms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/kms?ref=main"
 
   name        = "myapp-signing"
   environment = "production"
@@ -178,47 +178,6 @@ module "signing_key" {
 | ECC | `ECC_NIST_P256`, `ECC_NIST_P384`, `ECC_NIST_P521`, `ECC_SECG_P256K1` |
 | HMAC | `HMAC_224`, `HMAC_256`, `HMAC_384`, `HMAC_512` |
 
-## Requirements
-
-| Name | Version |
-|------|---------|
-| terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| description | Key description | `string` | auto | no |
-| key_usage | ENCRYPT_DECRYPT, SIGN_VERIFY, GENERATE_VERIFY_MAC | `string` | `"ENCRYPT_DECRYPT"` | no |
-| key_spec | Key specification | `string` | `"SYMMETRIC_DEFAULT"` | no |
-| enable_key_rotation | Enable rotation | `bool` | tier default | no |
-| rotation_period_in_days | Rotation period (90-2560) | `number` | `365` | no |
-| deletion_window_in_days | Deletion window (7-30) | `number` | tier default | no |
-| multi_region | Create multi-region key | `bool` | tier default | no |
-| create_alias | Create alias | `bool` | `true` | no |
-| alias_name | Alias name | `string` | auto | no |
-| key_policy | Custom key policy JSON | `string` | `null` | no |
-| key_administrators | IAM ARNs for key admin | `list(string)` | `[]` | no |
-| key_users | IAM ARNs for key usage | `list(string)` | `[]` | no |
-| key_service_users | Service principals | `list(string)` | `[]` | no |
-| grants | List of grants | `list(object)` | `[]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| id | KMS key ID |
-| arn | KMS key ARN |
-| key_id | KMS key ID (alias) |
-| alias_arn | Alias ARN |
-| alias_name | Alias name |
-| config | Resolved configuration |
-
 ## Notes
 
 ### Key Rotation
@@ -235,3 +194,50 @@ Multi-region keys allow you to replicate keys to other regions for:
 - Lower latency in multiple regions
 
 Create replicas using `aws_kms_replica_key` resource.
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| alias_name | Alias name (without alias/ prefix, auto-generated if not provided) | `string` | `null` | no |
+| create_alias | Create an alias for the key | `bool` | `true` | no |
+| deletion_window_in_days | Waiting period before key deletion (7-30 days, overrides tier default) | `number` | `null` | no |
+| description | Description of the KMS key | `string` | `null` | no |
+| enable_default_policy | Enable default key policy allowing root account full access | `bool` | `true` | no |
+| enable_key_rotation | Enable automatic key rotation (overrides tier default) | `bool` | `null` | no |
+| grants | List of grants to create for the key | <pre>list(object({<br/>    name              = string<br/>    grantee_principal = string<br/>    operations        = list(string)<br/>    constraints = optional(object({<br/>      encryption_context_equals = optional(map(string))<br/>      encryption_context_subset = optional(map(string))<br/>    }))<br/>  }))</pre> | `[]` | no |
+| is_enabled | Whether the key is enabled | `bool` | `true` | no |
+| key_administrators | List of IAM ARNs that can administer the key | `list(string)` | `[]` | no |
+| key_policy | Custom key policy JSON (uses default policy if not provided) | `string` | `null` | no |
+| key_service_users | List of AWS service principals that can use the key (e.g., logs.region.amazonaws.com) | `list(string)` | `[]` | no |
+| key_spec | Key spec for cryptographic operations | `string` | `"SYMMETRIC_DEFAULT"` | no |
+| key_usage | Key usage: ENCRYPT_DECRYPT, SIGN_VERIFY, or GENERATE_VERIFY_MAC | `string` | `"ENCRYPT_DECRYPT"` | no |
+| key_users | List of IAM ARNs that can use the key for cryptographic operations | `list(string)` | `[]` | no |
+| multi_region | Create a multi-region primary key (overrides tier default) | `bool` | `null` | no |
+| rotation_period_in_days | Key rotation period in days (90-2560) | `number` | `365` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| alias_arn | KMS alias ARN |
+| alias_name | KMS alias name (without alias/ prefix) |
+| arn | KMS key ARN |
+| config | Resolved configuration for this KMS key |
+| id | KMS key ID |
+| key_arn | KMS key ARN (alias for arn, for clarity in encryption configs) |
+| key_id | KMS key ID (alias for id) |
+| name | KMS key alias name |
+<!-- END_TF_DOCS -->

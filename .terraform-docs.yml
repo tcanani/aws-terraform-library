@@ -1,0 +1,26 @@
+# Tables of inputs and outputs in the README of every module.
+# Run scripts/update-docs.sh after changing a variable or an output.
+formatter: markdown table
+
+sections:
+  show:
+    - requirements
+    - inputs
+    - outputs
+
+output:
+  file: README.md
+  mode: inject
+  template: |-
+    <!-- BEGIN_TF_DOCS -->
+    {{ .Content }}
+    <!-- END_TF_DOCS -->
+
+sort:
+  enabled: true
+  by: required
+
+settings:
+  anchor: false
+  escape: false
+  lockfile: false

@@ -21,7 +21,7 @@ Creates a standalone AWS RDS database instance with configurable engine, storage
 
 ```hcl
 module "rds" {
-  source = "../../modules/regional/data/rds-instance"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/rds-instance?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -38,7 +38,7 @@ module "rds" {
 
 ```hcl
 module "rds" {
-  source = "../../modules/regional/data/rds-instance"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/rds-instance?ref=main"
 
   name        = "myapp-db"
   environment = "production"
@@ -66,7 +66,7 @@ module "rds" {
 
 ```hcl
 module "rds" {
-  source = "../../modules/regional/data/rds-instance"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/rds-instance?ref=main"
 
   name        = "myapp-db"
   environment = "production"
@@ -89,7 +89,7 @@ module "rds" {
 
 ```hcl
 module "rds_mysql" {
-  source = "../../modules/regional/data/rds-instance"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/rds-instance?ref=main"
 
   name        = "myapp-mysql"
   environment = "production"
@@ -119,63 +119,6 @@ module "rds_mysql" {
 | Deletion Protection | No | No | Yes |
 | Performance Insights | No | Yes | Yes |
 
-## Requirements
-
-| Name | Version |
-|------|---------|
-| terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| subnet_ids | Subnet IDs for DB subnet group | `list(string)` | n/a | yes |
-| security_group_ids | Security group IDs | `list(string)` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| engine | Database engine | `string` | `"postgres"` | no |
-| engine_version | Engine version | `string` | `"16"` | no |
-| instance_class | Instance class | `string` | tier default | no |
-| allocated_storage | Storage in GB | `number` | tier default | no |
-| max_allocated_storage | Max storage for autoscaling | `number` | `null` | no |
-| storage_type | gp3, io1, io2 | `string` | tier default | no |
-| iops | Provisioned IOPS | `number` | tier default | no |
-| multi_az | Multi-AZ deployment | `bool` | tier default | no |
-| backup_retention_period | Backup retention days | `number` | tier default | no |
-| backup_window | Backup window | `string` | `"03:00-04:00"` | no |
-| maintenance_window | Maintenance window | `string` | `"Mon:04:00-Mon:05:00"` | no |
-| deletion_protection | Deletion protection | `bool` | tier default | no |
-| skip_final_snapshot | Skip final snapshot | `bool` | `false` | no |
-| final_snapshot_identifier | Final snapshot name | `string` | auto | no |
-| database_name | Default database name | `string` | `null` | no |
-| master_username | Master username | `string` | `"dbadmin"` | no |
-| manage_master_user_password | Manage password via Secrets Manager | `bool` | `true` | no |
-| storage_encrypted | Enable encryption | `bool` | `true` | no |
-| kms_key_id | KMS key ARN | `string` | `null` | no |
-| publicly_accessible | Public access | `bool` | `false` | no |
-| performance_insights_enabled | Performance Insights | `bool` | tier default | no |
-| monitoring_interval | Monitoring interval (seconds) | `number` | `0` | no |
-| monitoring_role_arn | Monitoring IAM role ARN | `string` | `null` | no |
-| parameter_group_family | Parameter group family | `string` | `null` | no |
-| parameters | DB parameters map | `map(string)` | `{}` | no |
-| apply_immediately | Apply changes immediately | `bool` | `false` | no |
-| auto_minor_version_upgrade | Auto minor upgrades | `bool` | `true` | no |
-| copy_tags_to_snapshot | Copy tags to snapshots | `bool` | `true` | no |
-| ca_cert_identifier | CA certificate ID | `string` | `null` | no |
-| enabled_cloudwatch_logs_exports | Log exports | `list(string)` | `[]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| id | RDS instance ID |
-| arn | RDS instance ARN |
-| name | RDS instance identifier |
-| config | Resolved configuration (endpoint, address, port, database_name, master_username, engine, engine_version) |
-
 ## Notes
 
 ### Master Password Management
@@ -189,3 +132,63 @@ Set `max_allocated_storage` to enable storage autoscaling. RDS will automaticall
 ### Parameter Groups
 
 To use a custom parameter group, set `parameter_group_family` (e.g., "postgres16") and provide parameters as a map. The module creates a parameter group with `create_before_destroy` lifecycle to avoid downtime during changes.
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| security_group_ids | List of security group IDs for the RDS instance | `list(string)` | n/a | yes |
+| subnet_ids | List of subnet IDs for the DB subnet group | `list(string)` | n/a | yes |
+| allocated_storage | Allocated storage in GB (overrides tier default) | `number` | `null` | no |
+| apply_immediately | Apply changes immediately instead of during maintenance window | `bool` | `false` | no |
+| auto_minor_version_upgrade | Enable automatic minor version upgrades | `bool` | `true` | no |
+| backup_retention_period | Backup retention period in days (overrides tier default) | `number` | `null` | no |
+| backup_window | Preferred backup window (e.g., 03:00-04:00) | `string` | `"03:00-04:00"` | no |
+| ca_cert_identifier | CA certificate identifier for the DB instance | `string` | `null` | no |
+| copy_tags_to_snapshot | Copy tags to snapshots | `bool` | `true` | no |
+| database_name | Name of the default database to create | `string` | `null` | no |
+| deletion_protection | Enable deletion protection (overrides tier default) | `bool` | `null` | no |
+| enabled_cloudwatch_logs_exports | List of log types to export to CloudWatch | `list(string)` | `[]` | no |
+| engine | Database engine (e.g., postgres, mysql, mariadb) | `string` | `"postgres"` | no |
+| engine_version | Database engine version | `string` | `"16.4"` | no |
+| final_snapshot_identifier | Name of the final snapshot (auto-generated if not provided) | `string` | `null` | no |
+| instance_class | RDS instance class (overrides tier default) | `string` | `null` | no |
+| iops | Provisioned IOPS (for io1/io2 storage types, overrides tier default) | `number` | `null` | no |
+| kms_key_id | KMS key ARN for storage encryption | `string` | `null` | no |
+| maintenance_window | Preferred maintenance window (e.g., Mon:04:00-Mon:05:00) | `string` | `"Mon:04:00-Mon:05:00"` | no |
+| manage_master_user_password | Let RDS manage the master user password via Secrets Manager | `bool` | `true` | no |
+| master_username | Master username for the database | `string` | `"dbadmin"` | no |
+| max_allocated_storage | Maximum storage for autoscaling in GB (null disables autoscaling) | `number` | `null` | no |
+| monitoring_interval | Enhanced monitoring interval in seconds (0 to disable) | `number` | `0` | no |
+| monitoring_role_arn | ARN of the IAM role for enhanced monitoring | `string` | `null` | no |
+| multi_az | Enable Multi-AZ deployment (overrides tier default) | `bool` | `null` | no |
+| parameter_group_family | Parameter group family (e.g., postgres16). Creates parameter group if set. | `string` | `null` | no |
+| parameters | Map of DB parameter name to value | `map(string)` | `{}` | no |
+| performance_insights_enabled | Enable Performance Insights (overrides tier default) | `bool` | `null` | no |
+| publicly_accessible | Whether the instance is publicly accessible | `bool` | `false` | no |
+| skip_final_snapshot | Skip final snapshot when destroying | `bool` | `false` | no |
+| storage_encrypted | Enable storage encryption | `bool` | `true` | no |
+| storage_type | Storage type: gp3, io1, io2 (overrides tier default) | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| arn | RDS instance ARN |
+| config | Resolved configuration for this RDS instance |
+| id | RDS instance ID |
+| master_user_secret_arn | Secret ARN for RDS-managed master user password (null if manage_master_user_password is false) |
+| name | RDS instance identifier |
+<!-- END_TF_DOCS -->

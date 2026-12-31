@@ -16,7 +16,7 @@ Creates VPC gateway and interface endpoints for AWS services, reducing data tran
 
 ```hcl
 module "vpc_endpoints" {
-  source = "../../modules/regional/networking/vpc-endpoints"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc-endpoints?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -32,7 +32,7 @@ module "vpc_endpoints" {
 
 ```hcl
 module "vpc_endpoints" {
-  source = "../../modules/regional/networking/vpc-endpoints"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc-endpoints?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -48,7 +48,7 @@ module "vpc_endpoints" {
 
 ```hcl
 module "vpc_endpoints" {
-  source = "../../modules/regional/networking/vpc-endpoints"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc-endpoints?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -73,6 +73,18 @@ module "vpc_endpoints" {
 
 ecr.api, ecr.dkr, ecs, ecs-agent, ecs-telemetry, logs, secretsmanager, ssm, ssmmessages, ec2messages, kms, sts, monitoring
 
+## Notes
+
+### Gateway vs Interface Endpoints
+
+- **Gateway endpoints** (S3, DynamoDB) are free and route through route tables
+- **Interface endpoints** use ENIs in your subnets and incur hourly + data charges
+
+### Private DNS
+
+When `private_dns_enabled = true` (default), AWS service DNS names resolve to the endpoint's private IP addresses within the VPC. This allows existing code to work without modification.
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -84,33 +96,23 @@ ecr.api, ecr.dkr, ecs, ecs-agent, ecs-telemetry, logs, secretsmanager, ssm, ssmm
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| subnet_ids | Subnet IDs for interface endpoints | `list(string)` | `[]` | no |
-| gateway_endpoints | Gateway endpoint services | `list(string)` | tier default | no |
-| interface_endpoints | Interface endpoint services | `list(string)` | tier default | no |
-| private_dns_enabled | Enable private DNS | `bool` | `true` | no |
-| route_table_ids | Route table IDs for gateway endpoints | `list(string)` | `[]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| vpc_id | VPC ID to create endpoints in | `string` | n/a | yes |
+| gateway_endpoints | List of gateway endpoint service names to create (overrides tier default) | `list(string)` | `null` | no |
+| interface_endpoints | List of interface endpoint service names to create (overrides tier default) | `list(string)` | `null` | no |
+| private_dns_enabled | Enable private DNS for interface endpoints | `bool` | `true` | no |
+| route_table_ids | List of route table IDs to associate with gateway endpoints | `list(string)` | `[]` | no |
+| subnet_ids | List of subnet IDs for interface endpoints (typically private subnets) | `list(string)` | `[]` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
+| arn | Not applicable for VPC endpoints (multiple resources) |
+| config | Resolved configuration for VPC endpoints |
 | id | Security group ID for interface endpoints |
-| arn | Not applicable (empty string) |
 | name | Name prefix used for endpoints |
-| config | Resolved configuration (gateway_endpoint_ids, interface_endpoint_ids) |
-
-## Notes
-
-### Gateway vs Interface Endpoints
-
-- **Gateway endpoints** (S3, DynamoDB) are free and route through route tables
-- **Interface endpoints** use ENIs in your subnets and incur hourly + data charges
-
-### Private DNS
-
-When `private_dns_enabled = true` (default), AWS service DNS names resolve to the endpoint's private IP addresses within the VPC. This allows existing code to work without modification.
+<!-- END_TF_DOCS -->

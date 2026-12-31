@@ -114,6 +114,7 @@ Use the provider of the source region. `destination_region` places the destinati
 | Destination Delete After | 7 days | 30 days | 90 days |
 | Destination Cold Storage After | n/a | n/a | n/a |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -125,31 +126,32 @@ Use the provider of the source region. `destination_region` places the destinati
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| source_vault_name | Source vault name | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| create_destination_vault | Create destination vault | `bool` | `true` | no |
-| destination_vault_arn | Existing destination vault ARN | `string` | `null` | no |
-| destination_vault_name | Destination vault name | `string` | auto | no |
-| destination_kms_key_arn | KMS key for destination vault | `string` | `null` | no |
-| destination_region | Region of the destination vault | `string` | `null` (provider region) | no |
-| schedule | Backup schedule expression | `string` | `"cron(0 5 * * ? *)"` | no |
-| source_delete_after_days | Source backup retention | `number` | `90` | no |
-| destination_delete_after_days | Destination copy retention | `number` | tier default | no |
-| destination_cold_storage_after_days | Cold storage transition | `number` | tier default | no |
-| selections | Resource selections | `list(object)` | `[]` | no |
-| create_iam_role | Create IAM role | `bool` | `true` | no |
-| iam_role_arn | Existing IAM role ARN | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| source_vault_name | Name of the source backup vault | `string` | n/a | yes |
+| create_destination_vault | Create a destination backup vault in the target region | `bool` | `true` | no |
+| create_iam_role | Create an IAM role for AWS Backup operations | `bool` | `true` | no |
+| destination_cold_storage_after_days | Number of days after creation to move destination copy to cold storage (overrides tier default) | `number` | `null` | no |
+| destination_delete_after_days | Number of days after creation to delete the destination copy (overrides tier default) | `number` | `null` | no |
+| destination_kms_key_arn | ARN of the KMS key for destination vault encryption | `string` | `null` | no |
+| destination_region | Region of the resources on the destination side. When null, they are created in the region of the provider, which is the same region as the source | `string` | `null` | no |
+| destination_vault_arn | ARN of an existing destination vault (used if create_destination_vault is false) | `string` | `null` | no |
+| destination_vault_name | Name for the destination vault (auto-generated if null) | `string` | `null` | no |
+| iam_role_arn | ARN of an existing IAM role (used if create_iam_role is false) | `string` | `null` | no |
+| schedule | Backup schedule in AWS cron or rate expression | `string` | `"cron(0 5 * * ? *)"` | no |
+| selections | List of backup selections defining which resources to back up | <pre>list(object({<br/>    name      = string<br/>    resources = optional(list(string))<br/>    selection_tags = optional(list(object({<br/>      type  = string<br/>      key   = string<br/>      value = string<br/>    })))<br/>  }))</pre> | `[]` | no |
+| source_delete_after_days | Number of days after creation to delete the source backup | `number` | `90` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Backup plan ID |
 | arn | Backup plan ARN |
+| config | Resolved configuration for this cross-region backup |
+| destination_vault_arn | ARN of the destination backup vault |
+| iam_role_arn | ARN of the IAM role used for backup operations |
+| id | Backup plan ID |
 | name | Backup plan name |
-| destination_vault_arn | Destination vault ARN |
-| iam_role_arn | IAM role ARN |
-| config | Resolved configuration |
+<!-- END_TF_DOCS -->

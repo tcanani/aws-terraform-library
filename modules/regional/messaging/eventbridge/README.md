@@ -17,7 +17,7 @@ Terraform module for creating Amazon EventBridge event buses, rules, and targets
 
 ```hcl
 module "events" {
-  source = "path/to/modules/regional/messaging/eventbridge"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/messaging/eventbridge?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -44,7 +44,7 @@ module "events" {
 
 ```hcl
 module "events" {
-  source = "path/to/modules/regional/messaging/eventbridge"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/messaging/eventbridge?ref=main"
 
   name        = "myapp"
   environment = "staging"
@@ -82,7 +82,7 @@ module "events" {
 
 ```hcl
 module "events" {
-  source = "path/to/modules/regional/messaging/eventbridge"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/messaging/eventbridge?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -130,7 +130,7 @@ module "events" {
 
 ```hcl
 module "events" {
-  source = "path/to/modules/regional/messaging/eventbridge"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/messaging/eventbridge?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -165,6 +165,16 @@ module "events" {
 | Custom Event Bus | No | Yes | Yes |
 | Cross-Account Access | No | No | Yes |
 
+## Notes
+
+- **Default Bus**: When `create_custom_bus = false` (starter tier), rules target the AWS default event bus
+- **Custom Bus**: Standard and enterprise tiers create a dedicated bus named `{name}-{environment}`
+- **Schedule Expressions**: Use `cron()` or `rate()` syntax for time-based rules. AWS only runs scheduled rules on the default event bus, so the module creates them there even when it also creates a custom bus
+- **Cross-Account**: Requires a custom bus; cannot be enabled on the default bus
+- **Event Patterns**: Must be valid JSON; use `jsonencode()` for readability
+- **Multiple Targets**: Each rule supports multiple targets with independent input transformations
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -176,30 +186,22 @@ module "events" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix for all resources | `string` | n/a | yes |
 | environment | Environment name (dev/staging/production) | `string` | n/a | yes |
-| tier | Preset tier (starter/standard/enterprise) | `string` | `null` | no |
-| create_custom_bus | Create a custom event bus | `bool` | `null` | no |
-| rules | Map of EventBridge rules with targets | `map(object)` | `{}` | no |
-| enable_cross_account | Enable cross-account access | `bool` | `null` | no |
-| cross_account_ids | AWS account IDs allowed to put events | `list(string)` | `[]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| create_custom_bus | Create a custom event bus instead of using the default (overrides tier default) | `bool` | `null` | no |
+| cross_account_ids | List of AWS account IDs allowed to put events on the bus | `list(string)` | `[]` | no |
+| enable_cross_account | Enable cross-account access to the event bus (overrides tier default) | `bool` | `null` | no |
+| rules | Map of EventBridge rules with their targets | <pre>map(object({<br/>    description         = optional(string)<br/>    event_pattern       = optional(string)<br/>    schedule_expression = optional(string)<br/>    state               = optional(string, "ENABLED")<br/>    targets = list(object({<br/>      arn        = string<br/>      input      = optional(string)<br/>      input_path = optional(string)<br/>      role_arn   = optional(string)<br/>    }))<br/>  }))</pre> | `{}` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Event bus name (custom or 'default') |
-| arn | Event bus ARN (null if using default bus) |
+| arn | Event bus ARN |
+| config | Resolved configuration for this EventBridge setup |
+| id | Event bus name (custom bus name or 'default') |
 | name | Event bus name |
-| rule_arns | Map of rule names to ARNs |
-| config | Resolved configuration summary |
-
-## Notes
-
-- **Default Bus**: When `create_custom_bus = false` (starter tier), rules target the AWS default event bus
-- **Custom Bus**: Standard and enterprise tiers create a dedicated bus named `{name}-{environment}`
-- **Schedule Expressions**: Use `cron()` or `rate()` syntax for time-based rules. AWS only runs scheduled rules on the default event bus, so the module creates them there even when it also creates a custom bus
-- **Cross-Account**: Requires a custom bus; cannot be enabled on the default bus
-- **Event Patterns**: Must be valid JSON; use `jsonencode()` for readability
-- **Multiple Targets**: Each rule supports multiple targets with independent input transformations
+| rule_arns | Map of rule names to their ARNs |
+<!-- END_TF_DOCS -->

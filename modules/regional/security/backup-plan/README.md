@@ -17,7 +17,7 @@ Creates an AWS Backup plan with configurable schedule, lifecycle, and resource s
 
 ```hcl
 module "backup_plan" {
-  source = "../../modules/regional/security/backup-plan"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/backup-plan?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -44,7 +44,7 @@ module "backup_plan" {
 
 ```hcl
 module "backup_plan" {
-  source = "../../modules/regional/security/backup-plan"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/backup-plan?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -89,7 +89,7 @@ module "backup_plan" {
 
 ```hcl
 module "backup_plan" {
-  source = "../../modules/regional/security/backup-plan"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/backup-plan?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -117,6 +117,7 @@ module "backup_plan" {
 | Cold Storage After | n/a | n/a | n/a |
 | Continuous Backup | No | No | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -128,28 +129,29 @@ module "backup_plan" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| vault_name | Backup vault name | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| schedule | Backup schedule expression | `string` | tier default | no |
-| delete_after_days | Days until deletion | `number` | tier default | no |
-| cold_storage_after_days | Days until cold storage | `number` | tier default | no |
-| enable_continuous_backup | Enable PITR | `bool` | tier default | no |
-| start_window_minutes | Start window | `number` | `60` | no |
-| completion_window_minutes | Completion window | `number` | `180` | no |
-| selections | Resource selections | `list(object)` | `[]` | no |
-| create_iam_role | Create IAM role | `bool` | `true` | no |
-| iam_role_arn | Existing IAM role ARN | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| vault_name | Name of the AWS Backup vault to store backups in | `string` | n/a | yes |
+| cold_storage_after_days | Number of days after creation to move backup to cold storage (overrides tier default) | `number` | `null` | no |
+| completion_window_minutes | Minutes after a backup job starts before it must complete | `number` | `180` | no |
+| create_iam_role | Create an IAM role for AWS Backup selections | `bool` | `true` | no |
+| delete_after_days | Number of days after creation to delete the backup (overrides tier default) | `number` | `null` | no |
+| enable_continuous_backup | Enable continuous backup (point-in-time recovery) for supported resources (overrides tier default) | `bool` | `null` | no |
+| iam_role_arn | ARN of an existing IAM role for backup selections (used if create_iam_role is false) | `string` | `null` | no |
+| schedule | Backup schedule as an AWS cron expression in UTC (overrides tier default) | `string` | `null` | no |
+| selections | List of backup selections defining which resources to back up | <pre>list(object({<br/>    name      = string<br/>    resources = optional(list(string))<br/>    selection_tags = optional(list(object({<br/>      type  = string<br/>      key   = string<br/>      value = string<br/>    })))<br/>  }))</pre> | `[]` | no |
+| start_window_minutes | Minutes after scheduled time before a backup job is canceled | `number` | `60` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Backup plan ID |
 | arn | Backup plan ARN |
+| config | Resolved configuration for this backup plan |
+| iam_role_arn | ARN of the IAM role used for backup operations |
+| id | Backup plan ID |
 | name | Backup plan name |
-| selection_ids | Map of selection names to IDs |
-| iam_role_arn | IAM role ARN used for backups |
-| config | Resolved configuration |
+| selection_ids | Map of backup selection names to their IDs |
+<!-- END_TF_DOCS -->

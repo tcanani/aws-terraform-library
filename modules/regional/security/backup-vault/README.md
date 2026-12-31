@@ -17,7 +17,7 @@ Creates an AWS Backup vault with optional vault lock, access policy, and SNS not
 
 ```hcl
 module "backup_vault" {
-  source = "../../modules/regional/security/backup-vault"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/backup-vault?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -31,7 +31,7 @@ module "backup_vault" {
 
 ```hcl
 module "backup_vault" {
-  source = "../../modules/regional/security/backup-vault"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/backup-vault?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -49,7 +49,7 @@ module "backup_vault" {
 
 ```hcl
 module "backup_vault" {
-  source = "../../modules/regional/security/backup-vault"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/backup-vault?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -101,6 +101,7 @@ module "backup_vault" {
 | Max Retention (days) | 30 | 365 | 1825 |
 | Changeable For (days) | n/a | n/a | 3 |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -112,26 +113,27 @@ module "backup_vault" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| kms_key_arn | KMS key ARN for encryption | `string` | `null` | no |
-| use_custom_kms | Use custom KMS key | `bool` | tier default | no |
-| enable_vault_lock | Enable vault lock | `bool` | tier default | no |
-| min_retention_days | Min retention for vault lock | `number` | tier default | no |
-| max_retention_days | Max retention for vault lock | `number` | tier default | no |
-| changeable_for_days | Days before the lock becomes permanent (compliance mode) | `number` | `null` (governance mode) | no |
-| access_policy | Vault access policy JSON | `string` | `null` | no |
-| notification_sns_topic_arn | SNS topic ARN for notifications | `string` | `null` | no |
-| notification_events | Events to notify on | `list(string)` | `["BACKUP_JOB_FAILED", "RESTORE_JOB_FAILED"]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| access_policy | JSON string of the vault access policy | `string` | `null` | no |
+| changeable_for_days | Turns on compliance mode: after this number of days (3 or more) nobody, not even AWS, can remove the lock. When null, the lock is in governance mode and an administrator can remove it | `number` | `null` | no |
+| enable_vault_lock | Enable vault lock for immutable backups (overrides tier default) | `bool` | `null` | no |
+| kms_key_arn | ARN of the KMS key for vault encryption (uses AWS managed key if null) | `string` | `null` | no |
+| max_retention_days | Maximum retention period in days for vault lock (overrides tier default) | `number` | `null` | no |
+| min_retention_days | Minimum retention period in days for vault lock (overrides tier default) | `number` | `null` | no |
+| notification_events | List of backup vault events to notify on | `list(string)` | <pre>[<br/>  "BACKUP_JOB_FAILED",<br/>  "RESTORE_JOB_FAILED"<br/>]</pre> | no |
+| notification_sns_topic_arn | ARN of the SNS topic for vault event notifications | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| use_custom_kms | Whether to use a custom KMS key (overrides tier default) | `bool` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Backup vault ID |
 | arn | Backup vault ARN |
+| config | Resolved configuration for this backup vault |
+| id | Backup vault ID |
 | name | Backup vault name |
-| recovery_points | Number of recovery points |
-| config | Resolved configuration |
+| recovery_points | Number of recovery points in the vault |
+<!-- END_TF_DOCS -->

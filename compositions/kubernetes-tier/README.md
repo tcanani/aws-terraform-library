@@ -17,7 +17,7 @@ Terraform composition that combines EKS Cluster, Node Group, Fargate Profile, IR
 
 ```hcl
 module "kubernetes" {
-  source = "path/to/compositions/kubernetes-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/kubernetes-tier?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -32,7 +32,7 @@ module "kubernetes" {
 
 ```hcl
 module "kubernetes" {
-  source = "path/to/compositions/kubernetes-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/kubernetes-tier?ref=main"
 
   name        = "myapp"
   environment = "staging"
@@ -49,7 +49,7 @@ module "kubernetes" {
 
 ```hcl
 module "kubernetes" {
-  source = "path/to/compositions/kubernetes-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/kubernetes-tier?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -98,9 +98,61 @@ All of them are off by default, so existing clusters do not change. A runnable s
 | Addons | No | Yes | Yes | Yes |
 | VPC Endpoints | No | No | Yes | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
 |------|---------|
 | terraform | >= 1.14.0 |
 | aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| subnet_ids | Subnets for EKS cluster and node groups | `list(string)` | n/a | yes |
+| vpc_id | VPC ID for endpoints | `string` | n/a | yes |
+| access_entries | Map of IAM principals allowed into the cluster. Each policy needs either namespaces or cluster_wide = true. Requires authentication_mode API or API_AND_CONFIG_MAP | <pre>map(object({<br/>    principal_arn     = string<br/>    type              = optional(string, "STANDARD")<br/>    kubernetes_groups = optional(list(string))<br/>    policy_associations = optional(map(object({<br/>      policy_arn   = string<br/>      namespaces   = optional(list(string), [])<br/>      cluster_wide = optional(bool, false)<br/>    })), {})<br/>  }))</pre> | `{}` | no |
+| addons | Map of EKS addons to install (overrides tier default) | <pre>map(object({<br/>    resolve_conflicts_on_create = optional(string, "OVERWRITE")<br/>    resolve_conflicts_on_update = optional(string, "OVERWRITE")<br/>    addon_version               = optional(string)<br/>    service_account_role_arn    = optional(string)<br/>    configuration_values        = optional(string)<br/>  }))</pre> | `null` | no |
+| authentication_mode | Cluster authentication mode: API, API_AND_CONFIG_MAP or CONFIG_MAP. When null, the setting is not managed | `string` | `null` | no |
+| bootstrap_cluster_creator_admin_permissions | Whether the identity that creates the cluster becomes its administrator. Only applies at creation and requires authentication_mode | `bool` | `null` | no |
+| ebs_csi_irsa | Create IRSA role for the ebs-csi-driver addon | `bool` | `true` | no |
+| enable_addons | Whether to install EKS addons (overrides tier default) | `bool` | `null` | no |
+| enable_fargate | Whether to create a Fargate profile (overrides tier default) | `bool` | `null` | no |
+| enable_network_policy | Whether the VPC CNI enforces Kubernetes network policies. Requires the vpc-cni addon | `bool` | `false` | no |
+| enable_pod_identity_agent | Whether to install the EKS Pod Identity agent, plus its VPC endpoint when endpoints are enabled | `bool` | `false` | no |
+| enable_vpc_endpoints | Create VPC endpoints for EKS in private subnets (overrides tier default) | `bool` | `null` | no |
+| enabled | Whether to create any resources (overrides tier default) | `bool` | `null` | no |
+| endpoint_private_access | Whether the EKS API server endpoint is accessible from within the VPC (overrides tier default) | `bool` | `null` | no |
+| endpoint_public_access | Whether the EKS API server endpoint is publicly accessible (overrides tier default) | `bool` | `null` | no |
+| endpoint_subnet_ids | Subnet IDs for VPC endpoints (defaults to subnet_ids if not provided) | `list(string)` | `null` | no |
+| fargate_selectors | Pod selectors for the Fargate profile | <pre>list(object({<br/>    namespace = string<br/>    labels    = optional(map(string))<br/>  }))</pre> | <pre>[<br/>  {<br/>    "labels": null,<br/>    "namespace": "kube-system"<br/>  }<br/>]</pre> | no |
+| imds_hop_limit | Network hops allowed for instance metadata responses (defaults to 1). Requires require_imdsv2 | `number` | `null` | no |
+| kubernetes_version | Kubernetes version for the EKS cluster | `string` | `"1.36"` | no |
+| node_group_count | Number of node groups to create (overrides tier default) | `number` | `null` | no |
+| public_access_cidrs | List of CIDR blocks that can access the EKS public API server endpoint. Required when the public endpoint is on: use ["0.0.0.0/0"] to open it to the internet on purpose | `list(string)` | `null` | no |
+| require_imdsv2 | Whether to refuse IMDSv1 on the nodes. Changing it replaces running nodes | `bool` | `false` | no |
+| route_table_ids | Route tables of the private subnets. Without them, S3 traffic does not use the gateway endpoint | `list(string)` | `[]` | no |
+| security_group_ids | Additional security group IDs for the EKS cluster | `list(string)` | `[]` | no |
+| support_type | Kubernetes version support policy: STANDARD (upgraded when standard support ends) or EXTENDED (kept, at extra cost). STANDARD needs a kubernetes_version still in standard support. When null, the setting is not managed | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (basic/starter/standard/enterprise) or null for custom | `string` | `"standard"` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| cluster_arn | EKS cluster ARN |
+| cluster_certificate_authority | Base64 encoded certificate authority data for the cluster |
+| cluster_endpoint | EKS cluster API server endpoint |
+| cluster_id | EKS cluster ID |
+| cluster_name | EKS cluster name |
+| config | Resolved configuration for this kubernetes tier |
+| fargate_profile_arn | EKS Fargate profile ARN |
+| node_group_arn | EKS node group ARN |
+| node_group_name | EKS node group name |
+| oidc_provider_arn | ARN of the OIDC provider for IRSA |
+| vpc_endpoint_ids | VPC endpoint configuration |
+<!-- END_TF_DOCS -->

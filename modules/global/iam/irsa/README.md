@@ -18,7 +18,7 @@ Creates an IAM role for Kubernetes Service Accounts using OIDC federation (IAM R
 
 ```hcl
 module "irsa_app" {
-  source = "../../modules/global/iam/irsa"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/irsa?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -40,7 +40,7 @@ module "irsa_app" {
 
 ```hcl
 module "irsa_worker" {
-  source = "../../modules/global/iam/irsa"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/irsa?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -71,7 +71,7 @@ module "irsa_worker" {
 
 ```hcl
 module "irsa_admin" {
-  source = "../../modules/global/iam/irsa"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/irsa?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -98,6 +98,7 @@ module "irsa_admin" {
 | Max Session Duration | 3600s (1h) | 3600s (1h) | 7200s (2h) | 43200s (12h) |
 | Force Detach Policies | Yes | Yes | Yes | No |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -109,26 +110,27 @@ module "irsa_admin" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| oidc_provider_arn | OIDC provider ARN from EKS | `string` | n/a | yes |
-| oidc_provider_url | OIDC provider URL (without https://) | `string` | n/a | yes |
-| service_account_name | K8s ServiceAccount name | `string` | n/a | yes |
-| service_account_namespace | K8s namespace | `string` | `"default"` | no |
-| managed_policy_arns | Managed policy ARNs | `list(string)` | `[]` | no |
-| inline_policies | Inline policy name to JSON map | `map(string)` | `{}` | no |
-| max_session_duration | Max session in seconds (3600-43200) | `number` | tier default | no |
-| force_detach_policies | Force detach on destroy | `bool` | tier default | no |
-| permissions_boundary_arn | Permissions boundary ARN | `string` | `null` | no |
-| additional_oidc_conditions | Extra OIDC trust conditions | `map(string)` | `{}` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| oidc_provider_arn | ARN of the OIDC provider from the EKS cluster | `string` | n/a | yes |
+| oidc_provider_url | URL of the OIDC provider without the https:// prefix | `string` | n/a | yes |
+| service_account_name | Kubernetes ServiceAccount name | `string` | n/a | yes |
+| additional_oidc_conditions | Additional conditions to add to the OIDC trust policy (key = condition key, value = condition value) | `map(string)` | `{}` | no |
+| force_detach_policies | Whether to force detach policies before destroying the role (overrides tier default) | `bool` | `null` | no |
+| inline_policies | Map of inline policy names to JSON policy documents | `map(string)` | `{}` | no |
+| managed_policy_arns | List of managed IAM policy ARNs to attach to the role | `list(string)` | `[]` | no |
+| max_session_duration | Maximum session duration in seconds (overrides tier default) | `number` | `null` | no |
+| permissions_boundary_arn | ARN of the permissions boundary policy to attach to the role | `string` | `null` | no |
+| service_account_namespace | Kubernetes namespace for the ServiceAccount | `string` | `"default"` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | IAM role ID |
 | arn | IAM role ARN |
+| config | Resolved configuration for this IRSA role |
+| id | IAM role ID |
 | name | IAM role name |
-| config | Resolved configuration |
+<!-- END_TF_DOCS -->

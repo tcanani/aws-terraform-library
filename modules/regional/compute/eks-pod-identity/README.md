@@ -14,7 +14,7 @@ Creates an IAM role for a single Kubernetes ServiceAccount and binds it with EKS
 
 ```hcl
 module "orders_identity" {
-  source = "../../modules/regional/compute/eks-pod-identity"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-pod-identity?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -33,6 +33,7 @@ The cluster needs the Pod Identity agent (`enable_pod_identity_agent` in the [ad
 
 The role name is shortened to fit the IAM limit and ends with a hash, so read it from the `name` output.
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -44,23 +45,24 @@ The role name is shortened to fit the IAM limit and ends with a hash, so read it
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| cluster_arn | EKS cluster ARN | `string` | n/a | yes |
-| service_account_namespace | ServiceAccount namespace | `string` | n/a | yes |
-| service_account_name | ServiceAccount name | `string` | n/a | yes |
-| tier | Preset tier, used only for tags | `string` | `null` | no |
-| managed_policy_arns | Managed policies to attach | `list(string)` | `[]` | no |
-| inline_policies | Inline policies (name = JSON) | `map(string)` | `{}` | no |
-| permissions_boundary_arn | Permissions boundary | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| cluster_arn | ARN of the EKS cluster. The role trusts only this cluster | `string` | n/a | yes |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| service_account_name | Kubernetes ServiceAccount that receives the role | `string` | n/a | yes |
+| service_account_namespace | Kubernetes namespace of the ServiceAccount | `string` | n/a | yes |
+| inline_policies | Map of inline policy names to JSON policy documents | `map(string)` | `{}` | no |
+| managed_policy_arns | List of managed IAM policy ARNs to attach to the role | `list(string)` | `[]` | no |
+| permissions_boundary_arn | ARN of the permissions boundary policy to attach to the role | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (basic/starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | IAM role ID |
 | arn | IAM role ARN |
-| name | IAM role name |
 | association_id | Pod Identity association ID |
-| config | Resolved configuration |
+| config | Resolved configuration for this Pod Identity role |
+| id | IAM role ID |
+| name | IAM role name |
+<!-- END_TF_DOCS -->

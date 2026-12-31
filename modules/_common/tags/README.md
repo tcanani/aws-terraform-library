@@ -15,7 +15,7 @@ Standardizes resource tags across all modules in the library, ensuring consisten
 
 ```hcl
 module "tags" {
-  source = "../../modules/_common/tags"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/_common/tags?ref=main"
 
   project_name = "myapp"
   environment  = "production"
@@ -33,7 +33,7 @@ resource "aws_vpc" "main" {
 
 ```hcl
 module "tags" {
-  source = "../../modules/_common/tags"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/_common/tags?ref=main"
 
   project_name = "myapp"
   environment  = "production"
@@ -63,7 +63,7 @@ module "tags" {
 
 ```hcl
 module "tags" {
-  source = "../../modules/_common/tags"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/_common/tags?ref=main"
 
   project_name = "myapp"
   environment  = "dev"
@@ -76,7 +76,7 @@ module "tags" {
 
 ```hcl
 module "tags" {
-  source = "../../modules/_common/tags"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/_common/tags?ref=main"
 
   project_name = "myapp"
   environment  = "production"

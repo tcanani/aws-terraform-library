@@ -1,25 +1,26 @@
-# Exemplo: AgentCore Stack
+# AgentCore Stack
 
-Agente AI com memória persistente no Amazon Bedrock AgentCore.
+AI agent with persistent memory on Amazon Bedrock AgentCore.
 
-## Recursos criados
+## What's Included
 
-- AgentCore Runtime (container serverless com protocolo MCP)
-- AgentCore Memory (SEMANTIC strategy para extracção de conhecimento)
-- IAM Roles automáticos para runtime e memory
+- AgentCore runtime, running your container with the MCP protocol
+- AgentCore memory, extracting facts from the conversations
+- IAM roles for both
 
-## Uso
+## Prerequisites
+
+- Terraform >= 1.14.0
+- AWS credentials configured
+- The container image of the agent in Amazon ECR
+
+## Usage
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars
-# Editar terraform.tfvars com o URI do container ECR
+# Set the address of your container image
 
 terraform init
 terraform plan
 terraform apply
 ```
-
-## Pré-requisitos
-
-- Container Docker do agente publicado no ECR
-- Provider AWS `>= 6.25`

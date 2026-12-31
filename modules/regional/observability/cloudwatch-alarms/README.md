@@ -17,7 +17,7 @@ Terraform module for creating Amazon CloudWatch Alarms with tier-based threshold
 
 ```hcl
 module "alarms" {
-  source = "path/to/modules/regional/observability/cloudwatch-alarms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-alarms?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -57,7 +57,7 @@ module "alarms" {
 
 ```hcl
 module "alarms" {
-  source = "path/to/modules/regional/observability/cloudwatch-alarms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-alarms?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -87,7 +87,7 @@ module "alarms" {
 
 ```hcl
 module "alarms" {
-  source = "path/to/modules/regional/observability/cloudwatch-alarms"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-alarms?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -138,6 +138,15 @@ module "alarms" {
 | ElastiCache CPU High | 90% | 80% | 70% |
 | ElastiCache Memory High | 90% | 80% | 70% |
 
+## Notes
+
+- **SNS Topic**: Create an SNS topic and subscribe your email/Slack for notifications
+- **Threshold Override**: Individual threshold overrides take precedence over tier defaults
+- **Custom Actions**: Each alarm type can have its own alarm_actions override
+- **Evaluation Periods**: Most alarms use 2-3 evaluation periods to avoid false positives
+- **Missing Data**: ALB alarms treat missing data as "notBreaching" to avoid alerts during low traffic
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -149,35 +158,31 @@ module "alarms" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | name | Name prefix for all resources | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| alarm_actions | ARNs to notify on alarm | `list(string)` | `[]` | no |
-| ok_actions | ARNs to notify on OK | `list(string)` | `[]` | no |
-| insufficient_data_actions | ARNs for insufficient data | `list(string)` | `[]` | no |
-| alb_alarms | ALB alarms configuration | `map(object)` | `{}` | no |
-| ec2_alarms | EC2/ASG alarms configuration | `map(object)` | `{}` | no |
-| rds_alarms | RDS alarms configuration | `map(object)` | `{}` | no |
-| elasticache_alarms | ElastiCache alarms configuration | `map(object)` | `{}` | no |
-| custom_alarms | Custom CloudWatch alarms | `map(object)` | `{}` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| alarm_actions | List of ARNs to notify when alarm triggers (e.g., SNS topics) | `list(string)` | `[]` | no |
+| alb_alarms | ALB alarms configuration | <pre>map(object({<br/>    alb_arn_suffix          = string<br/>    target_group_arn_suffix = optional(string)<br/><br/>    # Thresholds (null = disabled)<br/>    target_5xx_threshold           = optional(number)<br/>    target_response_time_threshold = optional(number)<br/>    unhealthy_host_threshold       = optional(number)<br/>    request_count_threshold        = optional(number)<br/><br/>    # Override actions<br/>    alarm_actions = optional(list(string))<br/>    ok_actions    = optional(list(string))<br/>  }))</pre> | `{}` | no |
+| custom_alarms | Custom CloudWatch alarms | <pre>map(object({<br/>    namespace           = string<br/>    metric_name         = string<br/>    dimensions          = optional(map(string), {})<br/>    comparison_operator = string # GreaterThanThreshold, LessThanThreshold, etc.<br/>    threshold           = number<br/>    evaluation_periods  = optional(number, 2)<br/>    period              = optional(number, 300)<br/>    statistic           = optional(string, "Average")<br/>    extended_statistic  = optional(string) # Use instead of statistic for percentiles<br/>    treat_missing_data  = optional(string, "missing")<br/>    description         = optional(string)<br/><br/>    # Override actions<br/>    alarm_actions = optional(list(string))<br/>    ok_actions    = optional(list(string))<br/>  }))</pre> | `{}` | no |
+| ec2_alarms | EC2/ASG alarms configuration | <pre>map(object({<br/>    autoscaling_group_name = string<br/><br/>    # Thresholds (null = disabled)<br/>    cpu_high_threshold    = optional(number)<br/>    cpu_low_threshold     = optional(number)<br/>    memory_high_threshold = optional(number) # Requires CloudWatch agent<br/>    disk_high_threshold   = optional(number) # Requires CloudWatch agent<br/><br/>    # Override actions<br/>    alarm_actions = optional(list(string))<br/>    ok_actions    = optional(list(string))<br/>  }))</pre> | `{}` | no |
+| elasticache_alarms | ElastiCache alarms configuration | <pre>map(object({<br/>    replication_group_id = string<br/><br/>    # Thresholds (null = disabled)<br/>    cpu_high_threshold         = optional(number)<br/>    memory_high_threshold      = optional(number) # Percentage<br/>    curr_connections_threshold = optional(number)<br/>    evictions_threshold        = optional(number)<br/><br/>    # Override actions<br/>    alarm_actions = optional(list(string))<br/>    ok_actions    = optional(list(string))<br/>  }))</pre> | `{}` | no |
+| insufficient_data_actions | List of ARNs to notify when there's insufficient data | `list(string)` | `[]` | no |
+| ok_actions | List of ARNs to notify when alarm returns to OK state | `list(string)` | `[]` | no |
+| rds_alarms | RDS alarms configuration | <pre>map(object({<br/>    db_cluster_identifier  = optional(string)<br/>    db_instance_identifier = optional(string)<br/><br/>    # Thresholds (null = disabled)<br/>    cpu_high_threshold        = optional(number)<br/>    freeable_memory_threshold = optional(number) # Bytes<br/>    free_storage_threshold    = optional(number) # Bytes<br/>    connections_threshold     = optional(number)<br/>    replica_lag_threshold     = optional(number) # Seconds<br/><br/>    # Override actions<br/>    alarm_actions = optional(list(string))<br/>    ok_actions    = optional(list(string))<br/>  }))</pre> | `{}` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
 | alb_alarm_arns | Map of ALB alarm ARNs |
-| ec2_alarm_arns | Map of EC2 alarm ARNs |
-| rds_alarm_arns | Map of RDS alarm ARNs |
-| elasticache_alarm_arns | Map of ElastiCache alarm ARNs |
-| custom_alarm_arns | Map of custom alarm ARNs |
 | all_alarm_arns | List of all alarm ARNs |
+| arn | First alarm ARN (for compatibility) |
 | config | Resolved configuration summary |
-
-## Notes
-
-- **SNS Topic**: Create an SNS topic and subscribe your email/Slack for notifications
-- **Threshold Override**: Individual threshold overrides take precedence over tier defaults
-- **Custom Actions**: Each alarm type can have its own alarm_actions override
-- **Evaluation Periods**: Most alarms use 2-3 evaluation periods to avoid false positives
-- **Missing Data**: ALB alarms treat missing data as "notBreaching" to avoid alerts during low traffic
+| custom_alarm_arns | Map of custom alarm ARNs |
+| ec2_alarm_arns | Map of EC2 alarm ARNs |
+| elasticache_alarm_arns | Map of ElastiCache alarm ARNs |
+| id | Module identifier |
+| name | Module name prefix |
+| rds_alarm_arns | Map of RDS alarm ARNs |
+<!-- END_TF_DOCS -->

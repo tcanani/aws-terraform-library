@@ -16,7 +16,7 @@ Terraform module for creating Amazon ElastiCache Redis clusters with tier-based 
 
 ```hcl
 module "redis" {
-  source = "path/to/modules/regional/data/elasticache-redis"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/elasticache-redis?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -32,7 +32,7 @@ module "redis" {
 
 ```hcl
 module "redis" {
-  source = "path/to/modules/regional/data/elasticache-redis"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/elasticache-redis?ref=main"
 
   name        = "myapp"
   environment = "staging"
@@ -51,7 +51,7 @@ module "redis" {
 
 ```hcl
 module "redis" {
-  source = "path/to/modules/regional/data/elasticache-redis"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/elasticache-redis?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -75,7 +75,7 @@ module "redis" {
 
 ```hcl
 module "redis" {
-  source = "path/to/modules/regional/data/elasticache-redis"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/elasticache-redis?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -111,6 +111,14 @@ module "redis" {
 | Automatic Failover | No | Yes | Yes |
 | Snapshot Retention | 1 day | 7 days | 14 days |
 
+## Notes
+
+- **Cluster Mode**: When enabled, uses sharding for horizontal scaling. The `configuration_endpoint_address` should be used for connection.
+- **Non-Cluster Mode**: Uses replication for high availability. The `primary_endpoint_address` is for writes, `reader_endpoint_address` for reads.
+- **Auth Token**: Automatically generated if transit encryption is enabled and no token is provided.
+- **Automatic Failover**: Only enabled when there are multiple nodes (cluster mode or num_cache_nodes > 1).
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -123,57 +131,51 @@ module "redis" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix for all resources | `string` | n/a | yes |
 | environment | Environment name (dev/staging/production) | `string` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
-| subnet_ids | List of subnet IDs for the subnet group | `list(string)` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
 | security_group_ids | List of security group IDs | `list(string)` | n/a | yes |
-| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
-| engine_version | Redis engine version | `string` | `"7.1"` | no |
-| port | Redis port | `number` | `6379` | no |
-| node_type | Node type (overrides tier default) | `string` | `null` | no |
-| num_cache_nodes | Number of cache nodes (for non-cluster mode) | `number` | `null` | no |
-| parameter_group_family | Parameter group family | `string` | `"redis7"` | no |
-| cluster_mode_enabled | Enable cluster mode | `bool` | `null` | no |
-| num_node_groups | Number of node groups (shards) for cluster mode | `number` | `null` | no |
-| replicas_per_node_group | Number of replicas per node group | `number` | `null` | no |
-| multi_az_enabled | Enable Multi-AZ | `bool` | `null` | no |
-| automatic_failover_enabled | Enable automatic failover | `bool` | `null` | no |
+| subnet_ids | List of subnet IDs for the subnet group (typically data subnets) | `list(string)` | n/a | yes |
+| vpc_id | VPC ID | `string` | n/a | yes |
 | at_rest_encryption_enabled | Enable encryption at rest | `bool` | `true` | no |
-| transit_encryption_enabled | Enable encryption in transit | `bool` | `true` | no |
-| kms_key_id | KMS key ID for encryption | `string` | `null` | no |
-| auth_token | Auth token for Redis AUTH | `string` | `null` | no |
-| snapshot_retention_limit | Number of days to retain snapshots | `number` | `null` | no |
-| snapshot_window | Daily time range for snapshots | `string` | `"03:00-04:00"` | no |
-| maintenance_window | Weekly maintenance window | `string` | `"mon:04:00-mon:05:00"` | no |
+| auth_token | Auth token for Redis AUTH (generated if transit encryption enabled and not provided) | `string` | `null` | no |
+| automatic_failover_enabled | Enable automatic failover (requires multi-node) | `bool` | `null` | no |
+| cluster_mode_enabled | Enable cluster mode (overrides tier default) | `bool` | `null` | no |
+| engine_version | Redis engine version | `string` | `"7.1"` | no |
 | final_snapshot_identifier | Final snapshot identifier on deletion | `string` | `null` | no |
-| parameters | List of Redis parameters | `list(object)` | `[]` | no |
+| kms_key_id | KMS key ID for encryption | `string` | `null` | no |
+| maintenance_window | Weekly maintenance window (e.g., mon:04:00-mon:05:00) | `string` | `"mon:04:00-mon:05:00"` | no |
+| multi_az_enabled | Enable Multi-AZ (overrides tier default) | `bool` | `null` | no |
+| node_type | Node type (overrides tier default) | `string` | `null` | no |
+| num_cache_nodes | Number of cache nodes (for non-cluster mode, overrides tier default) | `number` | `null` | no |
+| num_node_groups | Number of node groups (shards) for cluster mode | `number` | `null` | no |
+| parameter_group_family | Parameter group family | `string` | `"redis7"` | no |
+| parameters | List of Redis parameters | <pre>list(object({<br/>    name  = string<br/>    value = string<br/>  }))</pre> | `[]` | no |
+| port | Redis port | `number` | `6379` | no |
+| replicas_per_node_group | Number of replicas per node group for cluster mode | `number` | `null` | no |
+| snapshot_retention_limit | Number of days to retain snapshots (overrides tier default) | `number` | `null` | no |
+| snapshot_window | Daily time range for snapshots (e.g., 03:00-04:00) | `string` | `"03:00-04:00"` | no |
 | tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| transit_encryption_enabled | Enable encryption in transit | `bool` | `true` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Replication group ID |
 | arn | Replication group ARN |
-| name | Replication group ID |
-| replication_group_id | Replication group ID |
+| auth_token | Auth token (if transit encryption enabled) |
+| auth_token_enabled | Whether auth token is enabled |
+| config | Resolved configuration for this cluster |
+| configuration_endpoint_address | Configuration endpoint address (for cluster mode) |
+| connection_url | Redis connection URL (without auth token) |
+| endpoint | Primary endpoint (address:port) |
+| id | Replication group ID |
+| name | Replication group ID (alias for id) |
+| parameter_group_name | Parameter group name |
+| port | Redis port |
 | primary_endpoint_address | Primary endpoint address (for non-cluster mode) |
 | reader_endpoint_address | Reader endpoint address (for non-cluster mode) |
-| configuration_endpoint_address | Configuration endpoint address (for cluster mode) |
-| port | Redis port |
-| endpoint | Primary endpoint (address:port) |
-| connection_url | Redis connection URL |
-| auth_token | Auth token (sensitive) |
-| auth_token_enabled | Whether auth token is enabled |
-| config | Resolved configuration summary |
+| replication_group_id | Replication group ID |
 | security_group_ids | Security group IDs (passthrough) |
 | subnet_group_name | Subnet group name |
-| parameter_group_name | Parameter group name |
-
-## Notes
-
-- **Cluster Mode**: When enabled, uses sharding for horizontal scaling. The `configuration_endpoint_address` should be used for connection.
-- **Non-Cluster Mode**: Uses replication for high availability. The `primary_endpoint_address` is for writes, `reader_endpoint_address` for reads.
-- **Auth Token**: Automatically generated if transit encryption is enabled and no token is provided.
-- **Automatic Failover**: Only enabled when there are multiple nodes (cluster mode or num_cache_nodes > 1).
+<!-- END_TF_DOCS -->

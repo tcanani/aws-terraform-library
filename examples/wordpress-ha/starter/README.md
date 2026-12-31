@@ -1,53 +1,44 @@
-# WordPress HA - Starter Tier
+# WordPress HA - Starter
 
-Deploy WordPress numa instancia EC2 com ALB e RDS MySQL. Setup simples para desenvolvimento e sites pequenos.
-
-## Custo estimado
-
-~$80-100/mes (us-east-1):
-- EC2 t3.small: ~$15/mes
-- RDS db.t3.micro: ~$12/mes
-- NAT Gateway: ~$32/mes + data
-- ALB: ~$16/mes + LCU
-
-## Arquitectura
+WordPress on one EC2 instance, behind a load balancer, with RDS MySQL. For development and small sites.
 
 ```
-Internet → ALB (HTTP:80) → EC2 (Nginx + PHP + WordPress) → RDS MySQL
+Internet → ALB (HTTP) → EC2 (Nginx, PHP, WordPress) → RDS MySQL
 ```
 
-## Pre-requisitos
+## Prerequisites
 
-- AWS CLI configurado
 - Terraform >= 1.14.0
+- AWS credentials configured
 
-## Deploy
+## Usage
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars
-# Editar terraform.tfvars com valores reais
+# Set your own values
 
 terraform init
 terraform plan
 terraform apply
 ```
 
-## Acesso
+After the apply:
 
-Apos o deploy:
-- **Site:** `terraform output wordpress_url`
-- **Admin:** `terraform output wp_admin_url`
+- Site: `terraform output wordpress_url`
+- Admin: `terraform output wp_admin_url`
 
-## Limitacoes
+## Limitations
 
-- Instancia unica (sem HA)
-- Sem HTTPS no ALB
-- Sem CDN, WAF, backups ou alarms
-- Base de dados single-AZ
+- One instance and a single-AZ database: no high availability
+- No HTTPS, CDN, WAF, backups or alarms
 
-Para producao, use o [tier standard](../standard/).
+For production, use the [standard](../standard/) version.
 
-## Limpeza
+## Estimated Cost
+
+About $80 to $100 a month in us-east-1. The largest items are the NAT gateway, the load balancer, the instance and the database.
+
+## Clean Up
 
 ```bash
 terraform destroy

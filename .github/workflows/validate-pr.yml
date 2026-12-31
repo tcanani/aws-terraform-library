@@ -32,6 +32,9 @@ jobs:
       - name: Check formatting
         run: terraform fmt -recursive -check -diff
 
+      - name: Check the tables of the README files
+        run: scripts/update-docs.sh --check
+
   # ============================================================
   # Job 2: Detect changed modules/compositions/blueprints
   # ============================================================

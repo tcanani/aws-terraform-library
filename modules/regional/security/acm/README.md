@@ -16,7 +16,7 @@ Terraform module for creating AWS Certificate Manager (ACM) certificates with au
 
 ```hcl
 module "certificate" {
-  source = "path/to/modules/regional/security/acm"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/acm?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -38,7 +38,7 @@ resource "aws_lb_listener" "https" {
 
 ```hcl
 module "certificate" {
-  source = "path/to/modules/regional/security/acm"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/acm?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -58,7 +58,7 @@ module "certificate" {
 
 ```hcl
 module "certificate" {
-  source = "path/to/modules/regional/security/acm"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/acm?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -81,7 +81,7 @@ provider "aws" {
 }
 
 module "cloudfront_certificate" {
-  source = "path/to/modules/regional/security/acm"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/acm?ref=main"
 
   providers = {
     aws = aws.us_east_1
@@ -99,7 +99,7 @@ module "cloudfront_certificate" {
 
 ```hcl
 module "certificate" {
-  source = "path/to/modules/regional/security/acm"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/acm?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -115,6 +115,15 @@ output "validation_options" {
 }
 ```
 
+## Notes
+
+- **DNS Validation**: Preferred method, fully automated with Route 53
+- **CloudFront**: Requires certificate in us-east-1 region
+- **Wildcard**: Automatically included unless explicitly disabled
+- **Validation Timeout**: Default 45 minutes, increase for slow DNS propagation
+- **Certificate Transparency**: Enabled by default for security
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -126,40 +135,33 @@ output "validation_options" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix for all resources | `string` | n/a | yes |
-| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | domain_name | Primary domain name for the certificate | `string` | n/a | yes |
-| tier | Preset tier (starter/standard/enterprise) | `string` | `null` | no |
-| subject_alternative_names | Additional domain names (SANs) | `list(string)` | `[]` | no |
-| wildcard | Include wildcard subdomain | `bool` | `true` | no |
-| validation_method | Validation method (DNS or EMAIL) | `string` | `"DNS"` | no |
-| zone_id | Route 53 hosted zone ID for DNS validation | `string` | `null` | no |
-| create_validation_records | Create Route 53 validation records | `bool` | `true` | no |
-| wait_for_validation | Wait for certificate validation | `bool` | `true` | no |
-| validation_timeout | Timeout for certificate validation | `string` | `"45m"` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| create_validation_records | Create Route 53 validation records automatically | `bool` | `true` | no |
+| subject_alternative_names | List of additional domain names (SANs) for the certificate | `list(string)` | `[]` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 | transparency_logging_enabled | Enable Certificate Transparency logging | `bool` | `true` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| validation_method | Validation method: DNS or EMAIL | `string` | `"DNS"` | no |
+| validation_timeout | Timeout for certificate validation (e.g., 45m) | `string` | `"45m"` | no |
+| wait_for_validation | Wait for certificate validation to complete | `bool` | `true` | no |
+| wildcard | Include wildcard subdomain (*.domain.com) | `bool` | `true` | no |
+| zone_id | Route 53 hosted zone ID for DNS validation (required for DNS validation) | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Certificate ID |
 | arn | Certificate ARN |
-| name | Certificate domain name |
 | certificate_arn | Certificate ARN (alias) |
+| config | Resolved configuration for this certificate |
 | domain_name | Primary domain name |
-| subject_alternative_names | Subject alternative names |
+| domain_validation_options | Domain validation options (for manual DNS setup) |
+| id | Certificate ID |
+| name | Certificate domain name |
 | status | Certificate status |
-| domain_validation_options | Domain validation options |
-| validation_record_fqdns | FQDNs of validation records |
-| validated_arn | Validated certificate ARN |
-| config | Resolved configuration summary |
-
-## Notes
-
-- **DNS Validation**: Preferred method, fully automated with Route 53
-- **CloudFront**: Requires certificate in us-east-1 region
-- **Wildcard**: Automatically included unless explicitly disabled
-- **Validation Timeout**: Default 45 minutes, increase for slow DNS propagation
-- **Certificate Transparency**: Enabled by default for security
+| subject_alternative_names | Subject alternative names |
+| validated_arn | Validated certificate ARN (only available after validation completes) |
+| validation_record_fqdns | FQDNs of validation records (if created) |
+<!-- END_TF_DOCS -->

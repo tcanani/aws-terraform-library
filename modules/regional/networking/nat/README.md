@@ -16,7 +16,7 @@ Creates NAT Gateway(s) with configurable deployment strategies for high availabi
 
 ```hcl
 module "vpc" {
-  source = "../../modules/regional/networking/vpc"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -24,7 +24,7 @@ module "vpc" {
 }
 
 module "nat" {
-  source = "../../modules/regional/networking/nat"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/nat?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -40,7 +40,7 @@ module "nat" {
 
 ```hcl
 module "nat" {
-  source = "../../modules/regional/networking/nat"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/nat?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -59,7 +59,7 @@ module "nat" {
 
 ```hcl
 module "nat" {
-  source = "../../modules/regional/networking/nat"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/nat?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -79,7 +79,7 @@ module "nat" {
 
 ```hcl
 module "nat" {
-  source = "../../modules/regional/networking/nat"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/nat?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -119,6 +119,7 @@ How private route tables are mapped to NAT Gateways:
 - **ha**: Route tables distributed round-robin across 2 NATs
 - **per_az**: Each route table → corresponding NAT (1:1)
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -130,28 +131,31 @@ How private route tables are mapped to NAT Gateways:
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | name | Name prefix for all resources | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
-| public_subnet_ids | Public subnet IDs for NAT placement | `list(string)` | n/a | yes |
-| private_route_table_ids | Private route table IDs | `list(string)` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| strategy | NAT strategy (single/ha/per_az) | `string` | tier default | no |
-| enabled | Create NAT Gateway(s) | `bool` | `true` | no |
-| enable_data_subnet_nat | Add NAT routes to data subnets | `bool` | `false` | no |
-| data_route_table_ids | Data route table IDs | `list(string)` | `[]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| private_route_table_ids | List of private route table IDs to add NAT routes | `list(string)` | n/a | yes |
+| public_subnet_ids | List of public subnet IDs for NAT Gateway placement | `list(string)` | n/a | yes |
+| vpc_id | VPC ID where NAT Gateway(s) will be created | `string` | n/a | yes |
+| data_route_table_ids | List of data route table IDs to add NAT routes (optional) | `list(string)` | `[]` | no |
+| enable_data_subnet_nat | Whether to add NAT routes to data subnets | `bool` | `false` | no |
+| enabled | Whether to create NAT Gateway(s). Set to false for public-only workloads | `bool` | `true` | no |
+| strategy | NAT Gateway strategy: single (1 NAT), ha (2 NATs), per_az (1 per AZ) | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | NAT Gateway ID (first one) |
-| ids | List of all NAT Gateway IDs |
-| arn | NAT Gateway ARN (first one) |
-| arns | List of all NAT Gateway ARNs |
-| public_ips | List of NAT Gateway public IPs |
+| arn | NAT Gateway ARN (first one, for single NAT setups) |
+| arns | List of NAT Gateway ARNs |
+| config | Resolved configuration for NAT Gateways |
 | eip_ids | List of Elastic IP allocation IDs |
+| eip_public_ips | List of Elastic IP public addresses |
+| id | NAT Gateway ID (first one, for single NAT setups) |
+| ids | List of NAT Gateway IDs |
+| name | NAT Gateway name prefix |
 | nat_count | Number of NAT Gateways created |
-| strategy | Strategy used |
-| config | Resolved configuration summary |
+| public_ips | List of NAT Gateway public IPs (alias for eip_public_ips) |
+| strategy | NAT Gateway strategy used |
+<!-- END_TF_DOCS -->

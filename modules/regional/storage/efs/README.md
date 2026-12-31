@@ -18,7 +18,7 @@ Creates an Amazon EFS file system with mount targets, optional access points, ba
 
 ```hcl
 module "efs" {
-  source = "../../modules/regional/storage/efs"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/storage/efs?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -35,7 +35,7 @@ module "efs" {
 
 ```hcl
 module "efs" {
-  source = "../../modules/regional/storage/efs"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/storage/efs?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -70,7 +70,7 @@ module "efs" {
 
 ```hcl
 module "efs" {
-  source = "../../modules/regional/storage/efs"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/storage/efs?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -93,6 +93,7 @@ module "efs" {
 | Lifecycle to IA | No | No | AFTER_30_DAYS |
 | Lifecycle to Primary | No | No | AFTER_1_ACCESS |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -104,28 +105,29 @@ module "efs" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| vpc_id | VPC ID | `string` | n/a | yes |
-| subnet_ids | Subnet IDs for mount targets | `list(string)` | n/a | yes |
-| performance_mode | generalPurpose or maxIO | `string` | tier default | no |
-| throughput_mode | bursting, provisioned, or elastic | `string` | tier default | no |
-| provisioned_throughput_in_mibps | Provisioned throughput | `number` | `null` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| subnet_ids | List of subnet IDs for mount targets | `list(string)` | n/a | yes |
+| vpc_id | VPC ID for mount target security group | `string` | n/a | yes |
+| access_points | Map of access points to create | <pre>map(object({<br/>    posix_user = optional(object({<br/>      uid            = number<br/>      gid            = number<br/>      secondary_gids = optional(list(number), [])<br/>    }))<br/>    root_directory = optional(object({<br/>      path = string<br/>      creation_info = optional(object({<br/>        owner_uid   = number<br/>        owner_gid   = number<br/>        permissions = string<br/>      }))<br/>    }))<br/>  }))</pre> | `{}` | no |
+| allowed_security_group_ids | List of security group IDs allowed to access EFS | `list(string)` | `[]` | no |
+| enable_backup | Enable AWS Backup for EFS (overrides tier default) | `bool` | `null` | no |
 | encrypted | Enable encryption at rest | `bool` | `true` | no |
-| kms_key_id | KMS key ARN | `string` | `null` | no |
-| allowed_security_group_ids | SGs allowed NFS access | `list(string)` | `[]` | no |
-| enable_backup | Enable AWS Backup | `bool` | tier default | no |
-| lifecycle_policy_transition_to_ia | IA transition policy | `string` | tier default | no |
-| lifecycle_policy_transition_to_primary | Primary transition policy | `string` | tier default | no |
-| access_points | Map of access points | `map(object)` | `{}` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| kms_key_id | KMS key ARN for encryption (uses AWS managed key if not provided) | `string` | `null` | no |
+| lifecycle_policy_transition_to_ia | Transition to Infrequent Access storage class (overrides tier default, e.g. AFTER_30_DAYS) | `string` | `null` | no |
+| lifecycle_policy_transition_to_primary | Transition back to primary storage class (overrides tier default, e.g. AFTER_1_ACCESS) | `string` | `null` | no |
+| performance_mode | EFS performance mode: generalPurpose or maxIO (overrides tier default) | `string` | `null` | no |
+| provisioned_throughput_in_mibps | Provisioned throughput in MiB/s (only for provisioned throughput mode) | `number` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| throughput_mode | EFS throughput mode: bursting, provisioned, or elastic (overrides tier default) | `string` | `null` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | EFS file system ID |
 | arn | EFS file system ARN |
+| config | Resolved configuration for this EFS file system |
+| id | EFS file system ID |
 | name | EFS file system name |
-| config | Resolved configuration (dns_name, mount_target_ids, security_group_id, access_point_ids) |
+<!-- END_TF_DOCS -->
