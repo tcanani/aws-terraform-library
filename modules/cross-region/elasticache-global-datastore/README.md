@@ -13,13 +13,13 @@ Creates an ElastiCache Global Datastore for cross-region Redis replication with 
 ```hcl
 # Primary Redis (us-east-1)
 module "primary_cache" {
-  source = "path/to/modules/regional/data/elasticache-redis"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/elasticache-redis?ref=main"
   # ... primary config
 }
 
 # Global Datastore with secondary (us-west-2)
 module "global_cache" {
-  source = "path/to/modules/cross-region/elasticache-global-datastore"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/cross-region/elasticache-global-datastore?ref=main"
 
   destination_region = "us-west-2"
 
