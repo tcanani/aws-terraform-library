@@ -59,8 +59,7 @@ variable "environment" {
 # -----------------------------------------------------------------------------
 
 module "terraform_backend" {
-  source  = "app.terraform.io/canani/module-terraform-backend/aws"
-  version = "~> 1.0"
+  source = "../../modules/global/state/terraform-backend"
 
   name        = var.name
   environment = var.environment

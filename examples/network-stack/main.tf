@@ -58,8 +58,7 @@ variable "certificate_arn" {
 # -----------------------------------------------------------------------------
 
 module "vpc" {
-  source  = "app.terraform.io/canani/module-vpc/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/networking/vpc"
 
   name        = var.name
   environment = var.environment
@@ -75,8 +74,7 @@ module "vpc" {
 # -----------------------------------------------------------------------------
 
 module "nat" {
-  source  = "app.terraform.io/canani/module-nat/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/networking/nat"
 
   name        = var.name
   environment = var.environment
@@ -97,8 +95,7 @@ module "nat" {
 
 # ALB Security Group - Public facing
 module "alb_sg" {
-  source  = "app.terraform.io/canani/module-security-group/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/security-group"
 
   name        = var.name
   environment = var.environment
@@ -115,8 +112,7 @@ module "alb_sg" {
 
 # Web/App Security Group - Behind ALB
 module "app_sg" {
-  source  = "app.terraform.io/canani/module-security-group/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/security-group"
 
   name        = var.name
   environment = var.environment
@@ -135,8 +131,7 @@ module "app_sg" {
 
 # Database Security Group - Backend
 module "db_sg" {
-  source  = "app.terraform.io/canani/module-security-group/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/security-group"
 
   name        = var.name
   environment = var.environment
@@ -155,8 +150,7 @@ module "db_sg" {
 
 # Cache Security Group - Backend
 module "cache_sg" {
-  source  = "app.terraform.io/canani/module-security-group/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/security/security-group"
 
   name        = var.name
   environment = var.environment
@@ -177,8 +171,7 @@ module "cache_sg" {
 # -----------------------------------------------------------------------------
 
 module "alb" {
-  source  = "app.terraform.io/canani/module-alb/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/load-balancing/alb"
 
   name        = var.name
   environment = var.environment
@@ -209,8 +202,7 @@ module "alb" {
 # -----------------------------------------------------------------------------
 
 module "app_tg" {
-  source  = "app.terraform.io/canani/module-target-group/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/load-balancing/target-group"
 
   name        = var.name
   environment = var.environment
@@ -232,8 +224,7 @@ module "app_tg" {
 # -----------------------------------------------------------------------------
 
 module "asg" {
-  source  = "app.terraform.io/canani/module-ec2-asg/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/compute/ec2-asg"
 
   name        = var.name
   environment = var.environment

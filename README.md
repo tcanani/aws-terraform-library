@@ -7,7 +7,7 @@
 
 Modular Infrastructure as Code library for AWS with a tier-based configuration system and support for standalone and multi-account deployments.
 
-> **Note on module sources:** Code examples and compositions reference modules from an HCP Terraform **private registry** (`app.terraform.io/canani/...`). This is the distribution mechanism used in production deployments. To use the modules directly, clone this repository and reference them via relative paths (e.g., `source = "../../modules/regional/networking/vpc"`). All module source code is fully available in this repository.
+> **Module sources:** everything can be used straight from this public repository, without an account or a token, as in the examples below. Replace `ref=main` with a commit hash to pin the version. The [examples](examples/) use relative paths: clone the repository and run them in place. The same modules are also published to an HCP Terraform private registry, for internal use.
 
 ## Features
 
@@ -31,8 +31,7 @@ Modular Infrastructure as Code library for AWS with a tier-based configuration s
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//blueprints/standalone-web-app?ref=main"
 
   name        = "myblog"
   environment = "production"
@@ -49,8 +48,7 @@ module "app" {
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//blueprints/standalone-web-app?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -64,8 +62,7 @@ module "app" {
 
 ```hcl
 module "app" {
-  source  = "app.terraform.io/canani/blueprint-standalone-web-app/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//blueprints/standalone-web-app?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -81,8 +78,7 @@ module "app" {
 
 ```hcl
 module "foundation" {
-  source  = "app.terraform.io/canani/blueprint-multi-account-foundation/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//blueprints/multi-account-foundation?ref=main"
 
   name        = "mycompany"
   environment = "production"
@@ -103,8 +99,7 @@ module "foundation" {
 
 ```hcl
 module "vpc" {
-  source  = "app.terraform.io/canani/module-vpc/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -112,8 +107,7 @@ module "vpc" {
 }
 
 module "database" {
-  source  = "app.terraform.io/canani/module-rds-aurora/aws"
-  version = "~> 1.0"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/rds-aurora?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -337,7 +331,7 @@ module "vpc" {
 
 ### Option 2: HCP Terraform Private Registry
 
-For versioned module distribution, modules are published to the [HCP Terraform](https://app.terraform.io) private registry under the `canani` organization. This is how the examples and compositions reference modules internally.
+For versioned module distribution, modules are published to the [HCP Terraform](https://app.terraform.io) private registry under the `canani` organization. Access needs a token of that organization; everyone else can use the GitHub source shown in the quick start.
 
 ```hcl
 source  = "app.terraform.io/canani/<module-name>/aws"

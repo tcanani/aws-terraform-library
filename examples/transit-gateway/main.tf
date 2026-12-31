@@ -54,8 +54,7 @@ variable "tier" {
 # -----------------------------------------------------------------------------
 
 module "vpc_shared" {
-  source  = "app.terraform.io/canani/module-vpc/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/networking/vpc"
 
   name        = "${var.name}-shared"
   environment = var.environment
@@ -75,8 +74,7 @@ module "vpc_shared" {
 # -----------------------------------------------------------------------------
 
 module "vpc_workload" {
-  source  = "app.terraform.io/canani/module-vpc/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/networking/vpc"
 
   name        = "${var.name}-workload"
   environment = var.environment
@@ -96,8 +94,7 @@ module "vpc_workload" {
 # -----------------------------------------------------------------------------
 
 module "transit_gateway" {
-  source  = "app.terraform.io/canani/module-transit-gateway/aws"
-  version = "~> 1.0"
+  source = "../../modules/regional/networking/transit-gateway"
 
   name        = var.name
   environment = var.environment
