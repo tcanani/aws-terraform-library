@@ -16,7 +16,7 @@ Creates a reusable IAM managed policy with a JSON policy document, configurable 
 
 ```hcl
 module "iam_policy" {
-  source = "../../modules/global/iam/iam-policy"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/iam-policy?ref=main"
 
   name        = "myapp-s3-read"
   environment = "production"
@@ -42,7 +42,7 @@ module "iam_policy" {
 
 ```hcl
 module "deploy_policy" {
-  source = "../../modules/global/iam/iam-policy"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/iam-policy?ref=main"
 
   name        = "myapp-deploy"
   environment = "production"
@@ -88,7 +88,7 @@ module "deploy_policy" {
 
 ```hcl
 module "custom_policy" {
-  source = "../../modules/global/iam/iam-policy"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/iam-policy?ref=main"
 
   name        = "myapp-custom"
   environment = "production"
@@ -107,7 +107,7 @@ module "custom_policy" {
 }
 
 module "app_role" {
-  source = "../../modules/global/iam/iam-role"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/iam-role?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -138,6 +138,7 @@ module "app_role" {
 |---------|---------|----------|------------|
 | Path | `/` | `/` | `/` |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -149,20 +150,21 @@ module "app_role" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| description | Policy description | `string` | auto | no |
-| policy | Policy JSON document | `string` | n/a | yes |
-| path | IAM path | `string` | `"/"` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| policy | JSON policy document for the IAM policy | `string` | n/a | yes |
+| description | Description of the IAM policy | `string` | `null` | no |
+| path | Path for the IAM policy | `string` | `"/"` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | IAM policy ID |
 | arn | IAM policy ARN |
+| config | Resolved configuration for this IAM policy |
+| id | IAM policy ID |
 | name | IAM policy name |
 | policy_id | IAM policy unique ID |
-| config | Resolved configuration |
+<!-- END_TF_DOCS -->

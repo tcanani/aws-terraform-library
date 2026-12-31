@@ -20,7 +20,7 @@ Creates an AWS DynamoDB table with configurable billing mode, encryption, auto s
 
 ```hcl
 module "dynamodb" {
-  source = "../../modules/regional/data/dynamodb"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/dynamodb?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -34,7 +34,7 @@ module "dynamodb" {
 
 ```hcl
 module "dynamodb" {
-  source = "../../modules/regional/data/dynamodb"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/dynamodb?ref=main"
 
   name        = "myapp-orders"
   environment = "production"
@@ -63,7 +63,7 @@ module "dynamodb" {
 
 ```hcl
 module "dynamodb" {
-  source = "../../modules/regional/data/dynamodb"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/dynamodb?ref=main"
 
   name        = "myapp-global"
   environment = "production"
@@ -82,7 +82,7 @@ module "dynamodb" {
 
 ```hcl
 module "dynamodb" {
-  source = "../../modules/regional/data/dynamodb"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/dynamodb?ref=main"
 
   name        = "myapp-sessions"
   environment = "production"
@@ -106,6 +106,7 @@ module "dynamodb" {
 | Auto Scaling | No | 5-100 | 10-1000 |
 | Global Tables | No | No | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -117,40 +118,41 @@ module "dynamodb" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| hash_key | Partition key name | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| hash_key_type | Partition key type | `string` | `"S"` | no |
-| range_key | Sort key name | `string` | `null` | no |
-| range_key_type | Sort key type | `string` | `"S"` | no |
-| billing_mode | PAY_PER_REQUEST or PROVISIONED | `string` | tier default | no |
-| read_capacity | Read capacity units | `number` | `null` | no |
-| write_capacity | Write capacity units | `number` | `null` | no |
-| enable_pitr | Point-in-time recovery | `bool` | tier default | no |
-| enable_encryption | Server-side encryption | `bool` | tier default | no |
-| kms_key_arn | KMS key for encryption | `string` | `null` | no |
-| enable_autoscaling | Auto scaling | `bool` | tier default | no |
-| autoscaling_min_read | Min read capacity | `number` | tier default | no |
-| autoscaling_max_read | Max read capacity | `number` | tier default | no |
-| autoscaling_min_write | Min write capacity | `number` | tier default | no |
-| autoscaling_max_write | Max write capacity | `number` | tier default | no |
-| autoscaling_target_value | Target utilization % | `number` | `70` | no |
-| global_secondary_indexes | GSI definitions | `list(object)` | `[]` | no |
-| local_secondary_indexes | LSI definitions | `list(object)` | `[]` | no |
-| replicas | Global table regions | `list(string)` | `[]` | no |
-| additional_attributes | Extra attributes | `list(object)` | `[]` | no |
-| ttl_attribute | TTL attribute name | `string` | `null` | no |
-| stream_enabled | Enable streams | `bool` | `false` | no |
-| stream_view_type | Stream view type | `string` | `"NEW_AND_OLD_IMAGES"` | no |
-| table_class | Table class | `string` | `"STANDARD"` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| hash_key | Partition key attribute name | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| additional_attributes | Additional attribute definitions (for GSI/LSI keys not in hash/range) | <pre>list(object({<br/>    name = string<br/>    type = string<br/>  }))</pre> | `[]` | no |
+| autoscaling_max_read | Maximum read capacity for auto scaling (overrides tier default) | `number` | `null` | no |
+| autoscaling_max_write | Maximum write capacity for auto scaling (overrides tier default) | `number` | `null` | no |
+| autoscaling_min_read | Minimum read capacity for auto scaling (overrides tier default) | `number` | `null` | no |
+| autoscaling_min_write | Minimum write capacity for auto scaling (overrides tier default) | `number` | `null` | no |
+| autoscaling_target_value | Target utilization percentage for auto scaling | `number` | `70` | no |
+| billing_mode | Billing mode: PAY_PER_REQUEST or PROVISIONED (overrides tier default) | `string` | `null` | no |
+| enable_autoscaling | Enable auto scaling for read/write capacity (overrides tier default) | `bool` | `null` | no |
+| enable_encryption | Enable server-side encryption (overrides tier default) | `bool` | `null` | no |
+| enable_pitr | Enable point-in-time recovery (overrides tier default) | `bool` | `null` | no |
+| global_secondary_indexes | List of global secondary indexes | <pre>list(object({<br/>    name               = string<br/>    hash_key           = string<br/>    hash_key_type      = optional(string, "S")<br/>    range_key          = optional(string)<br/>    range_key_type     = optional(string, "S")<br/>    projection_type    = optional(string, "ALL")<br/>    non_key_attributes = optional(list(string), [])<br/>  }))</pre> | `[]` | no |
+| hash_key_type | Partition key attribute type: S (String), N (Number), B (Binary) | `string` | `"S"` | no |
+| kms_key_arn | KMS key ARN for encryption (null uses AWS owned key) | `string` | `null` | no |
+| local_secondary_indexes | List of local secondary indexes | <pre>list(object({<br/>    name               = string<br/>    range_key          = string<br/>    range_key_type     = optional(string, "S")<br/>    projection_type    = optional(string, "ALL")<br/>    non_key_attributes = optional(list(string), [])<br/>  }))</pre> | `[]` | no |
+| range_key | Sort key attribute name (optional) | `string` | `null` | no |
+| range_key_type | Sort key attribute type: S (String), N (Number), B (Binary) | `string` | `"S"` | no |
+| read_capacity | Read capacity units (required for PROVISIONED mode) | `number` | `null` | no |
+| replicas | List of region names for global table replicas (enterprise) | `list(string)` | `[]` | no |
+| stream_enabled | Enable DynamoDB Streams | `bool` | `false` | no |
+| stream_view_type | Stream view type when streams are enabled | `string` | `"NEW_AND_OLD_IMAGES"` | no |
+| table_class | DynamoDB table class: STANDARD or STANDARD_INFREQUENT_ACCESS | `string` | `"STANDARD"` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| ttl_attribute | Attribute name for TTL (optional) | `string` | `null` | no |
+| write_capacity | Write capacity units (required for PROVISIONED mode) | `number` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | DynamoDB table ID |
 | arn | DynamoDB table ARN |
+| config | Resolved configuration for this DynamoDB table |
+| id | DynamoDB table ID |
 | name | DynamoDB table name |
-| config | Resolved configuration (hash_key, range_key, billing_mode, stream_arn) |
+<!-- END_TF_DOCS -->

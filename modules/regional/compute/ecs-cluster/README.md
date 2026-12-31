@@ -15,7 +15,7 @@ Creates an ECS cluster with Fargate capacity providers, Container Insights, and 
 
 ```hcl
 module "ecs_cluster" {
-  source = "../../modules/regional/compute/ecs-cluster"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecs-cluster?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -27,7 +27,7 @@ module "ecs_cluster" {
 
 ```hcl
 module "ecs_cluster" {
-  source = "../../modules/regional/compute/ecs-cluster"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecs-cluster?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -39,7 +39,7 @@ module "ecs_cluster" {
 
 ```hcl
 module "ecs_cluster" {
-  source = "../../modules/regional/compute/ecs-cluster"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecs-cluster?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -58,6 +58,7 @@ module "ecs_cluster" {
 | Capacity Providers | FARGATE | FARGATE, FARGATE_SPOT | FARGATE, FARGATE_SPOT |
 | Execute Command Logging | No | No | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -69,21 +70,22 @@ module "ecs_cluster" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| container_insights | Enable Container Insights | `bool` | tier default | no |
-| capacity_providers | Capacity provider list | `list(string)` | tier default | no |
-| default_capacity_provider | Default capacity provider | `string` | `"FARGATE"` | no |
-| enable_execute_command_logging | Enable exec command logging | `bool` | tier default | no |
-| log_group_name | Log group for exec command audit | `string` | auto | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| capacity_providers | List of capacity providers (overrides tier default) | `list(string)` | `null` | no |
+| container_insights | Enable CloudWatch Container Insights (overrides tier default) | `bool` | `null` | no |
+| default_capacity_provider | Default capacity provider for the cluster | `string` | `"FARGATE"` | no |
+| enable_execute_command_logging | Enable execute command audit logging (overrides tier default) | `bool` | `null` | no |
+| log_group_name | CloudWatch log group name for execute command audit logs (auto-generated if not provided) | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | ECS cluster ID |
 | arn | ECS cluster ARN |
+| config | Resolved configuration for this ECS cluster |
+| id | ECS cluster ID |
 | name | ECS cluster name |
-| config | Resolved configuration (capacity_providers) |
+<!-- END_TF_DOCS -->

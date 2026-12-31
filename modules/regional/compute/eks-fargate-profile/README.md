@@ -16,7 +16,7 @@ Creates an EKS Fargate profile with IAM execution role and configurable pod sele
 
 ```hcl
 module "eks_fargate" {
-  source = "../../modules/regional/compute/eks-fargate-profile"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-fargate-profile?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -31,7 +31,7 @@ module "eks_fargate" {
 
 ```hcl
 module "eks_fargate" {
-  source = "../../modules/regional/compute/eks-fargate-profile"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-fargate-profile?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -56,7 +56,7 @@ module "eks_fargate" {
 
 ```hcl
 module "eks_fargate" {
-  source = "../../modules/regional/compute/eks-fargate-profile"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-fargate-profile?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -74,6 +74,7 @@ module "eks_fargate" {
 |---------|-------|---------|----------|------------|
 | Enabled | No | No | No | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -85,22 +86,23 @@ module "eks_fargate" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
 | cluster_name | EKS cluster name | `string` | n/a | yes |
-| subnet_ids | Private subnet IDs | `list(string)` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| enabled | Enable Fargate profile | `bool` | tier default | no |
-| profile_name | Fargate profile name | `string` | auto | no |
-| selectors | Pod selectors | `list(object)` | `[{namespace="default"}]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| subnet_ids | List of private subnet IDs for Fargate pods | `list(string)` | n/a | yes |
+| enabled | Whether to create the Fargate profile (overrides tier default) | `bool` | `null` | no |
+| profile_name | Name for the Fargate profile (auto-generated if null) | `string` | `null` | no |
+| selectors | Pod selectors for the Fargate profile | <pre>list(object({<br/>    namespace = string<br/>    labels    = optional(map(string))<br/>  }))</pre> | <pre>[<br/>  {<br/>    "labels": null,<br/>    "namespace": "default"<br/>  }<br/>]</pre> | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Fargate profile ID (empty string if disabled) |
-| arn | Fargate profile ARN (empty string if disabled) |
-| name | Fargate profile name (empty string if disabled) |
-| role_arn | Fargate execution role ARN (empty string if disabled) |
-| config | Resolved configuration (enabled, profile_name, selectors, role_arn) |
+| arn | EKS Fargate profile ARN |
+| config | Resolved configuration for this EKS Fargate profile |
+| id | EKS Fargate profile ID |
+| name | EKS Fargate profile name |
+| role_arn | IAM role ARN for the Fargate pod execution role |
+<!-- END_TF_DOCS -->

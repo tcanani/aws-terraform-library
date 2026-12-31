@@ -19,7 +19,7 @@ Creates a Fargate-based ECS service with task definition, IAM roles, CloudWatch 
 
 ```hcl
 module "ecs_service" {
-  source = "../../modules/regional/compute/ecs-service"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecs-service?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -41,7 +41,7 @@ module "ecs_service" {
 
 ```hcl
 module "ecs_service" {
-  source = "../../modules/regional/compute/ecs-service"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecs-service?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -71,7 +71,7 @@ module "ecs_service" {
 
 ```hcl
 module "ecs_service" {
-  source = "../../modules/regional/compute/ecs-service"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecs-service?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -100,6 +100,7 @@ module "ecs_service" {
 | Autoscaling | No | Yes (2-6) | Yes (3-10) |
 | Circuit Breaker | No | Yes | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -111,37 +112,38 @@ module "ecs_service" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| cluster_id | ECS cluster ID | `string` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
-| subnet_ids | Subnet IDs | `list(string)` | n/a | yes |
-| security_group_ids | Security group IDs | `list(string)` | n/a | yes |
-| container_image | Container image URI | `string` | n/a | yes |
-| container_port | Container port | `number` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| cpu | Task CPU units | `number` | tier default | no |
-| memory | Task memory MiB | `number` | tier default | no |
-| desired_count | Number of tasks | `number` | tier default | no |
-| enable_autoscaling | Enable autoscaling | `bool` | tier default | no |
-| min_count | Min tasks for autoscaling | `number` | tier default | no |
-| max_count | Max tasks for autoscaling | `number` | tier default | no |
-| target_group_arn | Target group ARN | `string` | `null` | no |
-| assign_public_ip | Assign public IP | `bool` | `false` | no |
-| enable_circuit_breaker | Enable circuit breaker | `bool` | tier default | no |
-| health_check_grace_period | Health check grace period | `number` | `60` | no |
-| task_execution_role_arn | Task execution role ARN | `string` | auto | no |
-| task_role_arn | Task role ARN | `string` | auto | no |
-| environment_variables | Container env vars | `map(string)` | `{}` | no |
-| secrets | Container secrets (ARN refs) | `map(string)` | `{}` | no |
-| enable_execute_command | Enable ECS Exec | `bool` | `false` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| cluster_id | ECS cluster ID to deploy the service into | `string` | n/a | yes |
+| container_image | Container image URI (e.g., 123456789012.dkr.ecr.us-east-1.amazonaws.com/myapp:latest) | `string` | n/a | yes |
+| container_port | Port the container listens on | `number` | n/a | yes |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| security_group_ids | List of security group IDs for the service | `list(string)` | n/a | yes |
+| subnet_ids | List of subnet IDs for the service (typically private subnets) | `list(string)` | n/a | yes |
+| vpc_id | VPC ID for the service | `string` | n/a | yes |
+| assign_public_ip | Assign public IP to tasks | `bool` | `false` | no |
+| cpu | Task CPU units (overrides tier default) | `number` | `null` | no |
+| desired_count | Desired number of tasks (overrides tier default) | `number` | `null` | no |
+| enable_autoscaling | Enable application autoscaling (overrides tier default) | `bool` | `null` | no |
+| enable_circuit_breaker | Enable deployment circuit breaker (overrides tier default) | `bool` | `null` | no |
+| enable_execute_command | Enable ECS Exec for interactive debugging | `bool` | `false` | no |
+| environment_variables | Environment variables for the container | `map(string)` | `{}` | no |
+| health_check_grace_period | Health check grace period in seconds (when target group is attached) | `number` | `60` | no |
+| max_count | Maximum number of tasks for autoscaling (overrides tier default) | `number` | `null` | no |
+| memory | Task memory in MiB (overrides tier default) | `number` | `null` | no |
+| min_count | Minimum number of tasks for autoscaling (overrides tier default) | `number` | `null` | no |
+| secrets | Secrets for the container (map of name to Secrets Manager or SSM Parameter ARN) | `map(string)` | `{}` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| target_group_arn | Target group ARN for load balancer integration (optional) | `string` | `null` | no |
+| task_execution_role_arn | Task execution role ARN (created automatically if null) | `string` | `null` | no |
+| task_role_arn | Task role ARN (created automatically if null) | `string` | `null` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | ECS service ID |
 | arn | ECS service ARN |
+| config | Resolved configuration for this ECS service |
+| id | ECS service ID |
 | name | ECS service name |
-| config | Resolved configuration (task_definition_arn, task_execution_role_arn, task_role_arn, log_group_name) |
+<!-- END_TF_DOCS -->

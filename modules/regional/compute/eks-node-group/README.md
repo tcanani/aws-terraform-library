@@ -19,7 +19,7 @@ Creates an EKS managed node group with IAM roles, launch template, and configura
 
 ```hcl
 module "eks_node_group" {
-  source = "../../modules/regional/compute/eks-node-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-node-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -34,7 +34,7 @@ module "eks_node_group" {
 
 ```hcl
 module "eks_node_group" {
-  source = "../../modules/regional/compute/eks-node-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-node-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -65,7 +65,7 @@ module "eks_node_group" {
 
 ```hcl
 module "eks_node_group" {
-  source = "../../modules/regional/compute/eks-node-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-node-group?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -83,7 +83,7 @@ module "eks_node_group" {
 
 ```hcl
 module "eks_node_group" {
-  source = "../../modules/regional/compute/eks-node-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-node-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -110,6 +110,7 @@ Metadata responses travel one network hop by default, so pods cannot use the nod
 | Capacity Type | ON_DEMAND | ON_DEMAND | ON_DEMAND | ON_DEMAND |
 | AMI Type | AL2023_x86_64_STANDARD | AL2023_x86_64_STANDARD | AL2023_x86_64_STANDARD | AL2023_x86_64_STANDARD |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -121,35 +122,36 @@ Metadata responses travel one network hop by default, so pods cannot use the nod
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
 | cluster_name | EKS cluster name | `string` | n/a | yes |
-| subnet_ids | Subnet IDs for nodes | `list(string)` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| node_group_name | Node group name | `string` | auto | no |
-| instance_types | EC2 instance types | `list(string)` | tier default | no |
-| desired_size | Desired node count | `number` | tier default | no |
-| min_size | Minimum node count | `number` | tier default | no |
-| max_size | Maximum node count | `number` | tier default | no |
-| disk_size | Disk size in GB | `number` | tier default | no |
-| capacity_type | ON_DEMAND or SPOT | `string` | tier default | no |
-| ami_type | AMI type | `string` | tier default | no |
-| kubernetes_labels | Node labels | `map(string)` | `{}` | no |
-| kubernetes_taints | Node taints | `list(object)` | `[]` | no |
-| ssh_key_name | EC2 key pair name | `string` | `null` | no |
-| source_security_group_ids | SGs for SSH access | `list(string)` | `[]` | no |
-| require_imdsv2 | Refuse IMDSv1 on the nodes | `bool` | `false` | no |
-| imds_hop_limit | Metadata response hop limit. Requires `require_imdsv2` | `number` | `1` | no |
-| max_unavailable | Max unavailable during update | `number` | `1` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| subnet_ids | List of subnet IDs for the node group | `list(string)` | n/a | yes |
+| ami_type | AMI type for the nodes (overrides tier default) | `string` | `null` | no |
+| capacity_type | Capacity type for nodes: ON_DEMAND or SPOT (overrides tier default) | `string` | `null` | no |
+| desired_size | Desired number of nodes (overrides tier default) | `number` | `null` | no |
+| disk_size | Disk size in GB for each node (overrides tier default) | `number` | `null` | no |
+| imds_hop_limit | Network hops allowed for instance metadata responses. The default of 1 keeps pods away from the node credentials. Requires require_imdsv2 | `number` | `null` | no |
+| instance_types | List of EC2 instance types for the node group (overrides tier default) | `list(string)` | `null` | no |
+| kubernetes_labels | Labels applied to Kubernetes nodes | `map(string)` | `{}` | no |
+| kubernetes_taints | Taints applied to Kubernetes nodes | <pre>list(object({<br/>    key    = string<br/>    value  = string<br/>    effect = string<br/>  }))</pre> | `[]` | no |
+| max_size | Maximum number of nodes (overrides tier default) | `number` | `null` | no |
+| max_unavailable | Maximum number of unavailable nodes during update | `number` | `1` | no |
+| min_size | Minimum number of nodes (overrides tier default) | `number` | `null` | no |
+| node_group_name | Name for the node group (auto-generated if null) | `string` | `null` | no |
+| require_imdsv2 | Whether to refuse IMDSv1 on the nodes. Changing it replaces running nodes | `bool` | `false` | no |
+| source_security_group_ids | Security group IDs allowed SSH access to nodes | `list(string)` | `[]` | no |
+| ssh_key_name | EC2 key pair name for SSH access to nodes (optional) | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | EKS node group ID |
 | arn | EKS node group ARN |
+| config | Resolved configuration for this EKS node group |
+| id | EKS node group ID |
 | name | EKS node group name |
-| role_arn | IAM role ARN |
-| status | Node group status |
-| config | Resolved configuration (instance_types, scaling, disk_size, capacity_type, ami_type, role_arn) |
+| role_arn | IAM role ARN for the node group |
+| status | EKS node group status |
+<!-- END_TF_DOCS -->

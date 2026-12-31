@@ -16,7 +16,7 @@ Standardizes resource naming across the library using a consistent pattern: `{pr
 
 ```hcl
 module "naming" {
-  source = "../../modules/_common/naming"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/_common/naming?ref=main"
 
   project_name = "myapp"
   environment  = "production"
@@ -36,7 +36,7 @@ resource "aws_vpc" "main" {
 
 ```hcl
 module "naming" {
-  source = "../../modules/_common/naming"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/_common/naming?ref=main"
 
   project_name = "myapp"
   environment  = "production"
@@ -50,7 +50,7 @@ module "naming" {
 
 ```hcl
 module "naming" {
-  source = "../../modules/_common/naming"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/_common/naming?ref=main"
 
   project_name = "myapp"
   environment  = "staging"

@@ -18,7 +18,7 @@ Creates an AWS API Gateway v2 (HTTP API) with configurable routes, integrations,
 
 ```hcl
 module "api_gateway" {
-  source = "../../modules/regional/compute/api-gateway"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/api-gateway?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -30,7 +30,7 @@ module "api_gateway" {
 
 ```hcl
 module "api_gateway" {
-  source = "../../modules/regional/compute/api-gateway"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/api-gateway?ref=main"
 
   name        = "myapp-api"
   environment = "production"
@@ -62,7 +62,7 @@ module "api_gateway" {
 
 ```hcl
 module "api_gateway" {
-  source = "../../modules/regional/compute/api-gateway"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/api-gateway?ref=main"
 
   name        = "myapp-api"
   environment = "production"
@@ -90,6 +90,7 @@ module "api_gateway" {
 | Throttling Burst | 50 | 500 | 2500 |
 | Auto Deploy | Yes | Yes | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -101,29 +102,30 @@ module "api_gateway" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| description | API description | `string` | auto | no |
-| protocol_type | HTTP or WEBSOCKET | `string` | `"HTTP"` | no |
-| cors_configuration | CORS settings | `object` | `null` | no |
-| stage_name | Stage name | `string` | `"$default"` | no |
-| auto_deploy | Auto-deploy stage | `bool` | tier default | no |
-| enable_access_logs | Enable access logging | `bool` | tier default | no |
-| log_retention_days | Log retention in days | `number` | `14` | no |
-| throttling_burst_limit | Burst limit | `number` | tier default | no |
-| throttling_rate_limit | Rate limit (rps) | `number` | tier default | no |
-| routes | Map of route configs | `map(object)` | `{}` | no |
-| jwt_authorizers | Map of JWT authorizers (`issuer`, `audience`). A route uses one through `jwt_authorizer` | `map(object)` | `{}` | no |
-| domain_name | Custom domain | `string` | `null` | no |
-| certificate_arn | ACM cert ARN | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| auto_deploy | Whether updates are automatically deployed (overrides tier default) | `bool` | `null` | no |
+| certificate_arn | ACM certificate ARN for custom domain | `string` | `null` | no |
+| cors_configuration | CORS configuration for the API | <pre>object({<br/>    allow_origins     = optional(list(string), ["*"])<br/>    allow_methods     = optional(list(string), ["*"])<br/>    allow_headers     = optional(list(string), ["*"])<br/>    expose_headers    = optional(list(string), [])<br/>    max_age           = optional(number, 0)<br/>    allow_credentials = optional(bool, false)<br/>  })</pre> | `null` | no |
+| description | Description of the API Gateway | `string` | `null` | no |
+| domain_name | Custom domain name for the API | `string` | `null` | no |
+| enable_access_logs | Enable access logging to CloudWatch (overrides tier default) | `bool` | `null` | no |
+| jwt_authorizers | Map of JWT authorizers, such as a Cognito user pool. Routes refer to them by key | <pre>map(object({<br/>    issuer           = string<br/>    audience         = list(string)<br/>    identity_sources = optional(list(string), ["$request.header.Authorization"])<br/>  }))</pre> | `{}` | no |
+| log_retention_days | CloudWatch log group retention in days | `number` | `14` | no |
+| protocol_type | API protocol type: HTTP or WEBSOCKET | `string` | `"HTTP"` | no |
+| routes | Map of API routes with their integrations | <pre>map(object({<br/>    method             = string<br/>    path               = string<br/>    integration_type   = optional(string, "AWS_PROXY")<br/>    integration_uri    = string<br/>    authorization_type = optional(string, "NONE")<br/>    authorizer_id      = optional(string)<br/>    jwt_authorizer     = optional(string) # key of jwt_authorizers<br/>  }))</pre> | `{}` | no |
+| stage_name | Name of the default stage | `string` | `"$default"` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| throttling_burst_limit | Throttling burst limit (overrides tier default) | `number` | `null` | no |
+| throttling_rate_limit | Throttling rate limit in requests per second (overrides tier default) | `number` | `null` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | API Gateway ID |
 | arn | API Gateway ARN |
+| config | Resolved configuration for this API Gateway |
+| id | API Gateway ID |
 | name | API Gateway name |
-| config | Resolved configuration (api_endpoint, execution_arn, stage_id, log_group_name) |
+<!-- END_TF_DOCS -->

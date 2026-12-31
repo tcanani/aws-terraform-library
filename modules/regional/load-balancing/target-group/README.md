@@ -17,7 +17,7 @@ Creates an ALB Target Group with health checks and optional listener rule.
 
 ```hcl
 module "tg" {
-  source = "../../modules/regional/load-balancing/target-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/target-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -35,7 +35,7 @@ module "tg" {
 
 ```hcl
 module "api_tg" {
-  source = "../../modules/regional/load-balancing/target-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/target-group?ref=main"
 
   name        = "myapp-api"
   environment = "production"
@@ -61,7 +61,7 @@ module "api_tg" {
 
 ```hcl
 module "api_tg" {
-  source = "../../modules/regional/load-balancing/target-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/target-group?ref=main"
 
   name        = "api"
   environment = "production"
@@ -84,7 +84,7 @@ module "api_tg" {
 
 ```hcl
 module "ecs_tg" {
-  source = "../../modules/regional/load-balancing/target-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/target-group?ref=main"
 
   name        = "myapp-ecs"
   environment = "production"
@@ -103,7 +103,7 @@ module "ecs_tg" {
 
 ```hcl
 module "tg" {
-  source = "../../modules/regional/load-balancing/target-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/target-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -123,7 +123,7 @@ module "tg" {
 
 ```hcl
 module "grpc_tg" {
-  source = "../../modules/regional/load-balancing/target-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/target-group?ref=main"
 
   name        = "myapp-grpc"
   environment = "production"
@@ -158,52 +158,6 @@ module "grpc_tg" {
 | `lambda` | Lambda functions |
 | `alb` | Another ALB (chaining) |
 
-## Requirements
-
-| Name | Version |
-|------|---------|
-| terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| port | Target port | `number` | `80` | no |
-| protocol | Protocol (HTTP/HTTPS) | `string` | `"HTTP"` | no |
-| target_type | Target type | `string` | `"instance"` | no |
-| protocol_version | HTTP1/HTTP2/GRPC | `string` | `"HTTP1"` | no |
-| health_check_path | Health check path | `string` | `"/health"` | no |
-| health_check_interval | Health check interval | `number` | tier default | no |
-| healthy_threshold | Healthy threshold | `number` | tier default | no |
-| unhealthy_threshold | Unhealthy threshold | `number` | tier default | no |
-| deregistration_delay | Deregistration delay | `number` | tier default | no |
-| slow_start | Slow start duration | `number` | `0` | no |
-| stickiness_enabled | Enable sticky sessions | `bool` | `false` | no |
-| stickiness_type | Stickiness type | `string` | `"lb_cookie"` | no |
-| stickiness_duration | Cookie duration | `number` | `86400` | no |
-| listener_arn | Listener ARN for rule | `string` | `null` | no |
-| listener_rule_priority | Rule priority | `number` | `null` | no |
-| listener_rule_conditions | Rule conditions | `object` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| id | Target group ID |
-| arn | Target group ARN |
-| arn_suffix | ARN suffix (for CloudWatch) |
-| name | Target group name |
-| port | Target port |
-| protocol | Target protocol |
-| listener_rule_arn | Listener rule ARN (if created) |
-| config | Resolved configuration |
-
 ## Notes
 
 ### Registering Targets
@@ -219,3 +173,61 @@ This module creates the target group but does NOT register targets. Use:
 
 - HTTP/HTTPS: `"200"` or `"200-299"` (status codes)
 - gRPC: `"0-99"` (gRPC status codes)
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| vpc_id | VPC ID where target group will be created | `string` | n/a | yes |
+| deregistration_delay | Deregistration delay in seconds (overrides tier default) | `number` | `null` | no |
+| health_check_enabled | Enable health checks | `bool` | `true` | no |
+| health_check_interval | Health check interval in seconds (overrides tier default) | `number` | `null` | no |
+| health_check_matcher | HTTP codes to use when checking for a successful response | `string` | `"200-299"` | no |
+| health_check_path | Health check path | `string` | `"/health"` | no |
+| health_check_port | Health check port (traffic-port uses target port) | `string` | `"traffic-port"` | no |
+| health_check_protocol | Health check protocol | `string` | `null` | no |
+| health_check_timeout | Health check timeout in seconds | `number` | `null` | no |
+| healthy_threshold | Number of consecutive successful health checks | `number` | `null` | no |
+| listener_arn | ALB listener ARN to attach this target group (optional) | `string` | `null` | no |
+| listener_rule_conditions | Conditions for listener rule (path_pattern or host_header) | <pre>object({<br/>    path_patterns = optional(list(string), [])<br/>    host_headers  = optional(list(string), [])<br/>  })</pre> | `null` | no |
+| listener_rule_priority | Priority for listener rule (1-50000) | `number` | `null` | no |
+| load_balancing_algorithm | Load balancing algorithm: round_robin or least_outstanding_requests | `string` | `"round_robin"` | no |
+| port | Port on which targets receive traffic | `number` | `80` | no |
+| protocol | Protocol for routing traffic: HTTP or HTTPS | `string` | `"HTTP"` | no |
+| protocol_version | Protocol version: HTTP1, HTTP2, or GRPC | `string` | `"HTTP1"` | no |
+| slow_start | Slow start duration in seconds (0 to disable) | `number` | `0` | no |
+| stickiness_cookie_name | Cookie name for app_cookie stickiness type | `string` | `null` | no |
+| stickiness_duration | Stickiness duration in seconds | `number` | `86400` | no |
+| stickiness_enabled | Enable sticky sessions | `bool` | `false` | no |
+| stickiness_type | Stickiness type: lb_cookie or app_cookie | `string` | `"lb_cookie"` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| target_type | Type of target: instance, ip, lambda, or alb | `string` | `"instance"` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| unhealthy_threshold | Number of consecutive failed health checks | `number` | `null` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| arn | Target group ARN |
+| arn_suffix | Target group ARN suffix (for CloudWatch metrics) |
+| config | Resolved configuration for this target group |
+| id | Target group ID |
+| listener_rule_arn | Listener rule ARN (if created) |
+| load_balancer_arns | List of ALB ARNs associated with this target group |
+| name | Target group name |
+| port | Target group port |
+| protocol | Target group protocol |
+| target_type | Target type |
+| vpc_id | VPC ID |
+<!-- END_TF_DOCS -->

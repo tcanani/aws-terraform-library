@@ -17,7 +17,7 @@ Terraform module for creating Amazon CloudWatch Dashboards with pre-built widget
 
 ```hcl
 module "dashboard" {
-  source = "path/to/modules/regional/observability/cloudwatch-dashboard"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-dashboard?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -54,7 +54,7 @@ output "dashboard_url" {
 
 ```hcl
 module "dashboard" {
-  source = "path/to/modules/regional/observability/cloudwatch-dashboard"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-dashboard?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -70,7 +70,7 @@ module "dashboard" {
 
 ```hcl
 module "dashboard" {
-  source = "path/to/modules/regional/observability/cloudwatch-dashboard"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-dashboard?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -144,6 +144,14 @@ module "dashboard" {
 | Redis Memory | DatabaseMemoryUsagePercentage | 8 |
 | Redis Cache Hits/Misses | CacheHits, CacheMisses | 8 |
 
+## Notes
+
+- **Widget Layout**: Each row is 6 units high, total width is 24 units
+- **Period Override**: Use "auto" for automatic period based on time range, or specify seconds
+- **Custom Widgets**: Follow CloudWatch dashboard widget JSON format
+- **ARN Suffix**: For ALB, use the portion after `loadbalancer/` in the ARN
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -155,32 +163,26 @@ module "dashboard" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | name | Name prefix for all resources | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| alb_config | ALB dashboard configuration | `object` | `{enabled=false}` | no |
-| ec2_config | EC2/ASG dashboard configuration | `object` | `{enabled=false}` | no |
-| rds_config | RDS dashboard configuration | `object` | `{enabled=false}` | no |
-| elasticache_config | ElastiCache dashboard configuration | `object` | `{enabled=false}` | no |
-| custom_widgets | Custom dashboard widgets | `list(object)` | `[]` | no |
-| period_override | Default period override | `string` | `"auto"` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| alb_config | ALB dashboard configuration | <pre>object({<br/>    enabled                 = optional(bool, false)<br/>    alb_arn_suffix          = optional(string)<br/>    target_group_arn_suffix = optional(string)<br/>  })</pre> | <pre>{<br/>  "enabled": false<br/>}</pre> | no |
+| custom_widgets | Custom dashboard widgets | <pre>list(object({<br/>    type       = string # metric, text, alarm, log<br/>    x          = number<br/>    y          = number<br/>    width      = number<br/>    height     = number<br/>    properties = any<br/>  }))</pre> | `[]` | no |
+| ec2_config | EC2/ASG dashboard configuration | <pre>object({<br/>    enabled                = optional(bool, false)<br/>    autoscaling_group_name = optional(string)<br/>  })</pre> | <pre>{<br/>  "enabled": false<br/>}</pre> | no |
+| elasticache_config | ElastiCache dashboard configuration | <pre>object({<br/>    enabled              = optional(bool, false)<br/>    replication_group_id = optional(string)<br/>  })</pre> | <pre>{<br/>  "enabled": false<br/>}</pre> | no |
+| period_override | Default period override for all widgets (auto, inherit, or seconds) | `string` | `"auto"` | no |
+| rds_config | RDS dashboard configuration | <pre>object({<br/>    enabled                = optional(bool, false)<br/>    db_cluster_identifier  = optional(string)<br/>    db_instance_identifier = optional(string)<br/>  })</pre> | <pre>{<br/>  "enabled": false<br/>}</pre> | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Dashboard name |
 | arn | Dashboard ARN |
-| name | Dashboard name |
-| dashboard_name | Dashboard name (alias) |
-| dashboard_arn | Dashboard ARN (alias) |
-| url | Dashboard URL in AWS Console |
 | config | Resolved configuration summary |
-
-## Notes
-
-- **Widget Layout**: Each row is 6 units high, total width is 24 units
-- **Period Override**: Use "auto" for automatic period based on time range, or specify seconds
-- **Custom Widgets**: Follow CloudWatch dashboard widget JSON format
-- **ARN Suffix**: For ALB, use the portion after `loadbalancer/` in the ARN
+| dashboard_arn | Dashboard ARN (alias) |
+| dashboard_name | Dashboard name (alias) |
+| id | Dashboard name |
+| name | Dashboard name |
+| url | Dashboard URL in AWS Console |
+<!-- END_TF_DOCS -->

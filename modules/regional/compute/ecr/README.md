@@ -16,7 +16,7 @@ Creates an ECR repository with lifecycle policy, image scanning, and optional KM
 
 ```hcl
 module "ecr" {
-  source = "../../modules/regional/compute/ecr"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecr?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -28,7 +28,7 @@ module "ecr" {
 
 ```hcl
 module "ecr" {
-  source = "../../modules/regional/compute/ecr"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecr?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -42,7 +42,7 @@ module "ecr" {
 
 ```hcl
 module "ecr" {
-  source = "../../modules/regional/compute/ecr"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecr?ref=main"
 
   name            = "myapp"
   environment     = "production"
@@ -55,7 +55,7 @@ module "ecr" {
 
 ```hcl
 module "ecr" {
-  source = "../../modules/regional/compute/ecr"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ecr?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -89,6 +89,7 @@ module "ecr" {
 | Scan on Push | No | Yes | Yes |
 | Encryption | AES256 | AES256 | KMS |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -100,23 +101,24 @@ module "ecr" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| image_tag_mutability | MUTABLE or IMMUTABLE | `string` | tier default | no |
-| scan_on_push | Enable scan on push | `bool` | tier default | no |
-| encryption_type | AES256 or KMS | `string` | tier default | no |
-| kms_key_arn | KMS key ARN for encryption | `string` | `null` | no |
-| max_image_count | Max images in lifecycle | `number` | `30` | no |
-| lifecycle_policy | Custom lifecycle policy JSON | `string` | `null` | no |
-| repository_policy | Repository policy JSON | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| encryption_type | Encryption type: AES256 or KMS (overrides tier default) | `string` | `null` | no |
+| image_tag_mutability | Image tag mutability: MUTABLE or IMMUTABLE (overrides tier default) | `string` | `null` | no |
+| kms_key_arn | KMS key ARN for repository encryption (required when encryption_type is KMS) | `string` | `null` | no |
+| lifecycle_policy | Custom lifecycle policy JSON (auto-generated if not provided) | `string` | `null` | no |
+| max_image_count | Maximum number of images to retain in lifecycle policy | `number` | `30` | no |
+| repository_policy | Repository policy JSON for cross-account access (optional) | `string` | `null` | no |
+| scan_on_push | Enable image scanning on push (overrides tier default) | `bool` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | ECR repository registry ID |
 | arn | ECR repository ARN |
+| config | Resolved configuration for this ECR repository |
+| id | ECR repository ID |
 | name | ECR repository name |
-| config | Resolved configuration (repository_url, registry_id) |
+<!-- END_TF_DOCS -->

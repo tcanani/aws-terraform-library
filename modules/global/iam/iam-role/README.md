@@ -18,7 +18,7 @@ Creates a reusable IAM role with managed and inline policy attachments, configur
 
 ```hcl
 module "iam_role" {
-  source = "../../modules/global/iam/iam-role"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/iam-role?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -47,7 +47,7 @@ module "iam_role" {
 
 ```hcl
 module "lambda_role" {
-  source = "../../modules/global/iam/iam-role"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/iam-role?ref=main"
 
   name        = "myapp-lambda"
   environment = "production"
@@ -108,7 +108,7 @@ module "lambda_role" {
 
 ```hcl
 module "admin_role" {
-  source = "../../modules/global/iam/iam-role"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/iam-role?ref=main"
 
   name        = "myapp-admin"
   environment = "production"
@@ -145,6 +145,7 @@ module "admin_role" {
 | Max Session Duration | 3600s (1h) | 7200s (2h) | 43200s (12h) |
 | Force Detach Policies | Yes | Yes | No |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -156,25 +157,26 @@ module "admin_role" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| description | Role description | `string` | auto | no |
-| assume_role_policy | Trust policy JSON | `string` | n/a | yes |
-| managed_policy_arns | Managed policy ARNs | `list(string)` | `[]` | no |
-| inline_policies | Inline policy name to JSON map | `map(string)` | `{}` | no |
-| max_session_duration | Max session in seconds (3600-43200) | `number` | tier default | no |
-| force_detach_policies | Force detach on destroy | `bool` | tier default | no |
-| permissions_boundary_arn | Permissions boundary ARN | `string` | `null` | no |
-| path | IAM path | `string` | `"/"` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| assume_role_policy | JSON policy document for the assume role trust relationship | `string` | n/a | yes |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| description | Description of the IAM role | `string` | `null` | no |
+| force_detach_policies | Whether to force detach policies before destroying the role (overrides tier default) | `bool` | `null` | no |
+| inline_policies | Map of inline policy names to JSON policy documents | `map(string)` | `{}` | no |
+| managed_policy_arns | List of managed IAM policy ARNs to attach to the role | `list(string)` | `[]` | no |
+| max_session_duration | Maximum session duration in seconds (overrides tier default) | `number` | `null` | no |
+| path | Path for the IAM role | `string` | `"/"` | no |
+| permissions_boundary_arn | ARN of the permissions boundary policy to attach to the role | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | IAM role ID |
 | arn | IAM role ARN |
+| config | Resolved configuration for this IAM role |
+| id | IAM role ID |
 | name | IAM role name |
 | unique_id | IAM role unique ID |
-| config | Resolved configuration |
+<!-- END_TF_DOCS -->

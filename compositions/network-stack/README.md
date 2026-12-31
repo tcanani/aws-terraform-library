@@ -15,7 +15,7 @@ Terraform composition that combines VPC, NAT Gateway, and Security Groups into a
 
 ```hcl
 module "network" {
-  source = "path/to/compositions/network-stack"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/network-stack?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -29,7 +29,7 @@ module "network" {
 
 ```hcl
 module "network" {
-  source = "path/to/compositions/network-stack"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/network-stack?ref=main"
 
   name        = "myapp"
   environment = "staging"
@@ -43,7 +43,7 @@ module "network" {
 
 ```hcl
 module "network" {
-  source = "path/to/compositions/network-stack"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/network-stack?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -61,7 +61,7 @@ module "network" {
 
 ```hcl
 module "network" {
-  source = "path/to/compositions/network-stack"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/network-stack?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -119,6 +119,7 @@ Internet → ALB SG → App SG → Database SG
                   ↘        ↘ Cache SG
 ```
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -130,38 +131,47 @@ Internet → ALB SG → App SG → Database SG
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | name | Name prefix for all resources | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
-| tier | Preset tier | `string` | `"standard"` | no |
-| vpc_cidr | VPC CIDR block | `string` | `"10.0.0.0/16"` | no |
-| availability_zones | List of AZs | `list(string)` | `null` | no |
-| nat_strategy | NAT strategy | `string` | `null` | no |
+| app_port | Application port for the app security group ingress rule | `number` | `80` | no |
+| availability_zones | List of availability zones (if null, uses tier default count) | `list(string)` | `null` | no |
+| bastion_allowed_cidrs | CIDRs allowed to access bastion | `list(string)` | `[]` | no |
+| create_alb_security_group | Create ALB security group | `bool` | `true` | no |
+| create_app_security_group | Create application security group | `bool` | `true` | no |
+| create_bastion_security_group | Create bastion security group | `bool` | `false` | no |
+| create_cache_security_group | Create cache security group | `bool` | `true` | no |
+| create_database_security_group | Create database security group | `bool` | `true` | no |
+| enable_dns_hostnames | Enable DNS hostnames in VPC | `bool` | `true` | no |
+| enable_dns_support | Enable DNS support in VPC | `bool` | `true` | no |
 | enable_flow_logs | Enable VPC flow logs | `bool` | `true` | no |
-| flow_logs_retention_days | Flow logs retention | `number` | `14` | no |
-| create_alb_security_group | Create ALB SG | `bool` | `true` | no |
-| create_app_security_group | Create App SG | `bool` | `true` | no |
-| create_database_security_group | Create DB SG | `bool` | `true` | no |
-| create_cache_security_group | Create Cache SG | `bool` | `true` | no |
-| create_bastion_security_group | Create Bastion SG | `bool` | `false` | no |
-| bastion_allowed_cidrs | Allowed CIDRs for bastion | `list(string)` | `[]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| flow_logs_retention_days | Flow logs retention in days | `number` | `14` | no |
+| nat_strategy | NAT strategy (overrides tier default): single, ha, per_az | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `"standard"` | no |
+| vpc_cidr | VPC CIDR block | `string` | `"10.0.0.0/16"` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| vpc_id | VPC ID |
-| vpc_cidr | VPC CIDR block |
-| public_subnet_ids | Public subnet IDs |
-| private_subnet_ids | Private subnet IDs |
-| data_subnet_ids | Data subnet IDs |
-| nat_gateway_ids | NAT Gateway IDs |
-| nat_public_ips | NAT Gateway public IPs |
 | alb_security_group_id | ALB security group ID |
 | app_security_group_id | Application security group ID |
-| database_security_group_id | Database security group ID |
-| cache_security_group_id | Cache security group ID |
-| bastion_security_group_id | Bastion security group ID |
-| security_group_ids | Map of all security group IDs |
 | availability_zones | Availability zones used |
-| config | Resolved configuration summary |
+| bastion_security_group_id | Bastion security group ID |
+| cache_security_group_id | Cache security group ID |
+| config | Resolved configuration for this network stack |
+| data_subnet_cidrs | Data subnet CIDR blocks |
+| data_subnet_ids | Data subnet IDs |
+| database_security_group_id | Database security group ID |
+| nat_gateway_ids | NAT Gateway IDs |
+| nat_public_ips | NAT Gateway public IPs |
+| private_route_table_ids | Private route table IDs |
+| private_subnet_cidrs | Private subnet CIDR blocks |
+| private_subnet_ids | Private subnet IDs |
+| public_route_table_id | Public route table ID |
+| public_subnet_cidrs | Public subnet CIDR blocks |
+| public_subnet_ids | Public subnet IDs |
+| security_group_ids | Map of all security group IDs |
+| vpc_cidr | VPC CIDR block |
+| vpc_id | VPC ID |
+<!-- END_TF_DOCS -->

@@ -19,7 +19,7 @@ Creates an AWS Lambda function with optional IAM execution role, CloudWatch log 
 
 ```hcl
 module "lambda" {
-  source = "../../modules/regional/compute/lambda"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/lambda?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -35,7 +35,7 @@ module "lambda" {
 
 ```hcl
 module "lambda" {
-  source = "../../modules/regional/compute/lambda"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/lambda?ref=main"
 
   name        = "myapp-api"
   environment = "production"
@@ -64,7 +64,7 @@ module "lambda" {
 
 ```hcl
 module "lambda" {
-  source = "../../modules/regional/compute/lambda"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/lambda?ref=main"
 
   name        = "myapp-vpc"
   environment = "production"
@@ -83,7 +83,7 @@ module "lambda" {
 
 ```hcl
 module "lambda" {
-  source = "../../modules/regional/compute/lambda"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/lambda?ref=main"
 
   name        = "myapp-container"
   environment = "production"
@@ -103,6 +103,7 @@ module "lambda" {
 | Tracing | PassThrough | Active | Active |
 | VPC Support | No | No | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -114,41 +115,42 @@ module "lambda" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| description | Function description | `string` | auto | no |
-| runtime | Lambda runtime | `string` | `null` | no |
-| handler | Function entrypoint | `string` | `null` | no |
-| filename | Local .zip file path | `string` | `null` | no |
-| source_code_hash | Base64 SHA-256 of the package | `string` | calculated from `filename` | no |
-| s3_bucket | S3 bucket for package | `string` | `null` | no |
-| s3_key | S3 key for package | `string` | `null` | no |
-| s3_object_version | S3 object version | `string` | `null` | no |
-| image_uri | ECR image URI | `string` | `null` | no |
-| package_type | Zip or Image | `string` | `"Zip"` | no |
-| memory_size | Memory in MB | `number` | tier default | no |
-| timeout | Timeout in seconds | `number` | tier default | no |
-| tracing_mode | X-Ray tracing mode | `string` | tier default | no |
-| reserved_concurrent_executions | Reserved concurrency | `number` | `-1` | no |
-| environment_variables | Env vars map | `map(string)` | `{}` | no |
-| layers | Lambda layer ARNs | `list(string)` | `[]` | no |
-| architectures | CPU architecture | `list(string)` | `["x86_64"]` | no |
-| ephemeral_storage_size | /tmp size in MB | `number` | `512` | no |
-| execution_role_arn | Existing IAM role ARN | `string` | `null` | no |
-| policy_statements | Permissions added to the role created by the module (`actions`, `resources`) | `list(object)` | `[]` | no |
-| vpc_subnet_ids | VPC subnet IDs | `list(string)` | `[]` | no |
-| vpc_security_group_ids | VPC security group IDs | `list(string)` | `[]` | no |
-| permissions | Resource-based permissions | `list(object)` | `[]` | no |
-| kms_key_arn | KMS key for env vars | `string` | `null` | no |
-| log_retention_days | Log retention in days | `number` | `14` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| architectures | Instruction set architecture (x86_64 or arm64) | `list(string)` | <pre>[<br/>  "x86_64"<br/>]</pre> | no |
+| description | Description of the Lambda function | `string` | `null` | no |
+| environment_variables | Environment variables for the Lambda function | `map(string)` | `{}` | no |
+| ephemeral_storage_size | Ephemeral storage (/tmp) size in MB (512-10240) | `number` | `512` | no |
+| execution_role_arn | ARN of an existing IAM execution role (creates one if null) | `string` | `null` | no |
+| filename | Path to the function deployment package (local .zip file) | `string` | `null` | no |
+| handler | Function entrypoint (e.g., index.handler) | `string` | `null` | no |
+| image_uri | ECR image URI for container-based Lambda | `string` | `null` | no |
+| kms_key_arn | KMS key ARN for environment variable encryption | `string` | `null` | no |
+| layers | List of Lambda layer ARNs to attach | `list(string)` | `[]` | no |
+| log_retention_days | CloudWatch log group retention in days | `number` | `14` | no |
+| memory_size | Amount of memory in MB (overrides tier default) | `number` | `null` | no |
+| package_type | Lambda deployment package type: Zip or Image | `string` | `"Zip"` | no |
+| permissions | List of Lambda permissions (resource-based policy statements) | <pre>list(object({<br/>    statement_id   = string<br/>    action         = optional(string, "lambda:InvokeFunction")<br/>    principal      = string<br/>    source_arn     = optional(string)<br/>    source_account = optional(string)<br/>  }))</pre> | `[]` | no |
+| policy_statements | Permissions of the function, added to the role created by this module | <pre>list(object({<br/>    actions   = list(string)<br/>    resources = list(string)<br/>  }))</pre> | `[]` | no |
+| reserved_concurrent_executions | Reserved concurrent executions (-1 for unreserved) | `number` | `-1` | no |
+| runtime | Lambda runtime (e.g., python3.13, nodejs24.x, provided.al2023) | `string` | `null` | no |
+| s3_bucket | S3 bucket containing the function deployment package | `string` | `null` | no |
+| s3_key | S3 key of the function deployment package | `string` | `null` | no |
+| s3_object_version | S3 object version of the function deployment package | `string` | `null` | no |
+| source_code_hash | Base64-encoded SHA-256 of the package, which triggers a new deploy when it changes. When null, it is calculated from filename | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| timeout | Function timeout in seconds (overrides tier default) | `number` | `null` | no |
+| tracing_mode | X-Ray tracing mode: PassThrough or Active (overrides tier default) | `string` | `null` | no |
+| vpc_security_group_ids | List of security group IDs for VPC-attached Lambda | `list(string)` | `[]` | no |
+| vpc_subnet_ids | List of subnet IDs for VPC-attached Lambda | `list(string)` | `[]` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Lambda function ID |
 | arn | Lambda function ARN |
+| config | Resolved configuration for this Lambda function |
+| id | Lambda function ID |
 | name | Lambda function name |
-| config | Resolved configuration (invoke_arn, qualified_arn, execution_role_arn, log_group_name, version) |
+<!-- END_TF_DOCS -->

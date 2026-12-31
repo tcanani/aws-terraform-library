@@ -18,7 +18,7 @@ Manages EKS cluster addons (vpc-cni, coredns, kube-proxy, aws-ebs-csi-driver) wi
 
 ```hcl
 module "eks_addons" {
-  source = "../../modules/regional/compute/eks-addons"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-addons?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -32,7 +32,7 @@ module "eks_addons" {
 
 ```hcl
 module "eks_addons" {
-  source = "../../modules/regional/compute/eks-addons"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-addons?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -66,7 +66,7 @@ module "eks_addons" {
 
 ```hcl
 module "eks_addons" {
-  source = "../../modules/regional/compute/eks-addons"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-addons?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -87,7 +87,7 @@ Both options cover Linux nodes on EC2 only. On Fargate, [network policies](https
 
 ```hcl
 module "eks_addons" {
-  source = "../../modules/regional/compute/eks-addons"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/eks-addons?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -107,6 +107,7 @@ module "eks_addons" {
 | kube-proxy | - | Yes | Yes | Yes |
 | aws-ebs-csi-driver | - | - | Yes | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -118,22 +119,23 @@ module "eks_addons" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
 | cluster_name | EKS cluster name | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| addons | Map of addons to install | `map(object)` | tier default | no |
-| service_account_role_arns | IAM role per addon name. Also works with the tier addons; a role set in `addons` wins | `map(string)` | `{}` | no |
-| enable_network_policy | Enforce network policies in the VPC CNI. Requires the `vpc-cni` addon | `bool` | `false` | no |
-| enable_pod_identity_agent | Install the EKS Pod Identity agent | `bool` | `false` | no |
-| kubernetes_version | Kubernetes version | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| addons | Map of EKS addons to install. When null, uses tier defaults. Keys are addon names. | <pre>map(object({<br/>    resolve_conflicts_on_create = optional(string, "OVERWRITE")<br/>    resolve_conflicts_on_update = optional(string, "OVERWRITE")<br/>    addon_version               = optional(string)<br/>    service_account_role_arn    = optional(string)<br/>    configuration_values        = optional(string)<br/>  }))</pre> | `null` | no |
+| enable_network_policy | Whether the VPC CNI enforces Kubernetes network policies. Requires the vpc-cni addon | `bool` | `false` | no |
+| enable_pod_identity_agent | Whether to install the EKS Pod Identity agent along with the other addons | `bool` | `false` | no |
+| kubernetes_version | Kubernetes version for addon compatibility | `string` | `null` | no |
+| service_account_role_arns | Map of addon names to IAM role ARNs. Unlike addons, it also works with the tier addons. A role set in addons wins | `map(string)` | `{}` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Map of addon names to IDs |
-| arn | Map of addon names to ARNs |
-| name | Comma-separated list of addon names |
-| config | Resolved configuration (cluster_name, addon_count, addon_names, kubernetes_version) |
+| arn | Map of addon names to addon ARNs |
+| config | Resolved configuration for EKS addons |
+| id | Map of addon names to addon IDs |
+| name | Comma-separated list of installed addon names |
+<!-- END_TF_DOCS -->

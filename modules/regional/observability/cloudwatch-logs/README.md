@@ -16,7 +16,7 @@ Terraform module for creating Amazon CloudWatch Log Groups with tier-based reten
 
 ```hcl
 module "logs" {
-  source = "path/to/modules/regional/observability/cloudwatch-logs"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-logs?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -28,7 +28,7 @@ module "logs" {
 
 ```hcl
 module "logs" {
-  source = "path/to/modules/regional/observability/cloudwatch-logs"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-logs?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -54,7 +54,7 @@ module "logs" {
 
 ```hcl
 module "logs" {
-  source = "path/to/modules/regional/observability/cloudwatch-logs"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-logs?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -76,7 +76,7 @@ module "logs" {
 
 ```hcl
 module "logs" {
-  source = "path/to/modules/regional/observability/cloudwatch-logs"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-logs?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -110,7 +110,7 @@ module "logs" {
 
 ```hcl
 module "logs" {
-  source = "path/to/modules/regional/observability/cloudwatch-logs"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/observability/cloudwatch-logs?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -143,6 +143,14 @@ CloudWatch Logs only accepts specific retention values:
 - 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653 days
 - 0 (never expire)
 
+## Notes
+
+- **Naming**: Log groups are named `/{name}/{environment}/{suffix}`
+- **Skip Destroy**: Use `skip_destroy = true` for audit logs that must be retained
+- **Subscription Filters**: Lambda destinations require Lambda permission to be invoked by CloudWatch Logs
+- **Metric Filters**: Metric dimensions are optional but useful for filtering
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -154,32 +162,26 @@ CloudWatch Logs only accepts specific retention values:
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | name | Name prefix for all resources | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| log_groups | Map of log groups to create | `map(object)` | `{application={}}` | no |
-| retention_in_days | Default retention in days | `number` | `null` | no |
-| kms_key_id | KMS key ID for encryption | `string` | `null` | no |
-| metric_filters | Metric filters to create | `map(object)` | `{}` | no |
-| subscription_filters | Subscription filters | `map(object)` | `{}` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| kms_key_id | Default KMS key ID for encryption (applied to all log groups) | `string` | `null` | no |
+| log_groups | Map of log groups to create | <pre>map(object({<br/>    name_suffix       = optional(string)      # Suffix to add to base name<br/>    retention_in_days = optional(number)      # Overrides tier default<br/>    kms_key_id        = optional(string)      # KMS key for encryption<br/>    skip_destroy      = optional(bool, false) # Protect from accidental deletion<br/>    tags              = optional(map(string), {})<br/>  }))</pre> | <pre>{<br/>  "application": {}<br/>}</pre> | no |
+| metric_filters | Metric filters to create across log groups | <pre>map(object({<br/>    log_group_key    = string # Key from log_groups map<br/>    pattern          = string<br/>    metric_namespace = string<br/>    metric_name      = string<br/>    metric_value     = optional(string, "1")<br/>    default_value    = optional(string)<br/>    dimensions       = optional(map(string), {})<br/>    unit             = optional(string)<br/>  }))</pre> | `{}` | no |
+| retention_in_days | Default log retention in days (overrides tier default) | `number` | `null` | no |
+| subscription_filters | Subscription filters for log streaming | <pre>map(object({<br/>    log_group_key   = string               # Key from log_groups map<br/>    filter_pattern  = optional(string, "") # Empty = all logs<br/>    destination_arn = string               # Lambda, Kinesis, or Firehose ARN<br/>    role_arn        = optional(string)     # Required for Kinesis<br/>    distribution    = optional(string, "ByLogStream")<br/>  }))</pre> | `{}` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| log_groups | Map of log group configurations |
-| log_group_names | Map of log group names |
-| log_group_arns | Map of log group ARNs |
-| id | Primary log group name |
 | arn | Primary log group ARN |
-| name | Primary log group name |
+| config | Resolved configuration |
+| id | Primary log group name |
+| log_group_arns | Map of log group ARNs |
+| log_group_names | Map of log group names |
+| log_groups | Map of log group configurations |
 | metric_filter_ids | Map of metric filter IDs |
-| config | Resolved configuration summary |
-
-## Notes
-
-- **Naming**: Log groups are named `/{name}/{environment}/{suffix}`
-- **Skip Destroy**: Use `skip_destroy = true` for audit logs that must be retained
-- **Subscription Filters**: Lambda destinations require Lambda permission to be invoked by CloudWatch Logs
-- **Metric Filters**: Metric dimensions are optional but useful for filtering
+| name | Primary log group name |
+<!-- END_TF_DOCS -->

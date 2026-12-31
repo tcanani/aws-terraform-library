@@ -17,7 +17,7 @@ Terraform module for creating AWS Secrets Manager secrets with tier-based config
 
 ```hcl
 module "secret" {
-  source = "path/to/modules/regional/secrets/secrets-manager"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/secrets/secrets-manager?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -35,7 +35,7 @@ module "secret" {
 
 ```hcl
 module "secret" {
-  source = "path/to/modules/regional/secrets/secrets-manager"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/secrets/secrets-manager?ref=main"
 
   name        = "myapp"
   environment = "staging"
@@ -58,7 +58,7 @@ output "api_key" {
 
 ```hcl
 module "secret" {
-  source = "path/to/modules/regional/secrets/secrets-manager"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/secrets/secrets-manager?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -87,7 +87,7 @@ module "secret" {
 
 ```hcl
 module "secret" {
-  source = "path/to/modules/regional/secrets/secrets-manager"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/secrets/secrets-manager?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -114,7 +114,7 @@ module "secret" {
 
 ```hcl
 module "secret" {
-  source = "path/to/modules/regional/secrets/secrets-manager"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/secrets/secrets-manager?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -151,53 +151,6 @@ module "secret" {
 
 *Rotation requires a Lambda ARN; Replication requires explicit regions.
 
-## Requirements
-
-| Name | Version |
-|------|---------|
-| terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
-| random | >= 3.0 |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| name | Name prefix for all resources | `string` | n/a | yes |
-| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
-| tier | Preset tier (starter/standard/enterprise) | `string` | `null` | no |
-| secret_suffix | Optional suffix for secret name | `string` | `null` | no |
-| description | Description of the secret | `string` | `null` | no |
-| secret_string | Secret value as string | `string` | `null` | no |
-| secret_binary | Secret value as binary | `string` | `null` | no |
-| generate_password | Generate a random password | `bool` | `false` | no |
-| password_length | Length of generated password | `number` | `32` | no |
-| password_special | Include special characters | `bool` | `true` | no |
-| password_override_special | Custom special characters | `string` | `"!@#$%&*()-_=+[]{}<>:?"` | no |
-| kms_key_id | KMS key ID for encryption | `string` | `null` | no |
-| recovery_window_in_days | Recovery window (0-30 days) | `number` | `null` | no |
-| force_overwrite_replica_secret | Force overwrite replicas | `bool` | `false` | no |
-| rotation_enabled | Enable automatic rotation | `bool` | `null` | no |
-| rotation_lambda_arn | Lambda ARN for rotation | `string` | `null` | no |
-| rotation_days | Days between rotations | `number` | `null` | no |
-| replica_regions | Regions for replication | `list(object)` | `null` | no |
-| policy | Resource policy JSON | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| id | Secret ID |
-| arn | Secret ARN |
-| name | Secret name |
-| secret_name | Secret name (alias) |
-| version_id | Secret version ID |
-| version_stage | Secret version stages |
-| secret_value | Generated password (sensitive) |
-| replica_arns | Map of replica region to ARN |
-| config | Resolved configuration summary |
-
 ## Notes
 
 - **Secret Naming**: Secret name is `{name}/{environment}/{secret_suffix}` (suffix is optional)
@@ -213,7 +166,7 @@ module "secret" {
 
 ```hcl
 module "db_secret" {
-  source = "path/to/modules/regional/secrets/secrets-manager"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/secrets/secrets-manager?ref=main"
 
   name          = "myapp"
   environment   = "production"
@@ -238,7 +191,7 @@ module "db_secret" {
 
 ```hcl
 module "api_secret" {
-  source = "path/to/modules/regional/secrets/secrets-manager"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/secrets/secrets-manager?ref=main"
 
   name          = "myapp"
   environment   = "production"
@@ -249,3 +202,52 @@ module "api_secret" {
   kms_key_id    = module.kms.key_arn
 }
 ```
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+| random | >= 3.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| description | Description of the secret | `string` | `null` | no |
+| force_overwrite_replica_secret | Force overwriting a secret with the same name in the destination region during replication | `bool` | `false` | no |
+| generate_password | Generate a random password as the secret value | `bool` | `false` | no |
+| kms_key_id | KMS key ID for encryption (default uses AWS managed key) | `string` | `null` | no |
+| password_length | Length of generated password | `number` | `32` | no |
+| password_override_special | Supply your own list of special characters for generated password | `string` | `"!@#$%&*()-_=+[]{}<>:?"` | no |
+| password_special | Include special characters in generated password | `bool` | `true` | no |
+| policy | Resource policy JSON document | `string` | `null` | no |
+| recovery_window_in_days | Number of days that AWS Secrets Manager waits before deleting the secret (overrides tier default) | `number` | `null` | no |
+| replica_regions | List of regions to replicate the secret to (overrides tier default) | <pre>list(object({<br/>    region     = string<br/>    kms_key_id = optional(string)<br/>  }))</pre> | `null` | no |
+| rotation_days | Number of days between automatic rotations (overrides tier default) | `number` | `null` | no |
+| rotation_enabled | Enable automatic rotation (overrides tier default) | `bool` | `null` | no |
+| rotation_lambda_arn | ARN of the Lambda function for rotation | `string` | `null` | no |
+| secret_binary | Secret value as binary (mutually exclusive with secret_string and generate_password) | `string` | `null` | no |
+| secret_string | Secret value as string (mutually exclusive with secret_binary and generate_password) | `string` | `null` | no |
+| secret_suffix | Optional suffix for secret name (secret name will be: name/environment/suffix) | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| arn | Secret ARN |
+| config | Resolved configuration for this secret |
+| id | Secret ID |
+| name | Secret name |
+| replica_arns | Map of replica region to ARN |
+| secret_name | Secret name (alias) |
+| secret_value | Secret value (only for generated passwords, use with caution) |
+| version_id | Secret version ID |
+| version_stage | Secret version stage |
+<!-- END_TF_DOCS -->

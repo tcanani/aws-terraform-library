@@ -17,7 +17,7 @@ Creates AWS Security Groups with preset configurations for common use cases.
 
 ```hcl
 module "alb_sg" {
-  source = "../../modules/regional/security/security-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/security-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -34,7 +34,7 @@ module "alb_sg" {
 
 ```hcl
 module "web_sg" {
-  source = "../../modules/regional/security/security-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/security-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -53,7 +53,7 @@ module "web_sg" {
 
 ```hcl
 module "db_sg" {
-  source = "../../modules/regional/security/security-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/security-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -72,7 +72,7 @@ module "db_sg" {
 
 ```hcl
 module "bastion_sg" {
-  source = "../../modules/regional/security/security-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/security-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -88,7 +88,7 @@ module "bastion_sg" {
 
 ```hcl
 module "custom_sg" {
-  source = "../../modules/regional/security/security-group"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/security-group?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -148,43 +148,6 @@ module "custom_sg" {
 | `mysql` | 3306 |
 | `redis` | 6379 |
 
-## Requirements
-
-| Name | Version |
-|------|---------|
-| terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| name | Name prefix for all resources | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| type | Security group preset type | `string` | `"custom"` | no |
-| description | Security group description | `string` | auto | no |
-| app_port | Application port | `number` | `8080` | no |
-| database_engine | Database engine (postgresql/mysql/redis) | `string` | `"postgresql"` | no |
-| source_security_group_ids | Source SG IDs for ingress | `list(string)` | `[]` | no |
-| allowed_cidr_blocks | CIDR blocks for ingress (alb and bastion) | `list(string)` | alb: `["0.0.0.0/0"]`, bastion: none | no |
-| ingress_rules | Custom ingress rules | `list(object)` | `[]` | no |
-| egress_rules | Custom egress rules | `list(object)` | `null` | no |
-| allow_all_egress | Allow all outbound traffic | `bool` | `true` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| id | Security group ID |
-| arn | Security group ARN |
-| name | Security group name |
-| vpc_id | VPC ID |
-| type | Preset type used |
-| config | Resolved configuration summary |
-
 ## Architecture Pattern
 
 Typical flow for a web application:
@@ -196,3 +159,45 @@ Internet → ALB (alb_sg) → Web Servers (web_sg) → Database (db_sg)
 ```
 
 Each layer only accepts traffic from the previous layer via security group references.
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| vpc_id | VPC ID where security group will be created | `string` | n/a | yes |
+| allow_all_egress | Allow all outbound traffic (overrides tier default if provided) | `bool` | `null` | no |
+| allowed_cidr_blocks | List of CIDR blocks for ingress rules (used by alb and bastion presets). When null, alb is open to the internet and bastion accepts no SSH | `list(string)` | `null` | no |
+| app_port | Application port (used by web and app presets) | `number` | `8080` | no |
+| database_engine | Database engine for database preset: postgresql, mysql, or redis | `string` | `"postgresql"` | no |
+| description | Security group description | `string` | `null` | no |
+| egress_cidr_blocks | CIDR blocks for default egress rule (when allow_all_egress is true) | `list(string)` | <pre>[<br/>  "0.0.0.0/0"<br/>]</pre> | no |
+| egress_rules | List of custom egress rules (overrides default egress) | <pre>list(object({<br/>    description                   = optional(string, "")<br/>    from_port                     = number<br/>    to_port                       = number<br/>    protocol                      = string<br/>    cidr_blocks                   = optional(list(string), [])<br/>    ipv6_cidr_blocks              = optional(list(string), [])<br/>    destination_security_group_id = optional(string, null)<br/>  }))</pre> | `null` | no |
+| ingress_rules | List of custom ingress rules | <pre>list(object({<br/>    description              = optional(string, "")<br/>    from_port                = number<br/>    to_port                  = number<br/>    protocol                 = string<br/>    cidr_blocks              = optional(list(string), [])<br/>    ipv6_cidr_blocks         = optional(list(string), [])<br/>    source_security_group_id = optional(string, null)<br/>    self                     = optional(bool, false)<br/>  }))</pre> | `[]` | no |
+| source_security_group_ids | List of source security group IDs for ingress rules (used by presets) | `list(string)` | `[]` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| type | Security group type preset: alb, web, app, database, cache, bastion, or custom | `string` | `"custom"` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| arn | Security group ARN |
+| config | Resolved configuration for this security group |
+| description | Security group description |
+| id | Security group ID |
+| name | Security group name |
+| owner_id | Owner ID (AWS account ID) |
+| type | Security group type (preset used) |
+| vpc_id | VPC ID where security group was created |
+<!-- END_TF_DOCS -->

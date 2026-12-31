@@ -18,7 +18,7 @@ Creates an Auto Scaling Group with Launch Template, IAM role, and optional spot 
 
 ```hcl
 module "asg" {
-  source = "../../modules/regional/compute/ec2-asg"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ec2-asg?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -42,7 +42,7 @@ module "asg" {
 
 ```hcl
 module "asg" {
-  source = "../../modules/regional/compute/ec2-asg"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ec2-asg?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -63,7 +63,7 @@ module "asg" {
 
 ```hcl
 module "asg" {
-  source = "../../modules/regional/compute/ec2-asg"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ec2-asg?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -85,7 +85,7 @@ module "asg" {
 
 ```hcl
 module "asg" {
-  source = "../../modules/regional/compute/ec2-asg"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ec2-asg?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -110,7 +110,7 @@ module "asg" {
 
 ```hcl
 module "asg" {
-  source = "../../modules/regional/compute/ec2-asg"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/ec2-asg?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -146,50 +146,6 @@ module "asg" {
 - **SSM Access**: No SSH needed, use Session Manager
 - **Least Privilege**: Minimal IAM permissions
 
-## Requirements
-
-| Name | Version |
-|------|---------|
-| terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
-| subnet_ids | Subnet IDs | `list(string)` | n/a | yes |
-| security_group_ids | Security group IDs | `list(string)` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| ami_id | AMI ID (latest AL2023 if null) | `string` | `null` | no |
-| instance_types | Instance types | `list(string)` | tier default | no |
-| min_size | Minimum instances | `number` | tier default | no |
-| max_size | Maximum instances | `number` | tier default | no |
-| desired_capacity | Desired instances | `number` | min_size | no |
-| enable_spot | Enable spot instances | `bool` | tier default | no |
-| on_demand_base_capacity | Min on-demand instances | `number` | tier default | no |
-| target_group_arns | Target group ARNs | `list(string)` | `[]` | no |
-| key_name | SSH key pair | `string` | `null` | no |
-| user_data | User data script | `string` | `null` | no |
-| root_volume_size | Root volume GB | `number` | tier default | no |
-| health_check_type | EC2 or ELB | `string` | `"ELB"` | no |
-| create_iam_role | Create IAM role | `bool` | `true` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| id | ASG ID |
-| arn | ASG ARN |
-| name | ASG name |
-| launch_template_id | Launch Template ID |
-| iam_role_arn | IAM role ARN |
-| ami_id | AMI ID used |
-| config | Resolved configuration |
-
 ## Notes
 
 ### Scaling Policies
@@ -218,3 +174,77 @@ Instances have SSM agent and permissions by default. Connect via:
 ```bash
 aws ssm start-session --target i-1234567890abcdef0
 ```
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| security_group_ids | List of security group IDs for instances | `list(string)` | n/a | yes |
+| subnet_ids | List of subnet IDs for ASG (typically private subnets) | `list(string)` | n/a | yes |
+| vpc_id | VPC ID | `string` | n/a | yes |
+| ami_id | AMI ID for instances (uses latest Amazon Linux 2023 if not specified) | `string` | `null` | no |
+| cpu_target_value | Target CPU utilization percentage for scaling | `number` | `null` | no |
+| create_iam_role | Create IAM role and instance profile | `bool` | `true` | no |
+| default_cooldown | Default cooldown period in seconds | `number` | `300` | no |
+| desired_capacity | Desired number of instances (defaults to min_size) | `number` | `null` | no |
+| enable_cpu_scaling | Enable CPU-based target tracking scaling policy (overrides tier default) | `bool` | `null` | no |
+| enable_detailed_monitoring | Enable detailed monitoring (overrides tier default) | `bool` | `null` | no |
+| enable_spot | Enable spot instances (overrides tier default) | `bool` | `null` | no |
+| enabled_metrics | List of ASG metrics to enable | `list(string)` | <pre>[<br/>  "GroupMinSize",<br/>  "GroupMaxSize",<br/>  "GroupDesiredCapacity",<br/>  "GroupInServiceInstances",<br/>  "GroupPendingInstances",<br/>  "GroupStandbyInstances",<br/>  "GroupTerminatingInstances",<br/>  "GroupTotalInstances"<br/>]</pre> | no |
+| health_check_grace_period | Health check grace period in seconds | `number` | `300` | no |
+| health_check_type | Health check type: EC2 or ELB | `string` | `"ELB"` | no |
+| iam_instance_profile_arn | IAM instance profile ARN (created automatically if not provided) | `string` | `null` | no |
+| iam_role_policies | List of IAM policy ARNs to attach to the instance role | `list(string)` | `[]` | no |
+| instance_refresh_enabled | Enable instance refresh for rolling updates | `bool` | `true` | no |
+| instance_refresh_min_healthy | Minimum healthy percentage during instance refresh | `number` | `50` | no |
+| instance_refresh_warmup | Instance warmup time in seconds during refresh | `number` | `300` | no |
+| instance_tags | Additional tags for instances (propagated by ASG) | `map(string)` | `{}` | no |
+| instance_types | List of instance types (overrides tier default) | `list(string)` | `null` | no |
+| key_name | SSH key pair name | `string` | `null` | no |
+| max_size | Maximum number of instances (overrides tier default) | `number` | `null` | no |
+| min_size | Minimum number of instances (overrides tier default) | `number` | `null` | no |
+| on_demand_base_capacity | Minimum on-demand instances (overrides tier default) | `number` | `null` | no |
+| on_demand_percentage | Percentage of on-demand instances above base capacity | `number` | `0` | no |
+| root_volume_encrypted | Encrypt root volume | `bool` | `true` | no |
+| root_volume_kms_key_id | KMS key ID for root volume encryption | `string` | `null` | no |
+| root_volume_size | Root volume size in GB (overrides tier default) | `number` | `null` | no |
+| root_volume_type | Root volume type (overrides tier default) | `string` | `null` | no |
+| scale_out_cooldown | Scale out cooldown in seconds | `number` | `null` | no |
+| spot_allocation_strategy | Spot allocation strategy | `string` | `"capacity-optimized"` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| target_group_arns | List of target group ARNs to attach | `list(string)` | `[]` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| user_data | User data script (base64 encoded automatically) | `string` | `null` | no |
+| user_data_base64 | User data script (already base64 encoded) | `string` | `null` | no |
+| wait_for_capacity_timeout | Timeout for waiting for capacity | `string` | `"10m"` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| ami_id | AMI ID used by instances |
+| arn | Auto Scaling Group ARN |
+| asg_name | ASG name (alias for name, for clarity in alarm configs) |
+| config | Resolved configuration for this ASG |
+| desired_capacity | Desired capacity of the ASG |
+| iam_instance_profile_arn | IAM instance profile ARN |
+| iam_role_arn | IAM role ARN (if created) |
+| iam_role_name | IAM role name (if created) |
+| id | Auto Scaling Group ID |
+| launch_template_arn | Launch Template ARN |
+| launch_template_id | Launch Template ID |
+| launch_template_latest_version | Launch Template latest version |
+| max_size | Maximum size of the ASG |
+| min_size | Minimum size of the ASG |
+| name | Auto Scaling Group name |
+<!-- END_TF_DOCS -->

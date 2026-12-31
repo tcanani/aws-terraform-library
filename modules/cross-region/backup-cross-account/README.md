@@ -17,7 +17,7 @@ Creates a cross-account backup copy configuration with vault policies for cross-
 
 ```hcl
 module "backup_cross_account" {
-  source = "../../modules/cross-region/backup-cross-account"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/cross-region/backup-cross-account?ref=main"
 
   providers = {
     aws = aws.backup_account
@@ -51,7 +51,7 @@ module "backup_cross_account" {
 
 ```hcl
 module "backup_cross_account" {
-  source = "../../modules/cross-region/backup-cross-account"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/cross-region/backup-cross-account?ref=main"
 
   providers = {
     aws = aws.central_backup
@@ -104,7 +104,7 @@ module "backup_cross_account" {
 
 ```hcl
 module "backup_cross_account" {
-  source = "../../modules/cross-region/backup-cross-account"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/cross-region/backup-cross-account?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -138,45 +138,6 @@ module "backup_cross_account" {
 | Enabled | No | No | Yes |
 | Destination Delete After | 7 days | 30 days | 90 days |
 
-## Requirements
-
-| Name | Version |
-|------|---------|
-| terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| source_vault_name | Source vault name | `string` | n/a | yes |
-| source_account_id | Source AWS account ID | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| create_destination_vault | Create destination vault | `bool` | `true` | no |
-| destination_vault_arn | Existing destination vault ARN | `string` | `null` | no |
-| destination_vault_name | Destination vault name | `string` | auto | no |
-| destination_kms_key_arn | KMS key for destination vault | `string` | `null` | no |
-| destination_account_ids | Allowed account IDs | `list(string)` | `[]` | no |
-| schedule | Backup schedule expression | `string` | `"cron(0 5 * * ? *)"` | no |
-| destination_delete_after_days | Destination copy retention | `number` | tier default | no |
-| selections | Resource selections | `list(object)` | `[]` | no |
-| create_iam_role | Create IAM role | `bool` | `true` | no |
-| iam_role_arn | Existing IAM role ARN | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| id | Backup plan ID |
-| arn | Backup plan ARN |
-| name | Backup plan name |
-| destination_vault_arn | Destination vault ARN |
-| iam_role_arn | IAM role ARN |
-| config | Resolved configuration |
-
 ## Notes
 
 ### Cross-Account Setup
@@ -193,3 +154,44 @@ The module automatically creates a vault access policy that allows:
 - The source account to copy backups into the destination vault
 - Any additional accounts specified in `destination_account_ids` to copy backups
 - Describe access for the source and destination accounts
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| source_account_id | AWS account ID that owns the source backup vault | `string` | n/a | yes |
+| source_vault_name | Name of the source backup vault | `string` | n/a | yes |
+| create_destination_vault | Create a destination backup vault in the target account | `bool` | `true` | no |
+| create_iam_role | Create an IAM role for AWS Backup cross-account operations | `bool` | `true` | no |
+| destination_account_ids | List of AWS account IDs allowed to copy backups to this vault | `list(string)` | `[]` | no |
+| destination_delete_after_days | Number of days after creation to delete the destination copy (overrides tier default) | `number` | `null` | no |
+| destination_kms_key_arn | ARN of the KMS key for destination vault encryption | `string` | `null` | no |
+| destination_vault_arn | ARN of an existing destination vault (used if create_destination_vault is false) | `string` | `null` | no |
+| destination_vault_name | Name for the destination vault (auto-generated if null) | `string` | `null` | no |
+| iam_role_arn | ARN of an existing IAM role (used if create_iam_role is false) | `string` | `null` | no |
+| schedule | Backup schedule in AWS cron or rate expression | `string` | `"cron(0 5 * * ? *)"` | no |
+| selections | List of backup selections defining which resources to back up | <pre>list(object({<br/>    name      = string<br/>    resources = optional(list(string))<br/>    selection_tags = optional(list(object({<br/>      type  = string<br/>      key   = string<br/>      value = string<br/>    })))<br/>  }))</pre> | `[]` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| arn | Backup plan ARN |
+| config | Resolved configuration for this cross-account backup |
+| destination_vault_arn | ARN of the destination backup vault |
+| iam_role_arn | ARN of the IAM role used for cross-account backup operations |
+| id | Backup plan ID |
+| name | Backup plan name |
+<!-- END_TF_DOCS -->

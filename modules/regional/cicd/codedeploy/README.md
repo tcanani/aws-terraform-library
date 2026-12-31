@@ -21,7 +21,7 @@ Creates an AWS CodeDeploy application and deployment group with IAM role, suppor
 
 ```hcl
 module "codedeploy" {
-  source = "../../modules/regional/cicd/codedeploy"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/cicd/codedeploy?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -41,7 +41,7 @@ module "codedeploy" {
 
 ```hcl
 module "codedeploy" {
-  source = "../../modules/regional/cicd/codedeploy"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/cicd/codedeploy?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -62,7 +62,7 @@ module "codedeploy" {
 
 ```hcl
 module "codedeploy" {
-  source = "../../modules/regional/cicd/codedeploy"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/cicd/codedeploy?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -96,6 +96,7 @@ module "codedeploy" {
 | Min Healthy Hosts | 0 (count) | 0 (count) | 50% (fleet) | 75% (fleet) |
 | Auto Rollback | No | Yes | Yes | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -107,34 +108,35 @@ module "codedeploy" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| enabled | Enable CodeDeploy | `bool` | tier default | no |
-| compute_platform | Compute platform | `string` | `"Server"` | no |
-| deployment_type | Deployment type | `string` | tier default | no |
-| deployment_option | Deployment option | `string` | tier default (Server), `WITH_TRAFFIC_CONTROL` (ECS, Lambda) | no |
-| deployment_config_name | Deployment configuration name | `string` | all-at-once for the compute platform | no |
-| minimum_healthy_hosts_type | Min healthy type | `string` | tier default | no |
-| minimum_healthy_hosts_value | Min healthy value | `number` | tier default | no |
-| auto_rollback | Enable auto rollback | `bool` | tier default | no |
-| auto_rollback_events | Rollback trigger events | `list(string)` | `["DEPLOYMENT_FAILURE"]` | no |
-| ec2_tag_filters | EC2 tag filters | `list(object)` | `[]` | no |
-| autoscaling_groups | ASG names | `list(string)` | `[]` | no |
-| ecs_service | ECS service target | `object` | `null` | no |
-| target_group_name | ALB target group name | `string` | `null` | no |
-| target_group_pair | Blue/green target group pair | `object` | `null` | no |
-| trigger_sns_topic_arn | SNS topic for notifications | `string` | `null` | no |
-| alarm_configuration | CloudWatch alarm config | `object` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| alarm_configuration | CloudWatch alarm configuration for rollback | <pre>object({<br/>    alarms  = list(string)<br/>    enabled = bool<br/>  })</pre> | `null` | no |
+| auto_rollback | Enable automatic rollback on deployment failure (overrides tier default) | `bool` | `null` | no |
+| auto_rollback_events | Events that trigger automatic rollback | `list(string)` | <pre>[<br/>  "DEPLOYMENT_FAILURE"<br/>]</pre> | no |
+| autoscaling_groups | Auto Scaling group names for deployment | `list(string)` | `[]` | no |
+| compute_platform | Compute platform (Server, Lambda, or ECS) | `string` | `"Server"` | no |
+| deployment_config_name | Deployment configuration name (defaults to the all-at-once configuration of the compute platform) | `string` | `null` | no |
+| deployment_option | Deployment option WITH_TRAFFIC_CONTROL or WITHOUT_TRAFFIC_CONTROL (overrides tier default) | `string` | `null` | no |
+| deployment_type | Deployment type IN_PLACE or BLUE_GREEN (overrides tier default) | `string` | `null` | no |
+| ec2_tag_filters | EC2 tag filters for deployment target | <pre>list(object({<br/>    key   = string<br/>    type  = string<br/>    value = string<br/>  }))</pre> | `[]` | no |
+| ecs_service | ECS service deployment target | <pre>object({<br/>    cluster_name = string<br/>    service_name = string<br/>  })</pre> | `null` | no |
+| enabled | Enable CodeDeploy resources (overrides tier default) | `bool` | `null` | no |
+| minimum_healthy_hosts_type | Minimum healthy hosts type HOST_COUNT or FLEET_PERCENT (overrides tier default) | `string` | `null` | no |
+| minimum_healthy_hosts_value | Minimum healthy hosts value (overrides tier default) | `number` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| target_group_name | ALB target group name for traffic routing | `string` | `null` | no |
+| target_group_pair | Blue/green deployment target group pair configuration | <pre>object({<br/>    prod_target_group = string<br/>    test_target_group = string<br/>    prod_listener_arn = string<br/>    test_listener_arn = optional(string)<br/>  })</pre> | `null` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| trigger_sns_topic_arn | SNS topic ARN for deployment notifications | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Application ID (empty if disabled) |
-| arn | Deployment group ARN |
-| name | Application name |
-| deployment_group_name | Deployment group name |
-| service_role_arn | IAM service role ARN |
-| config | Resolved configuration (deployment_type, rollback, etc.) |
+| arn | CodeDeploy deployment group ARN |
+| config | Resolved configuration for this CodeDeploy application |
+| deployment_group_name | CodeDeploy deployment group name |
+| id | CodeDeploy application ID |
+| name | CodeDeploy application name |
+| service_role_arn | CodeDeploy IAM service role ARN |
+<!-- END_TF_DOCS -->

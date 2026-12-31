@@ -19,7 +19,7 @@ Terraform module for creating AWS WAFv2 Web ACLs with tier-based configuration, 
 
 ```hcl
 module "waf" {
-  source = "path/to/modules/regional/security/waf"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/waf?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -37,7 +37,7 @@ module "waf" {
 
 ```hcl
 module "waf" {
-  source = "path/to/modules/regional/security/waf"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/waf?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -66,7 +66,7 @@ provider "aws" {
 }
 
 module "waf_cloudfront" {
-  source = "path/to/modules/regional/security/waf"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/waf?ref=main"
 
   providers = {
     aws = aws.us_east_1
@@ -85,7 +85,7 @@ module "waf_cloudfront" {
 
 ```hcl
 module "waf" {
-  source = "path/to/modules/regional/security/waf"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/waf?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -111,7 +111,7 @@ module "waf" {
 
 ```hcl
 module "waf" {
-  source = "path/to/modules/regional/security/waf"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/waf?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -132,7 +132,7 @@ module "waf" {
 
 ```hcl
 module "waf" {
-  source = "path/to/modules/regional/security/waf"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/waf?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -174,6 +174,16 @@ module "waf" {
 | Rate Limit | 2000/5min | 2000/5min | 1000/5min |
 | Logging | No | Yes | Yes |
 
+## Notes
+
+- **Scope**: Use `REGIONAL` for ALB, API Gateway, AppSync. Use `CLOUDFRONT` for CloudFront distributions.
+- **CloudFront**: WAF for CloudFront must be created in us-east-1.
+- **Bot Control**: Has additional costs and is recommended for enterprise workloads.
+- **Rate Limiting**: Counts requests per 5-minute window per IP address.
+- **Rule Priority**: Lower numbers = higher priority. IP allowlist runs first.
+- **Capacity**: WAF has a capacity limit of 5000 units. Complex rules consume more units.
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -185,52 +195,45 @@ module "waf" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | name | Name prefix for all resources | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| scope | WAF scope (REGIONAL or CLOUDFRONT) | `string` | `"REGIONAL"` | no |
-| description | Web ACL description | `string` | `null` | no |
-| default_action | Default action (allow or block) | `string` | `"allow"` | no |
-| enable_common_rules | Enable AWS Common Rule Set | `bool` | `null` | no |
-| enable_known_bad_inputs | Enable Known Bad Inputs Rule Set | `bool` | `null` | no |
-| enable_sql_injection | Enable SQL Injection Rule Set | `bool` | `null` | no |
-| enable_linux_rules | Enable Linux Rule Set | `bool` | `false` | no |
-| enable_php_rules | Enable PHP Rule Set | `bool` | `false` | no |
-| enable_wordpress_rules | Enable WordPress Rule Set | `bool` | `false` | no |
-| enable_bot_control | Enable Bot Control | `bool` | `null` | no |
-| bot_control_inspection_level | Bot Control level (COMMON or TARGETED) | `string` | `"COMMON"` | no |
-| enable_rate_limiting | Enable rate limiting | `bool` | `null` | no |
-| rate_limit | Max requests per 5 minutes | `number` | `null` | no |
-| rate_limit_action | Rate limit action (block or count) | `string` | `"block"` | no |
-| ip_allowlist | IPs to always allow | `list(string)` | `[]` | no |
-| ip_blocklist | IPs to always block | `list(string)` | `[]` | no |
-| geo_blocklist | Countries to block | `list(string)` | `[]` | no |
-| geo_allowlist | Countries to allow (blocks others) | `list(string)` | `[]` | no |
-| custom_rules | Custom WAF rules | `list(object)` | `[]` | no |
-| logging_enabled | Enable logging | `bool` | `null` | no |
-| log_destination_arns | Log destination ARNs | `list(string)` | `[]` | no |
-| resource_arns | Resources to associate | `list(string)` | `[]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| bot_control_inspection_level | Bot Control inspection level: COMMON or TARGETED | `string` | `"COMMON"` | no |
+| custom_rules | List of custom WAF rules | <pre>list(object({<br/>    name     = string<br/>    priority = number<br/>    action   = string # allow, block, count<br/><br/>    # Statement type (only one should be set)<br/>    byte_match_statement = optional(object({<br/>      field_to_match = object({<br/>        type = string # body, headers, method, query_string, single_header, single_query_argument, uri_path<br/>        name = optional(string)<br/>      })<br/>      positional_constraint = string # EXACTLY, STARTS_WITH, ENDS_WITH, CONTAINS, CONTAINS_WORD<br/>      search_string         = string<br/>      text_transformations = list(object({<br/>        priority = number<br/>        type     = string # NONE, COMPRESS_WHITE_SPACE, HTML_ENTITY_DECODE, LOWERCASE, CMD_LINE, URL_DECODE<br/>      }))<br/>    }))<br/><br/>    regex_match_statement = optional(object({<br/>      field_to_match = object({<br/>        type = string<br/>        name = optional(string)<br/>      })<br/>      regex_string = string<br/>      text_transformations = list(object({<br/>        priority = number<br/>        type     = string<br/>      }))<br/>    }))<br/>  }))</pre> | `[]` | no |
+| default_action | Default action for requests not matching any rule (allow or block) | `string` | `"allow"` | no |
+| description | Description for the Web ACL | `string` | `null` | no |
+| enable_bot_control | Enable AWS Bot Control (overrides tier default) | `bool` | `null` | no |
+| enable_common_rules | Enable AWS Common Rule Set (overrides tier default) | `bool` | `null` | no |
+| enable_known_bad_inputs | Enable AWS Known Bad Inputs Rule Set (overrides tier default) | `bool` | `null` | no |
+| enable_linux_rules | Enable AWS Linux Operating System Rule Set | `bool` | `false` | no |
+| enable_php_rules | Enable AWS PHP Application Rule Set | `bool` | `false` | no |
+| enable_rate_limiting | Enable rate limiting rule (overrides tier default) | `bool` | `null` | no |
+| enable_sql_injection | Enable AWS SQL Injection Rule Set (overrides tier default) | `bool` | `null` | no |
+| enable_wordpress_rules | Enable AWS WordPress Application Rule Set | `bool` | `false` | no |
+| geo_allowlist | List of country codes to allow (blocks all others if set) | `list(string)` | `[]` | no |
+| geo_blocklist | List of country codes to block (ISO 3166-1 alpha-2) | `list(string)` | `[]` | no |
+| ip_allowlist | List of IP addresses/CIDRs to always allow | `list(string)` | `[]` | no |
+| ip_blocklist | List of IP addresses/CIDRs to always block | `list(string)` | `[]` | no |
+| log_destination_arns | List of log destination ARNs (CloudWatch Log Group, S3 bucket, or Kinesis Firehose) | `list(string)` | `[]` | no |
+| logging_enabled | Enable WAF logging (overrides tier default) | `bool` | `null` | no |
+| logging_filter | Filter for logging (default logs all) | <pre>object({<br/>    default_behavior = string # KEEP or DROP<br/>    filters = optional(list(object({<br/>      behavior    = string # KEEP or DROP<br/>      requirement = string # MEETS_ALL or MEETS_ANY<br/>      conditions = list(object({<br/>        action_condition = optional(object({<br/>          action = string # ALLOW, BLOCK, COUNT<br/>        }))<br/>        label_name_condition = optional(object({<br/>          label_name = string<br/>        }))<br/>      }))<br/>    })), [])<br/>  })</pre> | <pre>{<br/>  "default_behavior": "KEEP",<br/>  "filters": []<br/>}</pre> | no |
+| rate_limit | Maximum requests per 5 minutes from a single IP (overrides tier default) | `number` | `null` | no |
+| rate_limit_action | Action when rate limit is exceeded (block or count) | `string` | `"block"` | no |
+| resource_arns | List of resource ARNs to associate with the Web ACL (ALB, API Gateway, AppSync) | `list(string)` | `[]` | no |
+| scope | WAF scope: REGIONAL (ALB, API Gateway) or CLOUDFRONT | `string` | `"REGIONAL"` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Web ACL ID |
 | arn | Web ACL ARN |
-| name | Web ACL name |
-| web_acl_id | Web ACL ID (alias) |
-| web_acl_arn | Web ACL ARN (alias) |
 | capacity | Web ACL capacity units used |
+| config | Resolved configuration for this WAF |
+| id | Web ACL ID |
 | ip_allowlist_arn | IP allowlist ARN |
 | ip_blocklist_arn | IP blocklist ARN |
-| config | Resolved configuration summary |
-
-## Notes
-
-- **Scope**: Use `REGIONAL` for ALB, API Gateway, AppSync. Use `CLOUDFRONT` for CloudFront distributions.
-- **CloudFront**: WAF for CloudFront must be created in us-east-1.
-- **Bot Control**: Has additional costs and is recommended for enterprise workloads.
-- **Rate Limiting**: Counts requests per 5-minute window per IP address.
-- **Rule Priority**: Lower numbers = higher priority. IP allowlist runs first.
-- **Capacity**: WAF has a capacity limit of 5000 units. Complex rules consume more units.
+| name | Web ACL name |
+| web_acl_arn | Web ACL ARN (alias) |
+| web_acl_id | Web ACL ID (alias) |
+<!-- END_TF_DOCS -->

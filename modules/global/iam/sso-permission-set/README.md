@@ -18,7 +18,7 @@ Creates an AWS IAM Identity Center (SSO) permission set with managed policies, i
 
 ```hcl
 module "admin_permission_set" {
-  source = "../../modules/global/iam/sso-permission-set"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/sso-permission-set?ref=main"
 
   name        = "admin"
   environment = "production"
@@ -43,7 +43,7 @@ module "admin_permission_set" {
 
 ```hcl
 module "readonly_permission_set" {
-  source = "../../modules/global/iam/sso-permission-set"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/sso-permission-set?ref=main"
 
   name        = "readonly"
   environment = "production"
@@ -72,7 +72,7 @@ module "readonly_permission_set" {
 
 ```hcl
 module "developer_permission_set" {
-  source = "../../modules/global/iam/sso-permission-set"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/sso-permission-set?ref=main"
 
   name        = "developer"
   environment = "production"
@@ -112,7 +112,7 @@ module "developer_permission_set" {
 
 ```hcl
 module "custom_permission_set" {
-  source = "../../modules/global/iam/sso-permission-set"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/global/iam/sso-permission-set?ref=main"
 
   name        = "custom"
   environment = "production"
@@ -143,40 +143,6 @@ module "custom_permission_set" {
 |---------|---------|----------|------------|
 | Session Duration | 1 hour (PT1H) | 4 hours (PT4H) | 8 hours (PT8H) |
 
-## Requirements
-
-| Name | Version |
-|------|---------|
-| terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| instance_arn | SSO instance ARN | `string` | n/a | yes |
-| description | Permission set description | `string` | auto | no |
-| session_duration | Session duration (ISO-8601) | `string` | tier default | no |
-| relay_state | Relay state URL | `string` | `null` | no |
-| managed_policy_arns | AWS managed policy ARNs | `list(string)` | `[]` | no |
-| inline_policy | Inline policy JSON | `string` | `null` | no |
-| customer_managed_policy_references | Customer managed policies | `list(object)` | `[]` | no |
-| permissions_boundary | Permissions boundary config | `object` | `null` | no |
-| account_assignments | Account assignments | `list(object)` | `[]` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| id | Permission set ID |
-| arn | Permission set ARN |
-| name | Permission set name |
-| config | Resolved configuration (instance_arn, session_duration, created_date) |
-
 ## Notes
 
 ### SSO Instance ARN
@@ -192,3 +158,39 @@ data "aws_ssoadmin_instances" "this" {}
 ### Account Assignments
 
 Each assignment links a permission set to an account with a principal (group or user). The `principal_id` is the Identity Store group/user ID, not the name.
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| instance_arn | ARN of the SSO instance | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| account_assignments | List of account assignments for this permission set | <pre>list(object({<br/>    account_id     = string<br/>    principal_type = optional(string, "GROUP")<br/>    principal_id   = string<br/>  }))</pre> | `[]` | no |
+| customer_managed_policy_references | List of customer managed policy references | <pre>list(object({<br/>    name = string<br/>    path = optional(string, "/")<br/>  }))</pre> | `[]` | no |
+| description | Description of the permission set | `string` | `null` | no |
+| inline_policy | Inline policy JSON document | `string` | `null` | no |
+| managed_policy_arns | List of AWS managed policy ARNs to attach | `list(string)` | `[]` | no |
+| permissions_boundary | Permissions boundary configuration | <pre>object({<br/>    managed_policy_arn = optional(string)<br/>    customer_managed_policy_reference = optional(object({<br/>      name = string<br/>      path = optional(string, "/")<br/>    }))<br/>  })</pre> | `null` | no |
+| relay_state | Relay state URL for the permission set | `string` | `null` | no |
+| session_duration | Session duration in ISO-8601 format (overrides tier default, e.g. PT1H, PT4H, PT8H) | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| arn | Permission set ARN |
+| config | Resolved configuration for this SSO permission set |
+| id | Permission set ID |
+| name | Permission set name |
+<!-- END_TF_DOCS -->

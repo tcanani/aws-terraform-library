@@ -17,7 +17,7 @@ Sets up AWS Config with a configuration recorder, delivery channel, and managed 
 
 ```hcl
 module "config_rules" {
-  source = "../../modules/regional/security/config-rules"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/config-rules?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -31,7 +31,7 @@ module "config_rules" {
 
 ```hcl
 module "config_rules" {
-  source = "../../modules/regional/security/config-rules"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/config-rules?ref=main"
 
   name        = "myorg"
   environment = "production"
@@ -47,7 +47,7 @@ module "config_rules" {
 
 ```hcl
 module "config_rules" {
-  source = "../../modules/regional/security/config-rules"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/config-rules?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -71,7 +71,7 @@ module "config_rules" {
 
 ```hcl
 module "config_rules" {
-  source = "../../modules/regional/security/config-rules"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/security/config-rules?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -115,6 +115,7 @@ module "config_rules" {
 - iam-user-mfa-enabled
 - vpc-flow-logs-enabled
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -126,26 +127,28 @@ module "config_rules" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| s3_bucket_name | S3 bucket for delivery | `string` | n/a | yes |
-| s3_key_prefix | S3 key prefix | `string` | `"config"` | no |
-| sns_topic_arn | SNS topic for notifications | `string` | `null` | no |
-| delivery_frequency | Snapshot delivery frequency | `string` | tier default | no |
-| recording_all_supported | Record all resource types | `bool` | `true` | no |
-| include_global_resource_types | Include global resources | `bool` | `true` | no |
-| managed_rules | Custom managed rules | `list(object)` | tier default | no |
-| create_iam_role | Create IAM role | `bool` | `true` | no |
-| iam_role_arn | Existing IAM role ARN | `string` | `null` | no |
-| enable_organization_rules | Enable org-level rules | `bool` | `false` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| create_iam_role | Create IAM role for AWS Config recorder | `bool` | `true` | no |
+| create_s3_bucket | Create a new S3 bucket for Config delivery channel | `bool` | `false` | no |
+| delivery_frequency | Delivery frequency for Config snapshots (overrides tier default) | `string` | `null` | no |
+| enable_organization_rules | Enable organization-level Config rules | `bool` | `false` | no |
+| iam_role_arn | Existing IAM role ARN for Config recorder (used when create_iam_role is false) | `string` | `null` | no |
+| include_global_resource_types | Include global resource types in recording | `bool` | `true` | no |
+| managed_rules | List of AWS Config managed rules (overrides tier defaults if provided) | <pre>list(object({<br/>    name                        = string<br/>    source_identifier           = string<br/>    input_parameters            = optional(string)<br/>    maximum_execution_frequency = optional(string)<br/>  }))</pre> | `null` | no |
+| recording_all_supported | Record all supported resource types | `bool` | `true` | no |
+| s3_bucket_name | S3 bucket name for AWS Config delivery channel (creates new if null) | `string` | `null` | no |
+| s3_key_prefix | S3 key prefix for Config delivery | `string` | `"config"` | no |
+| sns_topic_arn | SNS topic ARN for Config notifications | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
+| arn | Configuration recorder ARN (not available, returns empty string) |
+| config | Resolved configuration for AWS Config |
 | id | Configuration recorder ID |
-| arn | Configuration recorder ARN |
 | name | Configuration recorder name |
-| config | Resolved configuration (delivery_channel_id, rule_arns, iam_role_arn) |
+<!-- END_TF_DOCS -->

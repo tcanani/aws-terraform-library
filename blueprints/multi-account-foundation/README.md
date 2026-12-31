@@ -15,7 +15,7 @@ Complete AWS Organizations setup with security baselines applied to the manageme
 
 ```hcl
 module "foundation" {
-  source = "path/to/blueprints/multi-account-foundation"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//blueprints/multi-account-foundation?ref=main"
 
   name        = "mycompany"
   environment = "production"
@@ -50,7 +50,7 @@ module "foundation" {
 
 ```hcl
 module "foundation" {
-  source = "path/to/blueprints/multi-account-foundation"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//blueprints/multi-account-foundation?ref=main"
 
   name        = "mycompany"
   environment = "production"
@@ -137,6 +137,7 @@ module "foundation" {
 2. **Apply security-baseline** to each member account (via assume-role)
 3. **Deploy workloads** using standalone-web-app blueprint in workload accounts
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -148,26 +149,38 @@ module "foundation" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Organization name | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `"standard"` | no |
-| accounts | Accounts to create | `map(object)` | `{}` | no |
-| custom_scps | Custom SCPs | `map(object)` | `{}` | no |
-| security_account_alias | Account alias | `string` | `null` | no |
-| guardduty_admin_account_id | Delegated admin | `string` | `null` | no |
-| cloudtrail_kms_key_id | KMS for CloudTrail | `string` | `null` | no |
-| ebs_kms_key_id | KMS for EBS | `string` | `null` | no |
-| sns_topic_arn | SNS for alerts | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Organization/company name prefix | `string` | n/a | yes |
+| accounts | Map of accounts to create in the organization | <pre>map(object({<br/>    email             = string<br/>    ou_name           = optional(string)<br/>    close_on_deletion = optional(bool, false)<br/>  }))</pre> | `{}` | no |
+| cloudtrail_kms_key_id | KMS key ARN for CloudTrail encryption | `string` | `null` | no |
+| custom_scps | Custom service control policies | <pre>map(object({<br/>    description = optional(string, "")<br/>    content     = string<br/>    target_ids  = list(string)<br/>  }))</pre> | `{}` | no |
+| ebs_kms_key_id | KMS key ARN for default EBS encryption | `string` | `null` | no |
+| enable_security_hub_aggregation | Enable Security Hub with organization admin and cross-region aggregation | `bool` | `false` | no |
+| enable_sso | Enable SSO permission sets | `bool` | `false` | no |
+| guardduty_admin_account_id | Account ID for delegated GuardDuty administrator | `string` | `null` | no |
+| guardduty_member_account_ids | Map of member account IDs to emails for GuardDuty | `map(string)` | `{}` | no |
+| security_account_alias | Account alias for the security account (or management account if standalone) | `string` | `null` | no |
+| security_hub_admin_account_id | AWS account ID to designate as Security Hub admin | `string` | `null` | no |
+| sns_topic_arn | SNS topic ARN for security notifications | `string` | `null` | no |
+| sso_instance_arn | ARN of the SSO instance (required if enable_sso is true) | `string` | `null` | no |
+| sso_permission_sets | Map of SSO permission sets to create | <pre>map(object({<br/>    description         = optional(string)<br/>    session_duration    = optional(string)<br/>    managed_policy_arns = optional(list(string), [])<br/>    inline_policy       = optional(string)<br/>    account_assignments = optional(list(object({<br/>      account_id     = string<br/>      principal_type = optional(string, "GROUP")<br/>      principal_id   = string<br/>    })), [])<br/>  }))</pre> | `{}` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `"standard"` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| organization_id | Organization ID |
-| organizational_unit_ids | Map of OU names to IDs |
-| account_ids | Map of account names to IDs |
-| guardduty_detector_id | GuardDuty detector ID |
-| cloudtrail_arn | CloudTrail ARN |
-| cloudtrail_s3_bucket_name | CloudTrail S3 bucket |
+| account_ids | Map of account names to their IDs |
+| cloudtrail_arn | CloudTrail trail ARN |
+| cloudtrail_s3_bucket_name | CloudTrail S3 bucket name |
 | config | Resolved configuration summary |
+| guardduty_detector_id | GuardDuty detector ID |
+| master_account_id | Master account ID |
+| organization_arn | Organization ARN |
+| organization_id | Organization ID |
+| organizational_unit_ids | Map of OU names to their IDs |
+| root_id | Organization root ID |
+| security_hub_arn | Security Hub ARN |
+| sso_permission_set_arns | Map of SSO permission set names to ARNs |
+<!-- END_TF_DOCS -->

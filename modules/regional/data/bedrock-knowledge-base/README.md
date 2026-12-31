@@ -110,6 +110,7 @@ Before the apply:
 | Max Tokens | 300 | 300 | 500 | 500 |
 | Overlap Percentage | 20 | 20 | 20 | 20 |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -121,37 +122,36 @@ Before the apply:
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| vector_store | `S3_VECTORS` or `OPENSEARCH_SERVERLESS` | `string` | `"S3_VECTORS"` | no |
-| collection_arn | OpenSearch Serverless collection ARN | `string` | `null` | with OpenSearch Serverless |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
 | s3_bucket_arn | S3 bucket ARN for data source | `string` | n/a | yes |
-| s3_inclusion_prefixes | S3 key prefixes to include | `list(string)` | `[]` | no |
-| embedding_model_id | Foundation model for embeddings | `string` | `"amazon.titan-embed-text-v2:0"` | no |
-| embedding_dimensions | Vector dimensions | `number` | tier default | no |
-| chunking_strategy | Chunking strategy | `string` | tier default | no |
-| max_tokens | Max tokens per chunk | `number` | tier default | no |
-| overlap_percentage | Token overlap percentage | `number` | tier default | no |
-| semantic_chunking | Settings of the SEMANTIC strategy (`buffer_size`, `breakpoint_percentile_threshold`) | `object` | `{}` | no |
-| hierarchical_chunking | Settings of the HIERARCHICAL strategy (`parent_max_tokens`, `child_max_tokens`, `overlap_tokens`) | `object` | `{}` | no |
-| vector_index_name | Vector index name | `string` | `"bedrock-knowledge-base-index"` | no |
-| vector_field | Embedding field name | `string` | `"bedrock-vector"` | no |
-| text_field | Text chunk field name | `string` | `"AMAZON_BEDROCK_TEXT_CHUNK"` | no |
-| metadata_field | Metadata field name | `string` | `"AMAZON_BEDROCK_METADATA"` | no |
-| create_role | Create IAM role | `bool` | `true` | no |
-| role_arn | Existing IAM role ARN | `string` | `null` | no |
-| data_source_name | Data source name | `string` | auto | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| chunking_strategy | Chunking strategy: FIXED_SIZE, HIERARCHICAL, SEMANTIC, NONE (overrides tier default) | `string` | `null` | no |
+| collection_arn | OpenSearch Serverless collection ARN. Required with vector_store = OPENSEARCH_SERVERLESS, and only used by it | `string` | `null` | no |
+| create_role | Whether to create an IAM role for the knowledge base (set false to use existing) | `bool` | `true` | no |
+| data_source_name | Name for the S3 data source (defaults to name_prefix-s3) | `string` | `null` | no |
+| embedding_dimensions | Vector embedding dimensions (overrides tier default) | `number` | `null` | no |
+| embedding_model_id | Foundation model ID for embeddings (e.g., amazon.titan-embed-text-v2:0) | `string` | `"amazon.titan-embed-text-v2:0"` | no |
+| hierarchical_chunking | Settings of the HIERARCHICAL strategy | <pre>object({<br/>    parent_max_tokens = optional(number, 1500)<br/>    child_max_tokens  = optional(number, 300)<br/>    overlap_tokens    = optional(number, 60)<br/>  })</pre> | `{}` | no |
+| max_tokens | Maximum tokens per chunk for the FIXED_SIZE and SEMANTIC strategies (overrides tier default) | `number` | `null` | no |
+| metadata_field | Field name for metadata in OpenSearch index | `string` | `"AMAZON_BEDROCK_METADATA"` | no |
+| overlap_percentage | Token overlap percentage between chunks (overrides tier default) | `number` | `null` | no |
+| role_arn | Existing IAM role ARN for the knowledge base (when create_role = false) | `string` | `null` | no |
+| s3_inclusion_prefixes | S3 key prefixes to include in the data source | `list(string)` | `[]` | no |
+| semantic_chunking | Settings of the SEMANTIC strategy. The size of the chunks comes from max_tokens | <pre>object({<br/>    buffer_size                     = optional(number, 1)<br/>    breakpoint_percentile_threshold = optional(number, 95)<br/>  })</pre> | `{}` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| text_field | Field name for text chunks in OpenSearch index | `string` | `"AMAZON_BEDROCK_TEXT_CHUNK"` | no |
+| tier | Preset tier (basic/starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| vector_field | Field name for vector embeddings in OpenSearch index | `string` | `"bedrock-vector"` | no |
+| vector_index_name | Vector index name. S3 Vectors: created by this module. OpenSearch Serverless: must already exist in the collection | `string` | `"bedrock-knowledge-base-index"` | no |
+| vector_store | Where the vectors are kept: S3_VECTORS (created by this module) or OPENSEARCH_SERVERLESS (an existing collection and index) | `string` | `"S3_VECTORS"` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | Bedrock Knowledge Base ID |
 | arn | Bedrock Knowledge Base ARN |
+| config | Resolved configuration for this Bedrock Knowledge Base |
+| id | Bedrock Knowledge Base ID |
 | name | Bedrock Knowledge Base name |
-| role_arn | Role used by the knowledge base |
-| config | Resolved configuration (knowledge_base_id, vector_store, vector_index_arn, data_source_id, role_arn, embedding_model_id, collection_arn) |
-
-Generated by terraform-docs.
+| role_arn | Role used by the knowledge base. With OpenSearch Serverless, add it to the data access policy of the collection |
+<!-- END_TF_DOCS -->

@@ -17,7 +17,7 @@ Terraform module for creating Amazon SQS queues with tier-based configuration, s
 
 ```hcl
 module "queue" {
-  source = "path/to/modules/regional/messaging/sqs-queue"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/messaging/sqs-queue?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -29,7 +29,7 @@ module "queue" {
 
 ```hcl
 module "queue" {
-  source = "path/to/modules/regional/messaging/sqs-queue"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/messaging/sqs-queue?ref=main"
 
   name        = "myapp"
   environment = "staging"
@@ -44,7 +44,7 @@ module "queue" {
 
 ```hcl
 module "queue" {
-  source = "path/to/modules/regional/messaging/sqs-queue"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/messaging/sqs-queue?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -62,7 +62,7 @@ module "queue" {
 
 ```hcl
 module "order_queue" {
-  source = "path/to/modules/regional/messaging/sqs-queue"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/messaging/sqs-queue?ref=main"
 
   name        = "myapp-orders"
   environment = "production"
@@ -81,7 +81,7 @@ module "order_queue" {
 
 ```hcl
 module "queue" {
-  source = "path/to/modules/regional/messaging/sqs-queue"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/messaging/sqs-queue?ref=main"
 
   name        = "myapp-events"
   environment = "production"
@@ -109,6 +109,17 @@ module "queue" {
 | Max Receive Count | 3 | 5 | 5 |
 | Visibility Timeout | 30s | 60s | 120s |
 
+## Notes
+
+- With encryption on, set `create_kms_key = true` (or pass a key that allows them) when other AWS services send messages to the queue. The AWS managed key does not let them use it, and the messages are lost without an error in Terraform
+- **FIFO Queues**: Queue name is automatically suffixed with `.fifo` when `fifo_queue = true`
+- **Encryption**: When encryption is enabled without a custom KMS key, `alias/aws/sqs` is used
+- **DLQ Encryption**: The DLQ inherits the same encryption settings as the main queue
+- **Content-based Deduplication**: Only applicable when `fifo_queue = true`
+- **Long Polling**: Set `receive_wait_time_seconds > 0` to reduce API calls and costs
+- **Redrive Allow Policy**: The DLQ automatically allows the main queue as a source
+
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -120,45 +131,36 @@ module "queue" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix for all resources | `string` | n/a | yes |
 | environment | Environment name (dev/staging/production) | `string` | n/a | yes |
-| tier | Preset tier (starter/standard/enterprise) | `string` | `null` | no |
-| fifo_queue | Enable FIFO queue | `bool` | `false` | no |
-| content_based_deduplication | Enable content-based deduplication (FIFO only) | `bool` | `false` | no |
-| enable_encryption | Enable server-side encryption | `bool` | `null` | no |
-| kms_master_key_id | KMS key ID for encryption | `string` | `null` | no |
-| create_kms_key | Create a customer managed key for the queue | `bool` | `false` | no |
-| kms_service_principals | AWS services allowed to use that key | `list(string)` | `["sns.amazonaws.com", "events.amazonaws.com", "s3.amazonaws.com"]` | no |
-| message_retention_seconds | Message retention period (60-1209600) | `number` | `null` | no |
-| visibility_timeout_seconds | Visibility timeout (0-43200) | `number` | `null` | no |
-| delay_seconds | Delivery delay (0-900) | `number` | `0` | no |
-| max_message_size | Max message size in bytes (1024-262144) | `number` | `262144` | no |
-| receive_wait_time_seconds | Long polling wait time (0-20) | `number` | `0` | no |
-| create_dlq | Create a dead-letter queue | `bool` | `null` | no |
-| max_receive_count | Max receives before DLQ | `number` | `null` | no |
-| dlq_message_retention_seconds | DLQ message retention | `number` | `1209600` | no |
-| policy | Queue policy JSON | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| content_based_deduplication | Enable content-based deduplication for FIFO queues | `bool` | `false` | no |
+| create_dlq | Create a dead-letter queue (overrides tier default) | `bool` | `null` | no |
+| create_kms_key | Create a customer managed key for the queue instead of using kms_master_key_id. Needed when other AWS services send messages to an encrypted queue | `bool` | `false` | no |
+| delay_seconds | Time in seconds that the delivery of all messages in the queue will be delayed (0-900) | `number` | `0` | no |
+| dlq_message_retention_seconds | Number of seconds to retain messages in the DLQ | `number` | `1209600` | no |
+| enable_encryption | Enable server-side encryption (overrides tier default) | `bool` | `null` | no |
+| fifo_queue | Enable FIFO queue (queue name will be suffixed with .fifo) | `bool` | `false` | no |
+| kms_master_key_id | KMS key ID for encryption (defaults to alias/aws/sqs when encryption is enabled) | `string` | `null` | no |
+| kms_service_principals | AWS services allowed to use the key created by create_kms_key | `list(string)` | <pre>[<br/>  "sns.amazonaws.com",<br/>  "events.amazonaws.com",<br/>  "s3.amazonaws.com"<br/>]</pre> | no |
+| max_message_size | Maximum message size in bytes (1024-262144) | `number` | `262144` | no |
+| max_receive_count | Number of times a message can be received before being sent to DLQ (overrides tier default) | `number` | `null` | no |
+| message_retention_seconds | Number of seconds to retain a message (60-1209600, overrides tier default) | `number` | `null` | no |
+| policy | SQS queue policy JSON document | `string` | `null` | no |
+| receive_wait_time_seconds | Time for which a ReceiveMessage call will wait for a message to arrive (0-20, long polling) | `number` | `0` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| visibility_timeout_seconds | Visibility timeout for the queue in seconds (0-43200, overrides tier default) | `number` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | SQS queue ID (URL) |
 | arn | SQS queue ARN |
+| config | Resolved configuration for this SQS queue |
+| dlq_arn | Dead letter queue ARN |
+| dlq_id | Dead letter queue ID (URL) |
+| dlq_url | Dead letter queue URL |
+| id | SQS queue ID (URL) |
 | name | SQS queue name |
 | url | SQS queue URL |
-| dlq_id | Dead letter queue ID (null if DLQ not created) |
-| dlq_arn | Dead letter queue ARN (null if DLQ not created) |
-| dlq_url | Dead letter queue URL (null if DLQ not created) |
-| config | Resolved configuration summary |
-
-## Notes
-
-- With encryption on, set `create_kms_key = true` (or pass a key that allows them) when other AWS services send messages to the queue. The AWS managed key does not let them use it, and the messages are lost without an error in Terraform
-- **FIFO Queues**: Queue name is automatically suffixed with `.fifo` when `fifo_queue = true`
-- **Encryption**: When encryption is enabled without a custom KMS key, `alias/aws/sqs` is used
-- **DLQ Encryption**: The DLQ inherits the same encryption settings as the main queue
-- **Content-based Deduplication**: Only applicable when `fifo_queue = true`
-- **Long Polling**: Set `receive_wait_time_seconds > 0` to reduce API calls and costs
-- **Redrive Allow Policy**: The DLQ automatically allows the main queue as a source
+<!-- END_TF_DOCS -->

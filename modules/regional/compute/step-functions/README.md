@@ -18,7 +18,7 @@ Creates an AWS Step Functions state machine with optional IAM execution role, Cl
 
 ```hcl
 module "step_functions" {
-  source = "../../modules/regional/compute/step-functions"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/step-functions?ref=main"
 
   name        = "order-processor"
   environment = "production"
@@ -42,7 +42,7 @@ module "step_functions" {
 
 ```hcl
 module "step_functions" {
-  source = "../../modules/regional/compute/step-functions"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/step-functions?ref=main"
 
   name        = "data-pipeline"
   environment = "production"
@@ -63,7 +63,7 @@ module "step_functions" {
 
 ```hcl
 module "step_functions" {
-  source = "../../modules/regional/compute/step-functions"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/compute/step-functions?ref=main"
 
   name        = "event-processor"
   environment = "production"
@@ -93,6 +93,7 @@ module "step_functions" {
 | Log Retention | 7 days | 14 days | 30 days | 90 days |
 | X-Ray Tracing | No | No | No | Yes |
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -104,26 +105,27 @@ module "step_functions" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment | `string` | n/a | yes |
-| definition | ASL definition (JSON string) | `string` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| type | STANDARD or EXPRESS | `string` | tier default | no |
-| publish | Publish a version | `bool` | `false` | no |
-| execution_role_arn | Existing IAM role ARN | `string` | `null` | no |
-| additional_policy_arns | Extra IAM policy ARNs | `list(string)` | `[]` | no |
-| logging_level | ALL, ERROR, FATAL, OFF | `string` | tier default | no |
-| include_execution_data | Include data in logs | `bool` | tier default | no |
-| log_retention_days | Log retention in days | `number` | tier default | no |
-| tracing_enabled | Enable X-Ray | `bool` | tier default | no |
-| kms_key_arn | KMS key ARN | `string` | `null` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| definition | State machine definition in Amazon States Language (JSON string). Use jsonencode() or file(). | `string` | n/a | yes |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| additional_policy_arns | List of IAM policy ARNs to attach to the execution role (only when role is created by module) | `list(string)` | `[]` | no |
+| execution_role_arn | ARN of an existing IAM execution role (creates one if null) | `string` | `null` | no |
+| include_execution_data | Whether to include execution data in logs (overrides tier default) | `bool` | `null` | no |
+| kms_key_arn | KMS key ARN for state machine encryption | `string` | `null` | no |
+| log_retention_days | CloudWatch log group retention in days (overrides tier default) | `number` | `null` | no |
+| logging_level | Logging level: ALL, ERROR, FATAL, or OFF (overrides tier default) | `string` | `null` | no |
+| publish | Whether to publish a version of the state machine | `bool` | `false` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (basic/starter/standard/enterprise) or null for custom | `string` | `null` | no |
+| tracing_enabled | Enable X-Ray tracing (overrides tier default) | `bool` | `null` | no |
+| type | State machine type: STANDARD or EXPRESS (overrides tier default) | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | State machine ID |
 | arn | State machine ARN |
+| config | Resolved configuration for this state machine |
+| id | State machine ID |
 | name | State machine name |
-| config | Resolved config (type, execution_role_arn, log_group_name, logging_level, tracing_enabled, status, version_arn) |
+<!-- END_TF_DOCS -->

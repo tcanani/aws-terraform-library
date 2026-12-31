@@ -14,7 +14,7 @@ Terraform composition that combines RDS Aurora, ElastiCache Redis, and Secrets M
 
 ```hcl
 module "data" {
-  source = "path/to/compositions/data-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/data-tier?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -31,7 +31,7 @@ module "data" {
 
 ```hcl
 module "data" {
-  source = "path/to/compositions/data-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/data-tier?ref=main"
 
   name        = "myapp"
   environment = "staging"
@@ -50,7 +50,7 @@ module "data" {
 
 ```hcl
 module "data" {
-  source = "path/to/compositions/data-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/data-tier?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -72,7 +72,7 @@ module "data" {
 
 ```hcl
 module "data" {
-  source = "path/to/compositions/data-tier"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//compositions/data-tier?ref=main"
 
   name        = "myapp"
   environment = "dev"
@@ -123,6 +123,7 @@ module "data" {
 └─────────────────────────────────────────────────────────────┘
 ```
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -135,41 +136,52 @@ module "data" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
+| data_subnet_ids | Data subnet IDs for database and cache | `list(string)` | n/a | yes |
+| database_security_group_id | Security group ID for database | `string` | n/a | yes |
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
 | vpc_id | VPC ID | `string` | n/a | yes |
-| data_subnet_ids | Data subnet IDs | `list(string)` | n/a | yes |
-| database_security_group_id | Database SG ID | `string` | n/a | yes |
-| tier | Preset tier | `string` | `"standard"` | no |
-| create_database | Create RDS Aurora | `bool` | `true` | no |
-| database_engine | Database engine | `string` | `"aurora-postgresql"` | no |
+| cache_cluster_mode | Enable cache cluster mode (overrides tier default) | `bool` | `null` | no |
+| cache_kms_key_id | KMS key ID for cache encryption | `string` | `null` | no |
+| cache_node_type | Cache node type (overrides tier default) | `string` | `null` | no |
+| cache_security_group_id | Security group ID for cache | `string` | `null` | no |
+| create_cache | Create ElastiCache Redis | `bool` | `true` | no |
+| create_database | Create RDS Aurora database | `bool` | `true` | no |
+| create_secrets | Create Secrets Manager secrets for credentials | `bool` | `true` | no |
+| database_deletion_protection | Enable database deletion protection | `bool` | `null` | no |
+| database_engine | Database engine: aurora-postgresql or aurora-mysql | `string` | `"aurora-postgresql"` | no |
+| database_instance_class | Database instance class (overrides tier default) | `string` | `null` | no |
+| database_instance_count | Number of database instances (overrides tier default) | `number` | `null` | no |
+| database_kms_key_id | KMS key ID for database encryption | `string` | `null` | no |
+| database_master_password | Database master password (generated if not provided) | `string` | `null` | no |
+| database_master_username | Database master username | `string` | `"dbadmin"` | no |
 | database_name | Database name | `string` | `"app"` | no |
-| database_master_username | Master username | `string` | `"dbadmin"` | no |
-| database_master_password | Master password | `string` | `null` | no |
-| database_instance_class | Instance class | `string` | `null` | no |
-| database_instance_count | Instance count | `number` | `null` | no |
-| database_serverless | Use Serverless v2 | `bool` | `null` | no |
-| database_deletion_protection | Deletion protection | `bool` | `null` | no |
-| create_cache | Create ElastiCache | `bool` | `true` | no |
-| cache_security_group_id | Cache SG ID | `string` | `null` | no |
-| cache_node_type | Cache node type | `string` | `null` | no |
-| cache_cluster_mode | Cache cluster mode | `bool` | `null` | no |
-| create_secrets | Create secrets | `bool` | `true` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| database_serverless | Use Aurora Serverless v2 (overrides tier default) | `bool` | `null` | no |
+| secrets_kms_key_id | KMS key ID for secrets encryption | `string` | `null` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `"standard"` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| database_id | Database cluster ID |
-| database_endpoint | Database writer endpoint |
-| database_reader_endpoint | Database reader endpoint |
-| database_port | Database port |
-| database_name | Database name |
-| database_connection_string | Connection string |
+| cache_arn | Cache replication group ARN |
+| cache_auth_token | Cache auth token |
+| cache_endpoint | Cache primary endpoint |
 | cache_id | Cache replication group ID |
-| cache_endpoint | Cache endpoint |
 | cache_port | Cache port |
-| database_secret_arn | Database secret ARN |
-| cache_secret_arn | Cache secret ARN |
-| config | Resolved configuration summary |
+| cache_secret_arn | Cache credentials secret ARN |
+| cache_secret_name | Cache credentials secret name |
+| config | Resolved configuration for this data tier |
+| database_arn | Database cluster ARN |
+| database_connection_string | Database connection string |
+| database_endpoint | Database writer endpoint |
+| database_id | Database cluster ID |
+| database_master_password | Database master password |
+| database_master_username | Database master username |
+| database_name | Database name |
+| database_port | Database port |
+| database_reader_endpoint | Database reader endpoint |
+| database_secret_arn | Database credentials secret ARN |
+| database_secret_name | Database credentials secret name |
+<!-- END_TF_DOCS -->

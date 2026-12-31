@@ -20,7 +20,7 @@ Creates a Network Load Balancer with TCP/UDP/TLS listeners and target groups.
 
 ```hcl
 module "nlb" {
-  source = "../../modules/regional/load-balancing/nlb"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/nlb?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -51,7 +51,7 @@ module "nlb" {
 
 ```hcl
 module "nlb" {
-  source = "../../modules/regional/load-balancing/nlb"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/nlb?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -87,7 +87,7 @@ module "nlb" {
 
 ```hcl
 module "nlb" {
-  source = "../../modules/regional/load-balancing/nlb"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/nlb?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -133,7 +133,7 @@ module "nlb" {
 
 ```hcl
 module "nlb" {
-  source = "../../modules/regional/load-balancing/nlb"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/load-balancing/nlb?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -179,48 +179,6 @@ module "nlb" {
 | Deletion Protection | No | No | Yes |
 | Access Logs | No | No | Yes |
 
-## Requirements
-
-| Name | Version |
-|------|---------|
-| terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| name | Name prefix | `string` | n/a | yes |
-| environment | Environment name | `string` | n/a | yes |
-| vpc_id | VPC ID | `string` | n/a | yes |
-| subnet_ids | Subnet IDs | `list(string)` | n/a | yes |
-| tier | Preset tier | `string` | `null` | no |
-| internal | Internal NLB | `bool` | `false` | no |
-| enable_cross_zone_load_balancing | Cross-zone LB | `bool` | tier default | no |
-| enable_deletion_protection | Deletion protection | `bool` | tier default | no |
-| ip_address_type | IP address type | `string` | `"ipv4"` | no |
-| enable_access_logs | Enable access logs | `bool` | tier default | no |
-| access_logs_bucket | S3 bucket for logs | `string` | `null` | no |
-| access_logs_prefix | S3 prefix for logs | `string` | `""` | no |
-| listeners | Listener configurations | `list(object)` | `[]` | no |
-| target_groups | Target group configurations | `map(object)` | `{}` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
-
-## Outputs
-
-| Name | Description |
-|------|-------------|
-| id | NLB ID |
-| arn | NLB ARN |
-| arn_suffix | NLB ARN suffix (for CloudWatch) |
-| name | NLB name |
-| dns_name | NLB DNS name |
-| zone_id | NLB Route53 zone ID |
-| listener_arns | Map of listener keys to ARNs |
-| target_group_arns | Map of target group keys to ARNs |
-| target_group_arn_suffixes | Map of target group keys to ARN suffixes |
-| config | Resolved configuration summary |
-
 ## Notes
 
 ### NLB vs ALB
@@ -245,3 +203,48 @@ The S3 bucket for access logs needs a specific bucket policy. See [AWS documenta
 ### Target Registration
 
 This module creates the NLB, listeners, and target groups. To register targets, use `aws_lb_target_group_attachment` resources or ECS/EKS service integrations referencing the target group ARNs from outputs.
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| terraform | >= 1.14.0 |
+| aws | >= 6.0, < 7.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| environment | Environment name (dev/staging/production) | `string` | n/a | yes |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| subnet_ids | List of subnet IDs for NLB (public subnets for internet-facing, private for internal) | `list(string)` | n/a | yes |
+| vpc_id | VPC ID where NLB target groups will be created | `string` | n/a | yes |
+| access_logs_bucket | S3 bucket name for access logs (required if access logs enabled) | `string` | `null` | no |
+| access_logs_prefix | S3 prefix for access logs | `string` | `""` | no |
+| enable_access_logs | Enable access logs (overrides tier default) | `bool` | `null` | no |
+| enable_cross_zone_load_balancing | Enable cross-zone load balancing (overrides tier default) | `bool` | `null` | no |
+| enable_deletion_protection | Enable deletion protection (overrides tier default) | `bool` | `null` | no |
+| internal | Whether the NLB is internal (true) or internet-facing (false) | `bool` | `false` | no |
+| ip_address_type | IP address type: ipv4 or dualstack | `string` | `"ipv4"` | no |
+| listeners | List of listener configurations | <pre>list(object({<br/>    port             = number<br/>    protocol         = optional(string, "TCP")<br/>    target_group_key = string<br/>    ssl_policy       = optional(string, null)<br/>    certificate_arn  = optional(string, null)<br/>  }))</pre> | `[]` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| target_groups | Map of target group configurations | <pre>map(object({<br/>    port        = number<br/>    protocol    = optional(string, "TCP")<br/>    target_type = optional(string, "ip")<br/>    health_check = optional(object({<br/>      enabled             = optional(bool, true)<br/>      protocol            = optional(string, "TCP")<br/>      port                = optional(string, "traffic-port")<br/>      path                = optional(string, null)<br/>      healthy_threshold   = optional(number, 3)<br/>      unhealthy_threshold = optional(number, 3)<br/>      interval            = optional(number, 30)<br/>    }), {})<br/>    deregistration_delay = optional(number, 300)<br/>    stickiness = optional(object({<br/>      enabled = optional(bool, true)<br/>      type    = optional(string, "source_ip")<br/>    }), null)<br/>  }))</pre> | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| arn | NLB ARN |
+| arn_suffix | NLB ARN suffix (for CloudWatch metrics) |
+| config | Resolved configuration for this NLB |
+| dns_name | NLB DNS name |
+| id | NLB ID |
+| listener_arns | Map of listener keys to listener ARNs |
+| name | NLB name |
+| target_group_arn_suffixes | Map of target group keys to ARN suffixes (for CloudWatch metrics) |
+| target_group_arns | Map of target group keys to target group ARNs |
+| vpc_id | VPC ID (passthrough for target registration) |
+| zone_id | NLB Route53 zone ID |
+<!-- END_TF_DOCS -->

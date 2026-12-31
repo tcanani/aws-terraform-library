@@ -1,78 +1,47 @@
-# Testes de Infraestrutura — Terratest
+# Integration Tests
 
-Testes automatizados que validam os módulos Terraform criando recursos reais na AWS e verificando os outputs.
+[Terratest](https://terratest.gruntwork.io/) suite that applies modules on a real AWS account, checks their outputs and destroys everything.
 
-## Pre-requisitos
+These tests run by hand. The CI runs `terraform test` with a mocked provider instead, which needs no AWS account.
+
+## Requirements
 
 - [Go](https://go.dev/) >= 1.22
 - [Terraform](https://www.terraform.io/) >= 1.14.0
-- Credenciais de uma conta AWS de testes, por profile (`AWS_PROFILE`) ou variáveis de ambiente
+- Credentials of an AWS **test** account
 
-> **Atenção:** os testes criam e destroem recursos reais. Sem `AWS_PROFILE`, eles usam a credencial padrão da máquina, que pode ser a de produção. Informe sempre o profile de testes.
+> **Warning:** these tests create and destroy real resources. Without `AWS_PROFILE` they use the default credentials of the machine, which may be production. Always set the profile of the test account.
 
-## Como executar
-
-### Todos os testes
+## Running
 
 ```bash
 cd tests
-AWS_PROFILE=<seu-profile> go test -v -timeout 30m ./...
+
+# Everything
+AWS_PROFILE=<test-profile> go test -v -timeout 30m ./...
+
+# One module
+AWS_PROFILE=<test-profile> go test -v -run TestVPC -timeout 10m ./...
 ```
 
-### Teste individual
+## Coverage
 
-```bash
-# VPC
-AWS_PROFILE=<seu-profile> go test -v -run TestVPC -timeout 10m ./...
+| Test | Module | Creates |
+|------|--------|---------|
+| `TestVPC` | `networking/vpc` | VPC, subnets, route tables, internet gateway |
+| `TestSecurityGroup` | `security/security-group` | VPC and security group |
+| `TestS3Bucket` | `storage/s3-bucket` | Encrypted, versioned bucket |
+| `TestIAMRole` | `iam/iam-role` | Role trusted by Lambda |
+| `TestSSMParameter` | `security/ssm-parameter` | String parameter |
+| `TestIAMPolicy` | `iam/iam-policy` | Policy |
+| `TestCloudWatchLogs` | `observability/cloudwatch-logs` | Log group |
+| `TestSNSTopic` | `messaging/sns-topic` | Topic |
+| `TestSQSQueue` | `messaging/sqs-queue` | Queue |
+| `TestDynamoDB` | `data/dynamodb` | On-demand table |
 
-# Security Group
-AWS_PROFILE=<seu-profile> go test -v -run TestSecurityGroup -timeout 10m ./...
+These resources cost nothing or next to nothing for the few minutes they exist.
 
-# S3 Bucket
-AWS_PROFILE=<seu-profile> go test -v -run TestS3Bucket -timeout 10m ./...
+## Notes
 
-# IAM Role
-AWS_PROFILE=<seu-profile> go test -v -run TestIAMRole -timeout 10m ./...
-
-# SSM Parameter
-AWS_PROFILE=<seu-profile> go test -v -run TestSSMParameter -timeout 10m ./...
-
-# IAM Policy
-AWS_PROFILE=<seu-profile> go test -v -run TestIAMPolicy -timeout 10m ./...
-
-# CloudWatch Logs
-AWS_PROFILE=<seu-profile> go test -v -run TestCloudWatchLogs -timeout 10m ./...
-
-# SNS Topic
-AWS_PROFILE=<seu-profile> go test -v -run TestSNSTopic -timeout 10m ./...
-
-# SQS Queue
-AWS_PROFILE=<seu-profile> go test -v -run TestSQSQueue -timeout 10m ./...
-
-# DynamoDB
-AWS_PROFILE=<seu-profile> go test -v -run TestDynamoDB -timeout 10m ./...
-```
-
-## O que cada teste faz
-
-| Teste | Modulo | Recursos criados | Custo |
-|-------|--------|------------------|-------|
-| `TestVPC` | `networking/vpc` | VPC, subnets, route tables, IGW | Gratuito |
-| `TestSecurityGroup` | `security/security-group` | VPC + Security Group (type=app, port 80) | Gratuito |
-| `TestS3Bucket` | `storage/s3-bucket` | S3 bucket (tier starter, encryption, versioning) | ~Gratuito |
-| `TestIAMRole` | `iam/iam-role` | IAM Role (trust policy Lambda) | Gratuito |
-| `TestSSMParameter` | `security/ssm-parameter` | SSM Parameter (String) | Gratuito |
-| `TestIAMPolicy` | `iam/iam-policy` | IAM Policy (S3 GetObject) | Gratuito |
-| `TestCloudWatchLogs` | `observability/cloudwatch-logs` | CloudWatch Log Group | Gratuito |
-| `TestSNSTopic` | `messaging/sns-topic` | SNS Topic | Gratuito |
-| `TestSQSQueue` | `messaging/sqs-queue` | SQS Queue | Gratuito |
-| `TestDynamoDB` | `data/dynamodb` | DynamoDB Table (on-demand) | Gratuito |
-
-Todos os testes executam o ciclo completo: `init` → `apply` → validar outputs → `destroy`.
-
-## Notas
-
-- Os testes criam recursos reais na AWS — certifique-se de que o `destroy` executou corretamente
-- Cada teste usa nomes unicos com timestamp para evitar colisoes entre execucoes paralelas
-- O timeout padrao de 30 minutos e suficiente para todos os testes em paralelo
-- Se um teste falhar no meio, recursos podem ficar orphaned — verifique a conta manualmente
+- Names carry a timestamp, so runs do not collide.
+- If a run is interrupted, resources may be left behind. Check the test account.

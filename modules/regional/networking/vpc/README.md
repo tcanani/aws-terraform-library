@@ -18,7 +18,7 @@ Creates a VPC with public, private, and data subnets across multiple availabilit
 
 ```hcl
 module "vpc" {
-  source = "../../modules/regional/networking/vpc"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -30,7 +30,7 @@ module "vpc" {
 
 ```hcl
 module "vpc" {
-  source = "../../modules/regional/networking/vpc"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -52,7 +52,7 @@ module "vpc" {
 
 ```hcl
 module "vpc" {
-  source = "../../modules/regional/networking/vpc"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/vpc?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -97,7 +97,7 @@ This module does NOT include NAT Gateways. Use the `nat` module to add NAT Gatew
 
 ```hcl
 module "nat" {
-  source = "../../modules/regional/networking/nat"
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/networking/nat?ref=main"
 
   name        = "myapp"
   environment = "production"
@@ -109,6 +109,7 @@ module "nat" {
 }
 ```
 
+<!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
@@ -120,33 +121,66 @@ module "nat" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| name | Name prefix for all resources | `string` | n/a | yes |
 | environment | Environment name (dev/staging/production) | `string` | n/a | yes |
-| tier | Preset tier (starter/standard/enterprise) | `string` | `null` | no |
+| name | Name prefix for all resources | `string` | n/a | yes |
+| az_count | Number of AZs to use (ignored if azs is provided) | `number` | `null` | no |
+| azs | List of availability zones (overrides tier default if provided) | `list(string)` | `null` | no |
 | cidr_block | CIDR block for the VPC | `string` | `"10.0.0.0/16"` | no |
-| az_count | Number of AZs to use | `number` | tier default | no |
-| azs | List of specific AZs | `list(string)` | auto | no |
-| enable_flow_logs | Enable VPC Flow Logs | `bool` | tier default | no |
-| flow_logs_destination | Flow logs destination (s3/cloudwatch/both) | `string` | tier default | no |
-| flow_logs_retention_days | Flow logs retention in days | `number` | tier default | no |
-| flow_logs_s3_bucket_arn | S3 bucket ARN for flow logs | `string` | `null` | no |
-| create_data_subnets | Create data subnets | `bool` | `true` | no |
-| tags | Additional tags | `map(string)` | `{}` | no |
+| create_data_subnets | Whether to create data subnets (for RDS, ElastiCache) | `bool` | `true` | no |
+| data_subnet_cidrs | List of CIDR blocks for data subnets (auto-calculated if null) | `list(string)` | `null` | no |
+| data_subnet_suffix | Suffix to append to data subnet names | `string` | `"data"` | no |
+| data_subnet_tags | Additional tags for data subnets | `map(string)` | `{}` | no |
+| enable_dns_hostnames | Enable DNS hostnames in the VPC | `bool` | `true` | no |
+| enable_dns_support | Enable DNS support in the VPC | `bool` | `true` | no |
+| enable_flow_logs | Enable VPC Flow Logs (overrides tier default if provided) | `bool` | `null` | no |
+| flow_logs_destination | Flow logs destination: s3, cloudwatch, or both | `string` | `null` | no |
+| flow_logs_retention_days | Flow logs retention in days (for CloudWatch) | `number` | `null` | no |
+| flow_logs_s3_bucket_arn | S3 bucket ARN for flow logs (required if destination includes s3) | `string` | `null` | no |
+| flow_logs_traffic_type | Type of traffic to log: ACCEPT, REJECT, or ALL | `string` | `"ALL"` | no |
+| instance_tenancy | Instance tenancy option (default/dedicated) | `string` | `"default"` | no |
+| private_subnet_cidrs | List of CIDR blocks for private subnets (auto-calculated if null) | `list(string)` | `null` | no |
+| private_subnet_suffix | Suffix to append to private subnet names | `string` | `"private"` | no |
+| private_subnet_tags | Additional tags for private subnets | `map(string)` | `{}` | no |
+| public_subnet_cidrs | List of CIDR blocks for public subnets (auto-calculated if null) | `list(string)` | `null` | no |
+| public_subnet_suffix | Suffix to append to public subnet names | `string` | `"public"` | no |
+| public_subnet_tags | Additional tags for public subnets | `map(string)` | `{}` | no |
+| tags | Additional tags for resources | `map(string)` | `{}` | no |
+| tier | Preset tier (starter/standard/enterprise) or null for custom | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| id | VPC ID |
 | arn | VPC ARN |
-| name | VPC Name |
+| az_count | Number of availability zones |
+| azs | List of availability zones used |
 | cidr_block | VPC CIDR block |
-| azs | List of AZs used |
-| public_subnet_ids | List of public subnet IDs |
-| private_subnet_ids | List of private subnet IDs |
+| config | Resolved configuration for this VPC |
+| data_route_table_ids | List of data route table IDs (one per AZ) |
+| data_route_table_ids_by_az | Map of AZ to data route table ID |
+| data_subnet_arns | List of data subnet ARNs |
+| data_subnet_cidrs | List of data subnet CIDR blocks |
 | data_subnet_ids | List of data subnet IDs |
-| public_route_table_id | Public route table ID |
-| private_route_table_ids | List of private route table IDs |
-| private_route_table_ids_by_az | Map of AZ to private route table ID |
+| data_subnet_ids_by_az | Map of AZ to data subnet ID |
+| default_network_acl_id | Default network ACL ID |
+| default_security_group_id | Default security group ID (restricted) |
+| flow_logs_cloudwatch_log_group_arn | CloudWatch Log Group ARN for flow logs |
+| flow_logs_cloudwatch_log_group_name | CloudWatch Log Group name for flow logs |
+| flow_logs_enabled | Whether VPC flow logs are enabled |
+| flow_logs_iam_role_arn | IAM role ARN for flow logs |
+| id | VPC ID |
+| internet_gateway_arn | Internet Gateway ARN |
 | internet_gateway_id | Internet Gateway ID |
-| config | Resolved configuration summary |
+| name | VPC Name |
+| private_route_table_ids | List of private route table IDs (one per AZ) |
+| private_route_table_ids_by_az | Map of AZ to private route table ID |
+| private_subnet_arns | List of private subnet ARNs |
+| private_subnet_cidrs | List of private subnet CIDR blocks |
+| private_subnet_ids | List of private subnet IDs |
+| private_subnet_ids_by_az | Map of AZ to private subnet ID |
+| public_route_table_id | Public route table ID |
+| public_subnet_arns | List of public subnet ARNs |
+| public_subnet_cidrs | List of public subnet CIDR blocks |
+| public_subnet_ids | List of public subnet IDs |
+| public_subnet_ids_by_az | Map of AZ to public subnet ID |
+<!-- END_TF_DOCS -->
