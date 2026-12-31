@@ -60,7 +60,6 @@
   "module-rds-global-cluster"                  : { "path": "modules/cross-region/rds-global-cluster", "tag_prefix": "module-rds-global-cluster-" },
   "module-elasticache-global-datastore"        : { "path": "modules/cross-region/elasticache-global-datastore", "tag_prefix": "module-elasticache-global-datastore-" },
   "module-s3-replication"                      : { "path": "modules/cross-region/s3-replication", "tag_prefix": "module-s3-replication-" },
-  "module-secrets-replication"                 : { "path": "modules/cross-region/secrets-replication", "tag_prefix": "module-secrets-replication-" },
   "module-backup-cross-region"                 : { "path": "modules/cross-region/backup-cross-region", "tag_prefix": "module-backup-cross-region-" },
   "module-backup-cross-account"                : { "path": "modules/cross-region/backup-cross-account", "tag_prefix": "module-backup-cross-account-" },
   "module-ssm-parameter"                       : { "path": "modules/regional/security/ssm-parameter", "tag_prefix": "module-ssm-parameter-" },

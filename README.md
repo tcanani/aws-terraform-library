@@ -3,7 +3,7 @@
 [![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.14-7B42BC?logo=terraform&logoColor=white)](https://www.terraform.io)
 [![AWS Provider](https://img.shields.io/badge/AWS_Provider-%3E%3D6.0-FF9900?logo=amazonaws&logoColor=white)](https://registry.terraform.io/providers/hashicorp/aws/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Modules](https://img.shields.io/badge/Modules-70-green)](modules/)
+[![Modules](https://img.shields.io/badge/Modules-69-green)](modules/)
 
 Modular Infrastructure as Code library for AWS with a tier-based configuration system and support for standalone and multi-account deployments.
 
@@ -147,7 +147,7 @@ All tier defaults can be overridden individually. Set `tier = null` for fully cu
 ```
 aws-terraform-library/
 │
-├── modules/                          # 70 atomic modules
+├── modules/                          # 69 atomic modules
 │   ├── _common/                      # Shared utilities
 │   │   ├── naming/                   #   Resource naming conventions
 │   │   └── tags/                     #   Standard tag generation
@@ -240,7 +240,6 @@ aws-terraform-library/
 │       ├── rds-global-cluster/       #   Aurora Global Database
 │       ├── elasticache-global-datastore/ # ElastiCache Global Datastore
 │       ├── s3-replication/           #   S3 Cross-Region Replication
-│       ├── secrets-replication/      #   Secrets Manager multi-region replication
 │       ├── backup-cross-region/      #   Cross-region backup replication
 │       └── backup-cross-account/     #   Cross-account backup sharing
 │
