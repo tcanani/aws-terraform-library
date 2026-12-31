@@ -113,7 +113,8 @@ module "codedeploy" {
 | enabled | Enable CodeDeploy | `bool` | tier default | no |
 | compute_platform | Compute platform | `string` | `"Server"` | no |
 | deployment_type | Deployment type | `string` | tier default | no |
-| deployment_option | Deployment option | `string` | tier default | no |
+| deployment_option | Deployment option | `string` | tier default (Server), `WITH_TRAFFIC_CONTROL` (ECS, Lambda) | no |
+| deployment_config_name | Deployment configuration name | `string` | all-at-once for the compute platform | no |
 | minimum_healthy_hosts_type | Min healthy type | `string` | tier default | no |
 | minimum_healthy_hosts_value | Min healthy value | `number` | tier default | no |
 | auto_rollback | Enable auto rollback | `bool` | tier default | no |

@@ -62,7 +62,7 @@ resource "aws_codedeploy_deployment_group" "this" {
   deployment_group_name  = local.deployment_group_name
   service_role_arn       = aws_iam_role.codedeploy[0].arn
   autoscaling_groups     = length(var.autoscaling_groups) > 0 ? var.autoscaling_groups : null
-  deployment_config_name = "CodeDeployDefault.AllAtOnce"
+  deployment_config_name = local.deployment_config_name
 
   deployment_style {
     deployment_type   = local.deployment_type
@@ -87,7 +87,7 @@ resource "aws_codedeploy_deployment_group" "this" {
   }
 
   dynamic "blue_green_deployment_config" {
-    for_each = local.deployment_type == "BLUE_GREEN" ? [1] : []
+    for_each = local.deployment_type == "BLUE_GREEN" && var.compute_platform != "Lambda" ? [1] : []
     content {
       deployment_ready_option {
         action_on_timeout = "CONTINUE_DEPLOYMENT"

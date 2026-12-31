@@ -105,7 +105,7 @@ Set `tier = null` to bypass all tier defaults and configure everything manually.
 | Min / Max ACU (Serverless) | 0.5 / 2 | 0.5 / 8 | - |
 | Instance Count | 1 | 2 (writer + reader) | 2 (writer + reader) |
 | Multi-AZ | No | Yes | Yes |
-| Backup Retention | 7 days | 30 days | 90 days |
+| Backup Retention | 7 days | 30 days | 35 days (RDS maximum) |
 | Deletion Protection | No | Yes | Yes |
 | Performance Insights | No | Yes (7 days) | Yes (31 days) |
 | Storage Encryption | Yes (KMS) | Yes (KMS) | Yes (KMS) |
@@ -195,7 +195,7 @@ Set `tier = null` to bypass all tier defaults and configure everything manually.
 | Continuous Backup (PITR) | No | No | Yes |
 | Cross-Region Replication | No | No | Yes |
 | Cross-Region Retention | - | - | 180 days |
-| Cold Storage (Cross-Region) | - | - | After 90 days |
+| Cold Storage (Cross-Region) | - | - | - |
 | Vault Lock | No | No | Yes (7-365 day retention) |
 | Custom KMS Key | No | No | Yes |
 

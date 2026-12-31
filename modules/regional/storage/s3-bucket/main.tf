@@ -110,9 +110,15 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
       status = rule.value.enabled ? "Enabled" : "Disabled"
 
       filter {
-        and {
-          prefix = rule.value.prefix
-          tags   = rule.value.tags
+        # "and" requires at least one tag.
+        prefix = length(rule.value.tags) == 0 ? rule.value.prefix : null
+
+        dynamic "and" {
+          for_each = length(rule.value.tags) > 0 ? [1] : []
+          content {
+            prefix = rule.value.prefix
+            tags   = rule.value.tags
+          }
         }
       }
 
@@ -133,10 +139,11 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
       }
 
       dynamic "expiration" {
-        for_each = rule.value.expiration_days != null ? [1] : []
+        for_each = rule.value.expiration_days != null || rule.value.expired_object_delete_marker ? [1] : []
         content {
+          # S3 accepts either a number of days or the delete marker clean-up.
           days                         = rule.value.expiration_days
-          expired_object_delete_marker = rule.value.expired_object_delete_marker
+          expired_object_delete_marker = rule.value.expiration_days == null ? true : null
         }
       }
 

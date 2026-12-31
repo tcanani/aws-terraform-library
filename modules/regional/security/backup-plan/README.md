@@ -52,8 +52,9 @@ module "backup_plan" {
   vault_name = module.backup_vault.name
 
   # Custom schedule - every 6 hours
-  schedule          = "rate(6 hours)"
-  delete_after_days = 60
+  # Recovery points stay in cold storage for at least 90 days: 14 + 90 = 104
+  schedule          = "cron(0 0/6 * * ? *)"
+  delete_after_days = 104
   cold_storage_after_days = 14
   enable_continuous_backup = true
 
@@ -112,8 +113,8 @@ module "backup_plan" {
 | Setting | Starter | Standard | Enterprise |
 |---------|---------|----------|------------|
 | Schedule | Daily at 5 AM | Daily at 5 AM | Every 4 hours |
-| Delete After | 7 days | 30 days | 90 days |
-| Cold Storage After | n/a | n/a | 30 days |
+| Delete After | 7 days | 30 days | 90 days (point-in-time recovery: 35 days) |
+| Cold Storage After | n/a | n/a | n/a |
 | Continuous Backup | No | No | Yes |
 
 ## Requirements

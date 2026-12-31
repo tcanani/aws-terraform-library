@@ -199,7 +199,7 @@ module "events" {
 
 - **Default Bus**: When `create_custom_bus = false` (starter tier), rules target the AWS default event bus
 - **Custom Bus**: Standard and enterprise tiers create a dedicated bus named `{name}-{environment}`
-- **Schedule Expressions**: Use `cron()` or `rate()` syntax for time-based rules
+- **Schedule Expressions**: Use `cron()` or `rate()` syntax for time-based rules. AWS only runs scheduled rules on the default event bus, so the module creates them there even when it also creates a custom bus
 - **Cross-Account**: Requires a custom bus; cannot be enabled on the default bus
 - **Event Patterns**: Must be valid JSON; use `jsonencode()` for readability
 - **Multiple Targets**: Each rule supports multiple targets with independent input transformations

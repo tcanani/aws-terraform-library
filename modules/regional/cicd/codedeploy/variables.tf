@@ -67,6 +67,12 @@ variable "deployment_type" {
   default     = null
 }
 
+variable "deployment_config_name" {
+  description = "Deployment configuration name (defaults to the all-at-once configuration of the compute platform)"
+  type        = string
+  default     = null
+}
+
 variable "deployment_option" {
   description = "Deployment option WITH_TRAFFIC_CONTROL or WITHOUT_TRAFFIC_CONTROL (overrides tier default)"
   type        = string

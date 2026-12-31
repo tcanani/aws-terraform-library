@@ -200,39 +200,29 @@ resource "aws_cloudtrail" "this" {
 
   sns_topic_name = var.sns_topic_arn
 
-  # S3 data events
+  # S3 and Lambda data events share one selector, so that management events
+  # are not recorded twice.
   dynamic "event_selector" {
-    for_each = local.enable_s3_data_events ? [1] : []
+    for_each = local.enable_s3_data_events || local.enable_lambda_data_events ? [1] : []
     content {
       read_write_type           = "All"
       include_management_events = true
 
-      data_resource {
-        type   = "AWS::S3::Object"
-        values = ["arn:aws:s3"]
+      dynamic "data_resource" {
+        for_each = local.enable_s3_data_events ? [1] : []
+        content {
+          type   = "AWS::S3::Object"
+          values = ["arn:aws:s3"]
+        }
       }
-    }
-  }
 
-  # Lambda data events
-  dynamic "event_selector" {
-    for_each = local.enable_lambda_data_events && !local.enable_s3_data_events ? [1] : []
-    content {
-      read_write_type           = "All"
-      include_management_events = true
-
-      data_resource {
-        type   = "AWS::Lambda::Function"
-        values = ["arn:aws:lambda"]
+      dynamic "data_resource" {
+        for_each = local.enable_lambda_data_events ? [1] : []
+        content {
+          type   = "AWS::Lambda::Function"
+          values = ["arn:aws:lambda"]
+        }
       }
-    }
-  }
-
-  # Combined S3 + Lambda data events
-  dynamic "event_selector" {
-    for_each = local.enable_lambda_data_events && local.enable_s3_data_events ? [] : []
-    content {
-      # Handled by individual event_selectors above
     }
   }
 

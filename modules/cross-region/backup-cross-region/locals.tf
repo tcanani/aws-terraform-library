@@ -25,7 +25,7 @@ locals {
     enterprise = {
       enabled                             = true
       destination_delete_after_days       = 90
-      destination_cold_storage_after_days = 30
+      destination_cold_storage_after_days = null
     }
   }
 

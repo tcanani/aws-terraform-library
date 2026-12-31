@@ -92,8 +92,13 @@ locals {
   # ---------------------------------------------------------------------------
   event_expiry_duration = coalesce(var.event_expiry_duration, local.tier_config.event_expiry_duration)
 
-  # Strategies: use user-provided when set, otherwise tier defaults
-  resolved_strategies = length(var.strategies) > 0 ? var.strategies : local.tier_config.strategies
+  # Strategies: use user-provided when set, otherwise tier defaults.
+  # A conditional cannot be used here: the tier defaults and the variable have
+  # different types, and Terraform rejects the expression.
+  resolved_strategies = merge(
+    var.strategies,
+    { for key, strategy in local.tier_config.strategies : key => strategy if length(var.strategies) == 0 }
+  )
 
   # IAM: create execution role if not provided
   create_role = var.execution_role_arn == null

@@ -74,7 +74,7 @@ output "config" {
     rotation_days           = local.rotation_enabled ? local.rotation_days : null
     replica_regions         = [for r in local.replica_regions : r.region]
     kms_encrypted           = var.kms_key_id != null
-    has_value               = local.has_secret_string || local.has_secret_binary || local.needs_generation
-    password_generated      = local.needs_generation
+    has_value               = nonsensitive(local.has_secret_string || local.has_secret_binary || local.needs_generation)
+    password_generated      = nonsensitive(local.needs_generation)
   }
 }

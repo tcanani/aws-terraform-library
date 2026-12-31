@@ -50,7 +50,7 @@ locals {
       instance_class                        = "db.r6g.large"
       instance_count                        = 2
       multi_az                              = true
-      backup_retention_period               = 90
+      backup_retention_period               = 35 # maximum allowed by RDS
       deletion_protection                   = true
       performance_insights_enabled          = true
       performance_insights_retention_period = 31

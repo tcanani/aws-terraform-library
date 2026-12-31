@@ -46,9 +46,14 @@ variable "tier" {
 # -----------------------------------------------------------------------------
 
 variable "schedule" {
-  description = "Backup schedule in AWS cron or rate expression (overrides tier default)"
+  description = "Backup schedule as an AWS cron expression in UTC (overrides tier default)"
   type        = string
   default     = null
+
+  validation {
+    condition     = var.schedule == null || startswith(coalesce(var.schedule, "-"), "cron(")
+    error_message = "schedule must be a cron() expression: AWS Backup does not document support for rate()"
+  }
 }
 
 variable "delete_after_days" {
