@@ -29,7 +29,7 @@ variables {
   name        = "app"
   environment = "dev"
   tier        = "standard"
-  rules       = {
+  rules = {
     nightly = {
       schedule_expression = "cron(0 0 * * ? *)"
       targets             = [{ arn = "arn:aws:sqs:us-east-1:123456789012:jobs" }]
