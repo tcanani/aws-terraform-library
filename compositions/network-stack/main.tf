@@ -9,7 +9,8 @@
 # -----------------------------------------------------------------------------
 
 module "vpc" {
-  source = "../../modules/regional/networking/vpc"
+  source  = "app.terraform.io/canani/module-vpc/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -32,7 +33,8 @@ module "vpc" {
 # -----------------------------------------------------------------------------
 
 module "nat" {
-  source = "../../modules/regional/networking/nat"
+  source  = "app.terraform.io/canani/module-nat/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -53,7 +55,8 @@ module "nat" {
 # -----------------------------------------------------------------------------
 
 module "alb_sg" {
-  source = "../../modules/regional/security/security-group"
+  source  = "app.terraform.io/canani/module-security-group/aws"
+  version = "~> 1.0"
   count  = var.create_alb_security_group ? 1 : 0
 
   name        = var.name
@@ -72,7 +75,8 @@ module "alb_sg" {
 # -----------------------------------------------------------------------------
 
 module "app_sg" {
-  source = "../../modules/regional/security/security-group"
+  source  = "app.terraform.io/canani/module-security-group/aws"
+  version = "~> 1.0"
   count  = var.create_app_security_group ? 1 : 0
 
   name        = var.name
@@ -95,7 +99,8 @@ module "app_sg" {
 # -----------------------------------------------------------------------------
 
 module "database_sg" {
-  source = "../../modules/regional/security/security-group"
+  source  = "app.terraform.io/canani/module-security-group/aws"
+  version = "~> 1.0"
   count  = var.create_database_security_group ? 1 : 0
 
   name        = var.name
@@ -117,7 +122,8 @@ module "database_sg" {
 # -----------------------------------------------------------------------------
 
 module "cache_sg" {
-  source = "../../modules/regional/security/security-group"
+  source  = "app.terraform.io/canani/module-security-group/aws"
+  version = "~> 1.0"
   count  = var.create_cache_security_group ? 1 : 0
 
   name        = var.name
@@ -139,7 +145,8 @@ module "cache_sg" {
 # -----------------------------------------------------------------------------
 
 module "bastion_sg" {
-  source = "../../modules/regional/security/security-group"
+  source  = "app.terraform.io/canani/module-security-group/aws"
+  version = "~> 1.0"
   count  = var.create_bastion_security_group ? 1 : 0
 
   name        = var.name
