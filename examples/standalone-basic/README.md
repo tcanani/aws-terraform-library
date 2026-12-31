@@ -21,7 +21,6 @@ Entry-level web application setup for personal projects, blogs, and small websit
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 
 ## Usage
 

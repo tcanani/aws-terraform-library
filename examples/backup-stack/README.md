@@ -14,7 +14,6 @@ Deploys an AWS Backup composition with a vault, backup plan, and tag-based resou
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - Existing AWS resources tagged with `Backup=true` to be backed up
 
 ## Usage

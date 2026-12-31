@@ -14,7 +14,6 @@ Demonstrates a Transit Gateway connecting two VPCs (shared services and workload
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 
 ## Usage
 

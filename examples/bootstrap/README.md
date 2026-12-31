@@ -12,7 +12,6 @@ Creates the Terraform remote state backend (S3 bucket + DynamoDB table for state
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 
 ## Usage
 

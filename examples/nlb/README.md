@@ -14,7 +14,6 @@ Deploys an internet-facing Network Load Balancer with TCP and optional TLS liste
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - An existing VPC and public subnets (passed via variables)
 - Optional: ACM certificate ARN for TLS listener
 

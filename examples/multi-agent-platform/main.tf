@@ -3,7 +3,7 @@
 # =============================================================================
 # Full AI agent platform using the AWS Terraform Library.
 # Combines: Cognito (auth), Lambda (compute), API Gateway (API),
-# DynamoDB (state), S3 (documents), OpenSearch Serverless (vector search),
+# DynamoDB (state), S3 (documents), S3 Vectors (vector search),
 # Bedrock Knowledge Base (RAG), KMS (encryption), CloudWatch (observability).
 #
 # This example demonstrates how to build infrastructure for a multi-agent
@@ -134,26 +134,7 @@ module "agent_stack" {
 }
 
 # -----------------------------------------------------------------------------
-# OpenSearch Serverless — Vector store for RAG
-# -----------------------------------------------------------------------------
-
-module "opensearch" {
-  source = "../../modules/regional/data/opensearch-serverless"
-
-  name        = var.name
-  environment = var.environment
-  tier        = var.tier
-
-  collection_type          = "VECTORSEARCH"
-  network_policy_type      = "public" # the knowledge base reaches it over HTTPS, with IAM
-  kms_key_arn              = module.kms.arn
-  access_policy_principals = [data.aws_caller_identity.current.arn]
-
-  tags = local.tags
-}
-
-# -----------------------------------------------------------------------------
-# Bedrock Knowledge Base — RAG with S3 + OpenSearch
+# Bedrock Knowledge Base — RAG with S3 and S3 Vectors
 # -----------------------------------------------------------------------------
 
 module "bedrock_kb" {
@@ -163,8 +144,7 @@ module "bedrock_kb" {
   environment = var.environment
   tier        = var.tier
 
-  collection_arn = module.opensearch.arn
-  s3_bucket_arn  = module.agent_stack.s3_bucket_arn
+  s3_bucket_arn = module.agent_stack.s3_bucket_arn
 
   tags = local.tags
 }
@@ -202,12 +182,6 @@ module "ssm_cognito_pool_id" {
 }
 
 # -----------------------------------------------------------------------------
-# Data Sources
-# -----------------------------------------------------------------------------
-
-data "aws_caller_identity" "current" {}
-
-# -----------------------------------------------------------------------------
 # Locals
 # -----------------------------------------------------------------------------
 
@@ -237,11 +211,6 @@ output "cognito_client_id" {
   description = "Cognito App Client ID"
   sensitive   = true
   value       = module.agent_stack.cognito_client_id
-}
-
-output "opensearch_collection_endpoint" {
-  description = "OpenSearch Serverless collection endpoint"
-  value       = module.opensearch.config.collection_endpoint
 }
 
 output "bedrock_knowledge_base_id" {

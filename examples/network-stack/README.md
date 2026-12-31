@@ -16,7 +16,6 @@ Deploys a complete network infrastructure for a web application: VPC, NAT Gatewa
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - Optional: ACM certificate ARN for HTTPS
 
 ## Usage

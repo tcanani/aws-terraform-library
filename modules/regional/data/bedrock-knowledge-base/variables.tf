@@ -40,9 +40,26 @@ variable "tier" {
 # Storage Configuration
 # -----------------------------------------------------------------------------
 
-variable "collection_arn" {
-  description = "OpenSearch Serverless collection ARN for vector store"
+variable "vector_store" {
+  description = "Where the vectors are kept: S3_VECTORS (created by this module) or OPENSEARCH_SERVERLESS (an existing collection and index)"
   type        = string
+  default     = "S3_VECTORS"
+
+  validation {
+    condition     = contains(["S3_VECTORS", "OPENSEARCH_SERVERLESS"], var.vector_store)
+    error_message = "vector_store must be S3_VECTORS or OPENSEARCH_SERVERLESS"
+  }
+}
+
+variable "collection_arn" {
+  description = "OpenSearch Serverless collection ARN. Required with vector_store = OPENSEARCH_SERVERLESS, and only used by it"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = (var.vector_store == "OPENSEARCH_SERVERLESS") == (var.collection_arn != null)
+    error_message = "collection_arn goes together with vector_store = OPENSEARCH_SERVERLESS"
+  }
 }
 
 variable "s3_bucket_arn" {
@@ -138,7 +155,7 @@ variable "overlap_percentage" {
 # -----------------------------------------------------------------------------
 
 variable "vector_index_name" {
-  description = "OpenSearch Serverless vector index name"
+  description = "Vector index name. S3 Vectors: created by this module. OpenSearch Serverless: must already exist in the collection"
   type        = string
   default     = "bedrock-knowledge-base-index"
 }

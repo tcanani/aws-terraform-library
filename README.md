@@ -195,7 +195,7 @@ aws-terraform-library/
 │   │   │   ├── elasticache-redis/    #   Redis with replication or cluster mode
 │   │   │   ├── dynamodb/             #   DynamoDB with autoscaling and global tables
 │   │   │   ├── opensearch-serverless/ #  OpenSearch Serverless collections (vector search)
-│   │   │   └── bedrock-knowledge-base/ # Bedrock Knowledge Base with S3 + OpenSearch
+│   │   │   └── bedrock-knowledge-base/ # Bedrock Knowledge Base with S3 and S3 Vectors
 │   │   ├── load-balancing/
 │   │   │   ├── alb/                  #   Application Load Balancer
 │   │   │   ├── target-group/         #   ALB target group with health checks

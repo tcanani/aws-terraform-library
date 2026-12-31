@@ -15,7 +15,6 @@ Sets up an AWS Organization with multiple accounts, organizational units, securi
 
 - Terraform >= 1.14.0
 - AWS credentials configured with management account access
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - Unique email addresses for each AWS account
 
 ## Usage

@@ -13,7 +13,6 @@ Deploys an EKS cluster with starter tier configuration, including a public API e
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 
 ## Usage
 

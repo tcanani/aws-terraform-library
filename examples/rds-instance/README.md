@@ -15,7 +15,6 @@ Deploys a standalone RDS PostgreSQL 16 instance with Multi-AZ support, managed c
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - Existing VPC with data subnets (`subnet_ids`)
 - Existing security group(s) allowing database access (`security_group_ids`)
 

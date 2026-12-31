@@ -13,7 +13,6 @@ Deploys an Aurora PostgreSQL database cluster and ElastiCache Redis with secrets
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - An existing VPC with data subnets and a database security group
 
 ## Usage

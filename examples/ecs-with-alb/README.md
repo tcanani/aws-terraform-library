@@ -13,7 +13,6 @@ Deploys an ECS Fargate service behind an Application Load Balancer with HTTPS su
 
 - Terraform >= 1.14.0
 - AWS credentials configured
-- HCP Terraform account with access to the `canani` organization (or update sources to use GitHub)
 - An existing VPC with public and private subnets
 - Security groups for ALB and ECS tasks
 - ACM certificate ARN (optional, for HTTPS)
