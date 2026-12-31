@@ -69,5 +69,12 @@ output "config" {
     enabled_cluster_log_types = local.enabled_cluster_log_types
     enable_secrets_encryption = local.enable_secrets_encryption
     enable_oidc               = local.enable_oidc
+    public_access_cidrs       = local.endpoint_public_access ? var.public_access_cidrs : []
+    support_type              = var.support_type
+    authentication_mode       = var.authentication_mode
+
+    bootstrap_cluster_creator_admin_permissions = var.bootstrap_cluster_creator_admin_permissions
+
+    access_entries = keys(var.access_entries)
   }
 }

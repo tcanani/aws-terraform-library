@@ -63,6 +63,16 @@ locals {
   enable_oidc               = coalesce(var.enable_oidc, local.tier_config.enable_oidc)
 
   # ---------------------------------------------------------------------------
+  # Access Policies (one item per entry and policy)
+  # ---------------------------------------------------------------------------
+  access_policy_associations = merge([
+    for entry_key, entry in var.access_entries : {
+      for policy_key, policy in entry.policy_associations :
+      "${entry_key}/${policy_key}" => merge(policy, { entry_key = entry_key })
+    }
+  ]...)
+
+  # ---------------------------------------------------------------------------
   # Naming
   # ---------------------------------------------------------------------------
   name_prefix    = "${var.name}-${var.environment}"

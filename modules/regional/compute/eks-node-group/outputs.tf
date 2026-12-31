@@ -51,5 +51,7 @@ output "config" {
     ami_type        = local.ami_type
     node_group_name = local.node_group_name
     role_arn        = aws_iam_role.node.arn
+    require_imdsv2  = var.require_imdsv2
+    imds_hop_limit  = var.require_imdsv2 ? coalesce(var.imds_hop_limit, 1) : null
   }
 }

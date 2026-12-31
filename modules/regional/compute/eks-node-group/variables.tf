@@ -175,6 +175,27 @@ variable "max_unavailable" {
 }
 
 # -----------------------------------------------------------------------------
+# Instance Metadata
+# -----------------------------------------------------------------------------
+
+variable "require_imdsv2" {
+  description = "Whether to refuse IMDSv1 on the nodes. Changing it replaces running nodes"
+  type        = bool
+  default     = false
+}
+
+variable "imds_hop_limit" {
+  description = "Network hops allowed for instance metadata responses. The default of 1 keeps pods away from the node credentials. Requires require_imdsv2"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.imds_hop_limit == null || (var.require_imdsv2 && try(var.imds_hop_limit >= 1 && var.imds_hop_limit <= 64, false))
+    error_message = "imds_hop_limit must be between 1 and 64, and requires require_imdsv2 = true"
+  }
+}
+
+# -----------------------------------------------------------------------------
 # Tags
 # -----------------------------------------------------------------------------
 
