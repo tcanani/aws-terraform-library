@@ -17,7 +17,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
   pull-requests: read
 
 jobs:
@@ -27,6 +27,9 @@ jobs:
   enforce-pr:
     name: Enforce PR
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # reverts direct pushes
+      pull-requests: read
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -37,11 +40,12 @@ jobs:
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Passed as variables, never written into the script: whoever opens a
+          # pull request chooses the text of the merge commit.
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          ACTOR: ${{ github.actor }}
         run: |
-          COMMIT_SHA="${{ github.sha }}"
-          COMMIT_MSG="${{ github.event.head_commit.message }}"
-          ACTOR="${{ github.actor }}"
-
           # Allow bot pushes (publish job uses PAT)
           if [[ "$ACTOR" == "github-actions[bot]" ]] || [[ "$ACTOR" == "github-actions" ]]; then
             echo "Bot push detected (actor: $ACTOR) - allowed"
@@ -153,7 +157,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
         with:
-          terraform_version: "1.14.0"
+          terraform_version: "1.17.3"
           terraform_wrapper: false
 
       - name: Check formatting
@@ -176,7 +180,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
         with:
-          terraform_version: "1.14.0"
+          terraform_version: "1.17.3"
           terraform_wrapper: false
 
       - name: Cache Terraform providers
@@ -188,10 +192,14 @@ jobs:
             terraform-providers-
 
       - name: Terraform Init
-        run: terraform -chdir=${{ matrix.module }} init -backend=false
+        env:
+          MODULE: ${{ matrix.module }}
+        run: terraform -chdir="$MODULE" init -backend=false
 
       - name: Terraform Validate
-        run: terraform -chdir=${{ matrix.module }} validate
+        env:
+          MODULE: ${{ matrix.module }}
+        run: terraform -chdir="$MODULE" validate
 
       - name: Terraform Test
         env:
