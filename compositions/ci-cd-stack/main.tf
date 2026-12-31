@@ -9,7 +9,8 @@
 # -----------------------------------------------------------------------------
 
 module "codebuild" {
-  source = "../../modules/regional/cicd/codebuild"
+  source  = "app.terraform.io/canani/module-codebuild/aws"
+  version = "~> 1.0"
   count  = local.enabled ? 1 : 0
 
   name        = var.name
@@ -34,7 +35,8 @@ module "codebuild" {
 # -----------------------------------------------------------------------------
 
 module "codepipeline" {
-  source = "../../modules/regional/cicd/codepipeline"
+  source  = "app.terraform.io/canani/module-codepipeline/aws"
+  version = "~> 1.0"
   count  = local.enabled && local.create_pipeline ? 1 : 0
 
   name        = var.name
@@ -53,7 +55,8 @@ module "codepipeline" {
 # -----------------------------------------------------------------------------
 
 module "codedeploy" {
-  source = "../../modules/regional/cicd/codedeploy"
+  source  = "app.terraform.io/canani/module-codedeploy/aws"
+  version = "~> 1.0"
   count  = local.enabled && local.create_deploy ? 1 : 0
 
   name        = var.name
