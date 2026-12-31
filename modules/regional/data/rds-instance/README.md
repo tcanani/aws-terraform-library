@@ -49,10 +49,10 @@ module "rds" {
 
   database_name          = "myapp"
   engine                 = "postgres"
-  engine_version         = "16"
+  engine_version         = "17"
   max_allocated_storage  = 200
 
-  parameter_group_family = "postgres16"
+  parameter_group_family = "postgres17"
   parameters = {
     "log_connections"    = "1"
     "log_disconnections" = "1"
@@ -96,13 +96,13 @@ module "rds_mysql" {
   tier        = "standard"
 
   engine         = "mysql"
-  engine_version = "8.0"
+  engine_version = "8.4"
 
   subnet_ids         = module.vpc.config.private_subnet_ids
   security_group_ids = [module.sg_db.id]
 
   database_name          = "myapp"
-  parameter_group_family = "mysql8.0"
+  parameter_group_family = "mysql8.4"
 
   enabled_cloudwatch_logs_exports = ["audit", "error", "general", "slowquery"]
 }
@@ -131,7 +131,7 @@ Set `max_allocated_storage` to enable storage autoscaling. RDS will automaticall
 
 ### Parameter Groups
 
-To use a custom parameter group, set `parameter_group_family` (e.g., "postgres16") and provide parameters as a map. The module creates a parameter group with `create_before_destroy` lifecycle to avoid downtime during changes.
+To use a custom parameter group, set `parameter_group_family` (e.g., "postgres17") and provide parameters as a map. The module creates a parameter group with `create_before_destroy` lifecycle to avoid downtime during changes.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -160,7 +160,7 @@ To use a custom parameter group, set `parameter_group_family` (e.g., "postgres16
 | deletion_protection | Enable deletion protection (overrides tier default) | `bool` | `null` | no |
 | enabled_cloudwatch_logs_exports | List of log types to export to CloudWatch | `list(string)` | `[]` | no |
 | engine | Database engine (e.g., postgres, mysql, mariadb) | `string` | `"postgres"` | no |
-| engine_version | Database engine version | `string` | `"16.4"` | no |
+| engine_version | Database engine version. With only the major version, RDS picks the minor one | `string` | `"17"` | no |
 | final_snapshot_identifier | Name of the final snapshot (auto-generated if not provided) | `string` | `null` | no |
 | instance_class | RDS instance class (overrides tier default) | `string` | `null` | no |
 | iops | Provisioned IOPS (for io1/io2 storage types, overrides tier default) | `number` | `null` | no |
@@ -172,7 +172,7 @@ To use a custom parameter group, set `parameter_group_family` (e.g., "postgres16
 | monitoring_interval | Enhanced monitoring interval in seconds (0 to disable) | `number` | `0` | no |
 | monitoring_role_arn | ARN of the IAM role for enhanced monitoring | `string` | `null` | no |
 | multi_az | Enable Multi-AZ deployment (overrides tier default) | `bool` | `null` | no |
-| parameter_group_family | Parameter group family (e.g., postgres16). Creates parameter group if set. | `string` | `null` | no |
+| parameter_group_family | Parameter group family (e.g., postgres17). Creates parameter group if set. | `string` | `null` | no |
 | parameters | Map of DB parameter name to value | `map(string)` | `{}` | no |
 | performance_insights_enabled | Enable Performance Insights (overrides tier default) | `bool` | `null` | no |
 | publicly_accessible | Whether the instance is publicly accessible | `bool` | `false` | no |

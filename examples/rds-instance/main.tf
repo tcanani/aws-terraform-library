@@ -81,7 +81,7 @@ module "rds" {
 
   # Engine
   engine         = "postgres"
-  engine_version = "16"
+  engine_version = "17"
 
   # Database
   database_name   = var.database_name

@@ -3,7 +3,6 @@ name                       = "wordpress"
 environment                = "production"
 certificate_arn            = "arn:aws:acm:us-east-1:123456789012:certificate/abc-123"
 cloudfront_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/def-456"
-domain_aliases             = ["www.example.com"]
 domain_name                = "www.example.com"
 alarm_email                = "ops@example.com"
 wp_admin_password          = "CHANGE_ME_SecurePassword123!"

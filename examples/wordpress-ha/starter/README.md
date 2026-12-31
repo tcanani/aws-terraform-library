@@ -31,6 +31,7 @@ After the apply:
 
 - One instance and a single-AZ database: no high availability
 - No HTTPS, CDN, WAF, backups or alarms
+- The administrator password is part of the launch template and of the Terraform state. Change it after the first sign-in
 
 For production, use the [standard](../standard/) version.
 

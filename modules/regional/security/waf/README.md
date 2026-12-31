@@ -183,6 +183,14 @@ module "waf" {
 - **Rule Priority**: Lower numbers = higher priority. IP allowlist runs first.
 - **Capacity**: WAF has a capacity limit of 5000 units. Complex rules consume more units.
 
+## File Uploads
+
+The AWS Common Rule Set blocks every request body over 8 KB, which includes most file uploads. If the application receives files, let that rule only count:
+
+```hcl
+common_rules_to_count = ["SizeRestrictions_BODY"]
+```
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -198,6 +206,7 @@ module "waf" {
 | environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | name | Name prefix for all resources | `string` | n/a | yes |
 | bot_control_inspection_level | Bot Control inspection level: COMMON or TARGETED | `string` | `"COMMON"` | no |
+| common_rules_to_count | Rules of the AWS Common Rule Set that only count requests instead of blocking them. SizeRestrictions_BODY blocks every body over 8 KB, which includes most file uploads | `set(string)` | `[]` | no |
 | custom_rules | List of custom WAF rules | <pre>list(object({<br/>    name     = string<br/>    priority = number<br/>    action   = string # allow, block, count<br/><br/>    # Statement type (only one should be set)<br/>    byte_match_statement = optional(object({<br/>      field_to_match = object({<br/>        type = string # body, headers, method, query_string, single_header, single_query_argument, uri_path<br/>        name = optional(string)<br/>      })<br/>      positional_constraint = string # EXACTLY, STARTS_WITH, ENDS_WITH, CONTAINS, CONTAINS_WORD<br/>      search_string         = string<br/>      text_transformations = list(object({<br/>        priority = number<br/>        type     = string # NONE, COMPRESS_WHITE_SPACE, HTML_ENTITY_DECODE, LOWERCASE, CMD_LINE, URL_DECODE<br/>      }))<br/>    }))<br/><br/>    regex_match_statement = optional(object({<br/>      field_to_match = object({<br/>        type = string<br/>        name = optional(string)<br/>      })<br/>      regex_string = string<br/>      text_transformations = list(object({<br/>        priority = number<br/>        type     = string<br/>      }))<br/>    }))<br/>  }))</pre> | `[]` | no |
 | default_action | Default action for requests not matching any rule (allow or block) | `string` | `"allow"` | no |
 | description | Description for the Web ACL | `string` | `null` | no |

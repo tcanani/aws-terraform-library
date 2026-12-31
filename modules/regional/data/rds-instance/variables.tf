@@ -57,9 +57,9 @@ variable "engine" {
 }
 
 variable "engine_version" {
-  description = "Database engine version"
+  description = "Database engine version. With only the major version, RDS picks the minor one"
   type        = string
-  default     = "16.4"
+  default     = "17"
 }
 
 # -----------------------------------------------------------------------------
@@ -245,7 +245,7 @@ variable "monitoring_role_arn" {
 # -----------------------------------------------------------------------------
 
 variable "parameter_group_family" {
-  description = "Parameter group family (e.g., postgres16). Creates parameter group if set."
+  description = "Parameter group family (e.g., postgres17). Creates parameter group if set."
   type        = string
   default     = null
 }

@@ -78,6 +78,12 @@ variable "enable_common_rules" {
   default     = null
 }
 
+variable "common_rules_to_count" {
+  description = "Rules of the AWS Common Rule Set that only count requests instead of blocking them. SizeRestrictions_BODY blocks every body over 8 KB, which includes most file uploads"
+  type        = set(string)
+  default     = []
+}
+
 variable "enable_known_bad_inputs" {
   description = "Enable AWS Known Bad Inputs Rule Set (overrides tier default)"
   type        = bool
