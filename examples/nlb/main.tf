@@ -123,7 +123,7 @@ module "nlb" {
         protocol         = "TLS"
         target_group_key = "tls"
         certificate_arn  = var.certificate_arn
-        ssl_policy       = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+        ssl_policy       = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
       }
     ] : []
   )

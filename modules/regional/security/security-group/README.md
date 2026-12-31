@@ -168,7 +168,7 @@ module "custom_sg" {
 | app_port | Application port | `number` | `8080` | no |
 | database_engine | Database engine (postgresql/mysql/redis) | `string` | `"postgresql"` | no |
 | source_security_group_ids | Source SG IDs for ingress | `list(string)` | `[]` | no |
-| allowed_cidr_blocks | CIDR blocks for ingress | `list(string)` | `["0.0.0.0/0"]` | no |
+| allowed_cidr_blocks | CIDR blocks for ingress (alb and bastion) | `list(string)` | alb: `["0.0.0.0/0"]`, bastion: none | no |
 | ingress_rules | Custom ingress rules | `list(object)` | `[]` | no |
 | egress_rules | Custom egress rules | `list(object)` | `null` | no |
 | allow_all_egress | Allow all outbound traffic | `bool` | `true` | no |

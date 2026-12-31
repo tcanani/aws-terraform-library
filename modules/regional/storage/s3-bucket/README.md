@@ -188,6 +188,7 @@ module "bucket" {
 | cors_rules | CORS rules | `list(object)` | `[]` | no |
 | lifecycle_rules | Lifecycle rules | `list(object)` | `[]` | no |
 | intelligent_tiering_enabled | Enable Intelligent-Tiering | `bool` | `null` | no |
+| intelligent_tiering_archive_enabled | Also archive objects not read for 90 days; reading them needs a restore | `bool` | `false` | no |
 | access_logging_enabled | Enable access logging | `bool` | `null` | no |
 | access_log_bucket | Target bucket for access logs | `string` | `null` | no |
 | access_log_prefix | Prefix for access log objects | `string` | `"logs/"` | no |

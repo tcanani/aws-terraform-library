@@ -10,7 +10,7 @@ locals {
     basic = {
       enabled                   = false
       endpoint_public_access    = true
-      endpoint_private_access   = false
+      endpoint_private_access   = true
       enabled_cluster_log_types = []
       enable_secrets_encryption = false
       enable_oidc               = false
@@ -18,7 +18,7 @@ locals {
     starter = {
       enabled                   = true
       endpoint_public_access    = true
-      endpoint_private_access   = false
+      endpoint_private_access   = true
       enabled_cluster_log_types = ["api", "audit"]
       enable_secrets_encryption = false
       enable_oidc               = true
@@ -44,7 +44,7 @@ locals {
   defaults = {
     enabled                   = true
     endpoint_public_access    = true
-    endpoint_private_access   = false
+    endpoint_private_access   = true
     enabled_cluster_log_types = ["api", "audit"]
     enable_secrets_encryption = false
     enable_oidc               = true

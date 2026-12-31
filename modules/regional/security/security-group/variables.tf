@@ -90,9 +90,9 @@ variable "source_security_group_ids" {
 }
 
 variable "allowed_cidr_blocks" {
-  description = "List of CIDR blocks for ingress rules (used by alb and bastion presets)"
+  description = "List of CIDR blocks for ingress rules (used by alb and bastion presets). When null, alb is open to the internet and bastion accepts no SSH"
   type        = list(string)
-  default     = ["0.0.0.0/0"]
+  default     = null
 }
 
 # -----------------------------------------------------------------------------
@@ -112,6 +112,13 @@ variable "ingress_rules" {
     self                     = optional(bool, false)
   }))
   default = []
+
+  validation {
+    condition = alltrue([for r in var.ingress_rules :
+      (length(r.cidr_blocks) + length(r.ipv6_cidr_blocks) > 0 ? 1 : 0) + (r.source_security_group_id != null ? 1 : 0) + (r.self ? 1 : 0) == 1
+    ])
+    error_message = "Each ingress rule needs one kind of source: CIDR blocks, source_security_group_id or self. Use one rule for each kind."
+  }
 }
 
 variable "egress_rules" {

@@ -296,7 +296,7 @@ resource "aws_s3_bucket_replication_configuration" "this" {
 # -----------------------------------------------------------------------------
 
 resource "aws_s3_bucket_intelligent_tiering_configuration" "this" {
-  count = local.intelligent_tiering_enabled ? 1 : 0
+  count = local.intelligent_tiering_enabled && var.intelligent_tiering_archive_enabled ? 1 : 0
 
   bucket = aws_s3_bucket.this.id
   name   = "full-bucket"

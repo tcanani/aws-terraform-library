@@ -72,7 +72,7 @@ All of them are off by default, so existing clusters do not change. A runnable s
 | Input | Description | Default |
 |-------|-------------|---------|
 | `endpoint_public_access`, `endpoint_private_access` | Where the API server can be reached from | tier default |
-| `public_access_cidrs` | Networks allowed to reach the public endpoint | `["0.0.0.0/0"]` |
+| `public_access_cidrs` | Networks allowed to reach the public endpoint | none: required when the public endpoint is on |
 | `support_type` | `STANDARD` or `EXTENDED` version support | not managed |
 | `authentication_mode`, `bootstrap_cluster_creator_admin_permissions`, `access_entries` | Who can enter the cluster. Best set at creation: see the [cluster module](../../modules/regional/compute/eks-cluster) | not managed |
 | `require_imdsv2`, `imds_hop_limit` | Refuse IMDSv1 and keep pods away from the node role. Replaces nodes | `false`, `1` |
@@ -80,7 +80,7 @@ All of them are off by default, so existing clusters do not change. A runnable s
 | `enable_pod_identity_agent` | Install the Pod Identity agent and, with VPC endpoints on, the `eks-auth` endpoint | `false` |
 
 - **Fargate:** pods that match `fargate_selectors` get neither network policies nor Pod Identity. This matters in the enterprise tier, which creates a Fargate profile.
-- **Limited public endpoint:** also set `endpoint_private_access = true` in the starter tier, or the nodes cannot join. The composition refuses the combination.
+- **Public endpoint:** `public_access_cidrs` is required, so nobody opens the API to the internet by accident. The nodes use the private endpoint, which is on in every tier.
 
 ## Storage and S3 Traffic
 

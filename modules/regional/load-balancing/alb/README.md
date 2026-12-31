@@ -126,7 +126,7 @@ module "alb" {
 
 ## SSL Policies
 
-The default SSL policy is `ELBSecurityPolicy-TLS13-1-2-2021-06` which:
+The default SSL policy is `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` which:
 - Supports TLS 1.3 and TLS 1.2
 - Disables older protocols (TLS 1.0, 1.1)
 - Uses strong ciphers only

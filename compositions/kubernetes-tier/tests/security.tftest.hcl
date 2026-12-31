@@ -15,11 +15,12 @@ mock_provider "aws" {
 mock_provider "tls" {}
 
 variables {
-  name        = "app"
-  environment = "dev"
-  tier        = "standard"
-  vpc_id      = "vpc-a"
-  subnet_ids  = ["subnet-a", "subnet-b"]
+  public_access_cidrs = ["198.51.100.0/24"]
+  name                = "app"
+  environment         = "dev"
+  tier                = "standard"
+  vpc_id              = "vpc-a"
+  subnet_ids          = ["subnet-a", "subnet-b"]
 }
 
 run "opt_in_controls_stay_off" {
@@ -31,8 +32,8 @@ run "opt_in_controls_stay_off" {
   }
 
   assert {
-    condition     = output.config.cluster.endpoint_public_access && output.config.cluster.endpoint_private_access && output.config.cluster.public_access_cidrs == tolist(["0.0.0.0/0"])
-    error_message = "The API endpoint must keep the tier defaults."
+    condition     = output.config.cluster.endpoint_public_access && output.config.cluster.endpoint_private_access && output.config.cluster.public_access_cidrs == tolist(["198.51.100.0/24"])
+    error_message = "The public endpoint must be open only to the named networks, and the private one on."
   }
 
   assert {
@@ -158,11 +159,26 @@ run "limited_public_endpoint_that_cuts_off_the_nodes_is_rejected" {
   command = plan
 
   variables {
+    tier                    = "starter"
+    endpoint_private_access = false
+    public_access_cidrs     = ["203.0.113.0/24"]
+  }
+
+  expect_failures = [output.cluster_endpoint]
+}
+
+run "starter_nodes_use_the_private_endpoint" {
+  command = plan
+
+  variables {
     tier                = "starter"
     public_access_cidrs = ["203.0.113.0/24"]
   }
 
-  expect_failures = [output.cluster_endpoint]
+  assert {
+    condition     = output.config.cluster.endpoint_private_access
+    error_message = "Limiting the public endpoint must not cut the nodes off."
+  }
 }
 
 run "cluster_without_any_endpoint_is_rejected" {

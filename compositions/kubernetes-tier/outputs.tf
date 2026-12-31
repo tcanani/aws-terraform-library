@@ -31,7 +31,7 @@ output "cluster_endpoint" {
   }
 
   precondition {
-    condition     = !local.enabled || (module.eks_cluster[0].config.endpoint_private_access || !module.eks_cluster[0].config.endpoint_public_access || contains(var.public_access_cidrs, "0.0.0.0/0"))
+    condition     = !local.enabled || (module.eks_cluster[0].config.endpoint_private_access || !module.eks_cluster[0].config.endpoint_public_access || try(contains(var.public_access_cidrs, "0.0.0.0/0"), false))
     error_message = "Limiting public_access_cidrs cuts the nodes off from the API unless endpoint_private_access is true."
   }
 }

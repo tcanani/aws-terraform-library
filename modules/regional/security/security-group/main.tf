@@ -36,10 +36,10 @@ resource "aws_vpc_security_group_ingress_rule" "this" {
 
   # CIDR blocks (mutually exclusive with source SG and self)
   cidr_ipv4 = length(each.value.cidr_blocks) > 0 ? each.value.cidr_blocks[0] : null
-  cidr_ipv6 = length(each.value.ipv6_cidr_blocks) > 0 ? each.value.ipv6_cidr_blocks[0] : null
+  cidr_ipv6 = length(each.value.cidr_blocks) == 0 && length(each.value.ipv6_cidr_blocks) > 0 ? each.value.ipv6_cidr_blocks[0] : null
 
   # Source security group
-  referenced_security_group_id = each.value.source_sg_id
+  referenced_security_group_id = each.value.self ? aws_security_group.this.id : each.value.source_sg_id
 
   tags = local.tags
 }
@@ -49,12 +49,12 @@ resource "aws_vpc_security_group_ingress_rule" "additional_cidrs" {
   for_each = {
     for item in flatten([
       for idx, rule in local.all_ingress_rules : [
-        for cidr_idx, cidr in slice(rule.cidr_blocks, 1, length(rule.cidr_blocks)) : {
+        for cidr_idx, cidr in concat(rule.cidr_blocks, rule.ipv6_cidr_blocks) : {
           key  = "${idx}-cidr-${cidr_idx}"
           rule = rule
           cidr = cidr
-        }
-      ] if length(rule.cidr_blocks) > 1
+        } if cidr_idx > 0
+      ]
     ]) : item.key => item
   }
 
@@ -64,7 +64,8 @@ resource "aws_vpc_security_group_ingress_rule" "additional_cidrs" {
   from_port   = each.value.rule.protocol == "-1" ? null : each.value.rule.from_port
   to_port     = each.value.rule.protocol == "-1" ? null : each.value.rule.to_port
   ip_protocol = each.value.rule.protocol
-  cidr_ipv4   = each.value.cidr
+  cidr_ipv4   = strcontains(each.value.cidr, ":") ? null : each.value.cidr
+  cidr_ipv6   = strcontains(each.value.cidr, ":") ? each.value.cidr : null
 
   tags = local.tags
 }
@@ -85,7 +86,7 @@ resource "aws_vpc_security_group_egress_rule" "this" {
 
   # CIDR blocks
   cidr_ipv4 = length(each.value.cidr_blocks) > 0 ? each.value.cidr_blocks[0] : null
-  cidr_ipv6 = length(each.value.ipv6_cidr_blocks) > 0 ? each.value.ipv6_cidr_blocks[0] : null
+  cidr_ipv6 = length(each.value.cidr_blocks) == 0 && length(each.value.ipv6_cidr_blocks) > 0 ? each.value.ipv6_cidr_blocks[0] : null
 
   # Destination security group
   referenced_security_group_id = each.value.dest_sg_id
@@ -98,12 +99,12 @@ resource "aws_vpc_security_group_egress_rule" "additional_cidrs" {
   for_each = {
     for item in flatten([
       for idx, rule in local.all_egress_rules : [
-        for cidr_idx, cidr in slice(rule.cidr_blocks, 1, length(rule.cidr_blocks)) : {
+        for cidr_idx, cidr in concat(rule.cidr_blocks, rule.ipv6_cidr_blocks) : {
           key  = "${idx}-cidr-${cidr_idx}"
           rule = rule
           cidr = cidr
-        }
-      ] if length(rule.cidr_blocks) > 1
+        } if cidr_idx > 0
+      ]
     ]) : item.key => item
   }
 
@@ -113,7 +114,8 @@ resource "aws_vpc_security_group_egress_rule" "additional_cidrs" {
   from_port   = each.value.rule.protocol == "-1" ? null : each.value.rule.from_port
   to_port     = each.value.rule.protocol == "-1" ? null : each.value.rule.to_port
   ip_protocol = each.value.rule.protocol
-  cidr_ipv4   = each.value.cidr
+  cidr_ipv4   = strcontains(each.value.cidr, ":") ? null : each.value.cidr
+  cidr_ipv6   = strcontains(each.value.cidr, ":") ? each.value.cidr : null
 
   tags = local.tags
 }

@@ -162,6 +162,12 @@ variable "lifecycle_rules" {
   default = []
 }
 
+variable "intelligent_tiering_archive_enabled" {
+  description = "Also move objects not read for 90 days to the archive tiers of Intelligent-Tiering. They then need a restore, which takes hours, before they can be read"
+  type        = bool
+  default     = false
+}
+
 variable "intelligent_tiering_enabled" {
   description = "Enable Intelligent-Tiering configuration (overrides tier default)"
   type        = bool

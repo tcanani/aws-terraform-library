@@ -142,6 +142,13 @@ resource "aws_eks_cluster" "this" {
     aws_iam_role_policy_attachment.vpc_resource_controller,
     aws_cloudwatch_log_group.this,
   ]
+
+  lifecycle {
+    precondition {
+      condition     = !local.endpoint_public_access || var.public_access_cidrs != null
+      error_message = "Say who can reach the public endpoint with public_access_cidrs, or set endpoint_public_access = false."
+    }
+  }
 }
 
 # -----------------------------------------------------------------------------
