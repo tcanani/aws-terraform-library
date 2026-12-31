@@ -10,7 +10,8 @@
 # -----------------------------------------------------------------------------
 
 module "runtime" {
-  source = "../../modules/regional/compute/agentcore-runtime"
+  source  = "app.terraform.io/canani/module-agentcore-runtime/aws"
+  version = "~> 1.0"
 
   name        = var.name
   environment = var.environment
@@ -38,7 +39,8 @@ module "runtime" {
 # -----------------------------------------------------------------------------
 
 module "memory" {
-  source = "../../modules/regional/ai/agentcore-memory"
+  source  = "app.terraform.io/canani/module-agentcore-memory/aws"
+  version = "~> 1.0"
   count  = var.create_memory ? 1 : 0
 
   name        = var.name
@@ -56,7 +58,8 @@ module "memory" {
 # -----------------------------------------------------------------------------
 
 module "gateway" {
-  source = "../../modules/regional/ai/agentcore-gateway"
+  source  = "app.terraform.io/canani/module-agentcore-gateway/aws"
+  version = "~> 1.0"
   count  = var.create_gateway ? 1 : 0
 
   name        = var.name
