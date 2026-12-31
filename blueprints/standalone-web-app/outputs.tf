@@ -90,8 +90,13 @@ output "database_name" {
 }
 
 output "database_secret_arn" {
-  description = "Database credentials secret ARN"
+  description = "ARN of the secret with the connection details. The password is in database_master_user_secret_arn, unless you set one"
   value       = module.data.database_secret_arn
+}
+
+output "database_master_user_secret_arn" {
+  description = "ARN of the secret with the master username and password (null when database_master_password is set)"
+  value       = module.data.database_master_user_secret_arn
 }
 
 # -----------------------------------------------------------------------------

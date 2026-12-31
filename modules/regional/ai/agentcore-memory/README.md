@@ -38,8 +38,15 @@ module "agentcore_memory" {
       description = "Extract technical facts"
       namespaces  = ["default"]
     }
+    episodes = {
+      type                  = "EPISODIC"
+      description           = "What the agent tried and how it went"
+      namespaces            = ["/episodes/{actorId}/{sessionId}"]
+      reflection_namespaces = ["/episodes/{actorId}"]
+    }
     custom_extraction = {
-      type = "CUSTOM"
+      type       = "CUSTOM"
+      namespaces = ["/code/{actorId}"]
       configuration = {
         type = "SEMANTIC_OVERRIDE"
         extraction = {
@@ -66,11 +73,11 @@ module "agentcore_memory" {
 | SEMANTIC | Extracts facts and knowledge | 1 per memory |
 | SUMMARIZATION | Running summary of each session | 1 per memory |
 | USER_PREFERENCE | Preferences and style of each user | 1 per memory |
+| EPISODIC | Whole interactions, with what worked and what did not | 1 per memory |
 | CUSTOM | Your own models and prompts | Several, up to 6 strategies in total |
 
 ## Known Limitations
 
-- This module does not support the `EPISODIC` strategy yet. The AWS provider has it since 6.43
 - At most 6 strategies per memory
 - Changing `encryption_key_arn` replaces the memory and loses its contents
 
@@ -80,7 +87,7 @@ module "agentcore_memory" {
 | Name | Version |
 |------|---------|
 | terraform | >= 1.14.0 |
-| aws | >= 6.25, < 7.0 |
+| aws | >= 6.58, < 7.0 |
 
 ## Inputs
 
@@ -92,7 +99,7 @@ module "agentcore_memory" {
 | encryption_key_arn | KMS key ARN for encryption (ForceNew - cannot be changed after creation) | `string` | `null` | no |
 | event_expiry_duration | Days to expire events, 3-365 (overrides tier default) | `number` | `null` | no |
 | execution_role_arn | ARN of an existing IAM execution role (creates one if null) | `string` | `null` | no |
-| strategies | Map of memory strategies. When empty, tier defaults are used. Max 6 strategies per memory. | <pre>map(object({<br/>    type        = string # SEMANTIC, SUMMARIZATION, USER_PREFERENCE, CUSTOM<br/>    description = optional(string)<br/>    namespaces  = optional(list(string))<br/>    configuration = optional(object({<br/>      type = string # SEMANTIC_OVERRIDE, SUMMARY_OVERRIDE, USER_PREFERENCE_OVERRIDE<br/>      extraction = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = optional(string)<br/>      }))<br/>      consolidation = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = optional(string)<br/>      }))<br/>    }))<br/>  }))</pre> | `{}` | no |
+| strategies | Map of memory strategies. When empty, tier defaults are used. Max 6 strategies per memory. | <pre>map(object({<br/>    type                  = string # SEMANTIC, SUMMARIZATION, USER_PREFERENCE, EPISODIC, CUSTOM<br/>    description           = optional(string)<br/>    namespaces            = list(string)           # exactly one, such as "/facts/{actorId}"<br/>    reflection_namespaces = optional(list(string)) # only for EPISODIC<br/>    configuration = optional(object({<br/>      type = string # SEMANTIC_OVERRIDE, SUMMARY_OVERRIDE, USER_PREFERENCE_OVERRIDE, EPISODIC_OVERRIDE<br/>      extraction = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = string<br/>      }))<br/>      consolidation = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = string<br/>      }))<br/>      reflection = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = string<br/>        namespaces       = list(string)<br/>      }))<br/>    }))<br/>  }))</pre> | `{}` | no |
 | tags | Additional tags for resources | `map(string)` | `{}` | no |
 | tier | Preset tier (basic/starter/standard/enterprise) or null for custom | `string` | `null` | no |
 

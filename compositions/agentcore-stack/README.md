@@ -69,7 +69,7 @@ The composition sets these variables in the runtime:
 | Name | Version |
 |------|---------|
 | terraform | >= 1.14.0 |
-| aws | >= 6.25, < 7.0 |
+| aws | >= 6.58, < 7.0 |
 
 ## Inputs
 
@@ -90,7 +90,7 @@ The composition sets these variables in the runtime:
 | jwt_allowed_audience | List of allowed JWT audiences | `list(string)` | `[]` | no |
 | jwt_discovery_url | OIDC discovery URL (shared between runtime and gateway) | `string` | `null` | no |
 | memory_encryption_key_arn | KMS key ARN for memory encryption | `string` | `null` | no |
-| memory_strategies | Custom memory strategies (empty = tier defaults) | <pre>map(object({<br/>    type        = string<br/>    description = optional(string)<br/>    namespaces  = optional(list(string))<br/>    configuration = optional(object({<br/>      type = string<br/>      extraction = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = optional(string)<br/>      }))<br/>      consolidation = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = optional(string)<br/>      }))<br/>    }))<br/>  }))</pre> | `{}` | no |
+| memory_strategies | Custom memory strategies (empty = tier defaults) | <pre>map(object({<br/>    type                  = string<br/>    description           = optional(string)<br/>    namespaces            = list(string)<br/>    reflection_namespaces = optional(list(string))<br/>    configuration = optional(object({<br/>      type = string<br/>      extraction = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = string<br/>      }))<br/>      consolidation = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = string<br/>      }))<br/>      reflection = optional(object({<br/>        model_id         = string<br/>        append_to_prompt = string<br/>        namespaces       = list(string)<br/>      }))<br/>    }))<br/>  }))</pre> | `{}` | no |
 | runtime_environment_variables | Additional environment variables for the runtime | `map(string)` | `{}` | no |
 | tags | Additional tags for resources | `map(string)` | `{}` | no |
 | tier | Preset tier (basic/starter/standard/enterprise) or null for custom | `string` | `"standard"` | no |

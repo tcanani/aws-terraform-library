@@ -66,3 +66,42 @@ run "custom_strategies_replace_the_tier" {
     error_message = "Custom strategies must replace the tier defaults."
   }
 }
+
+run "episodic_memory_keeps_its_reflections" {
+  command = plan
+
+  variables {
+    strategies = {
+      episodes = {
+        type                  = "EPISODIC"
+        namespaces            = ["/episodes/{actorId}/{sessionId}"]
+        reflection_namespaces = ["/episodes/{actorId}"]
+      }
+    }
+  }
+
+  assert {
+    condition     = one(aws_bedrockagentcore_memory_strategy.this["episodes"].reflection_configuration[0].namespace_templates) == "/episodes/{actorId}"
+    error_message = "The reflections must go to the namespace given."
+  }
+
+  assert {
+    condition     = one(aws_bedrockagentcore_memory_strategy.this["episodes"].namespace_templates) == "/episodes/{actorId}/{sessionId}"
+    error_message = "The episodes must go to the namespace given."
+  }
+}
+
+run "strategy_with_two_namespaces_is_refused" {
+  command = plan
+
+  variables {
+    strategies = {
+      facts = {
+        type       = "SEMANTIC"
+        namespaces = ["a", "b"]
+      }
+    }
+  }
+
+  expect_failures = [var.strategies]
+}

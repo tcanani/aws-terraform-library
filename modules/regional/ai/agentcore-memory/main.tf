@@ -54,9 +54,14 @@ resource "aws_iam_role_policy" "this" {
         Sid    = "BedrockInvokeModel"
         Effect = "Allow"
         Action = [
-          "bedrock:InvokeModel"
+          "bedrock:InvokeModel",
+          "bedrock:InvokeModelWithResponseStream"
         ]
-        Resource = "arn:aws:bedrock:${data.aws_region.current.region}::foundation-model/*"
+        # An inference profile runs the model in more than one region
+        Resource = [
+          "arn:aws:bedrock:*::foundation-model/*",
+          "arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/*"
+        ]
       }
     ]
   })
@@ -93,7 +98,16 @@ resource "aws_bedrockagentcore_memory_strategy" "this" {
   memory_id   = aws_bedrockagentcore_memory.this.id
   type        = each.value.type
   description = lookup(each.value, "description", null)
-  namespaces  = lookup(each.value, "namespaces", null)
+
+  namespace_templates = each.value.namespaces
+
+  # Where the insights drawn from several episodes go (only for EPISODIC)
+  dynamic "reflection_configuration" {
+    for_each = each.value.type == "EPISODIC" && lookup(each.value, "reflection_namespaces", null) != null ? [each.value.reflection_namespaces] : []
+    content {
+      namespace_templates = reflection_configuration.value
+    }
+  }
 
   # Custom configuration (only for CUSTOM type)
   dynamic "configuration" {
@@ -114,6 +128,15 @@ resource "aws_bedrockagentcore_memory_strategy" "this" {
         content {
           model_id         = consolidation.value.model_id
           append_to_prompt = consolidation.value.append_to_prompt
+        }
+      }
+
+      dynamic "reflection" {
+        for_each = lookup(configuration.value, "reflection", null) != null ? [configuration.value.reflection] : []
+        content {
+          model_id            = reflection.value.model_id
+          append_to_prompt    = reflection.value.append_to_prompt
+          namespace_templates = reflection.value.namespaces
         }
       }
     }

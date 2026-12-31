@@ -12,7 +12,7 @@ Creates an Aurora PostgreSQL or MySQL cluster with support for Serverless v2 and
 - Enhanced Monitoring
 - Encryption at rest
 - IAM authentication
-- Automatic password generation
+- Master password managed by RDS in Secrets Manager, out of the Terraform state
 - Custom parameter groups
 
 ## Usage
@@ -196,7 +196,9 @@ aws rds generate-db-auth-token \
 | instance_count | Number of instances for provisioned mode (overrides tier default) | `number` | `null` | no |
 | instance_parameters | List of instance parameter overrides | <pre>list(object({<br/>    name         = string<br/>    value        = string<br/>    apply_method = optional(string, "immediate")<br/>  }))</pre> | `[]` | no |
 | kms_key_id | KMS key ID for encryption (uses AWS managed key if not provided) | `string` | `null` | no |
-| master_password | Master password (generated if not provided) | `string` | `null` | no |
+| manage_master_user_password | Let RDS create, store and rotate the master password in Secrets Manager, out of the Terraform state. Ignored when master_password is set | `bool` | `true` | no |
+| master_password | Master password. It is kept in the Terraform state. When null, RDS manages it, or one is generated if manage_master_user_password is false | `string` | `null` | no |
+| master_user_secret_kms_key_id | KMS key for the secret RDS manages (default: the AWS key of Secrets Manager) | `string` | `null` | no |
 | master_username | Master username | `string` | `"dbadmin"` | no |
 | monitoring_interval | Enhanced monitoring interval in seconds (0, 1, 5, 10, 15, 30, 60) | `number` | `0` | no |
 | multi_az | Enable Multi-AZ deployment (overrides tier default) | `bool` | `null` | no |
@@ -228,7 +230,8 @@ aws rds generate-db-auth-token \
 | instance_arns | List of instance ARNs |
 | instance_endpoints | List of instance endpoints |
 | instance_ids | List of instance identifiers |
-| master_password | Master password |
+| master_password | Master password (null when RDS manages it) |
+| master_user_secret_arn | ARN of the secret with the username and password (null unless RDS manages the password) |
 | master_username | Master username |
 | name | Cluster identifier (alias for id) |
 | port | Database port |

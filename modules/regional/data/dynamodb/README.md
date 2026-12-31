@@ -45,16 +45,11 @@ module "dynamodb" {
 
   global_secondary_indexes = [
     {
-      name     = "gsi-status"
-      hash_key = "status"
-      range_key = "created_at"
+      name           = "gsi-status"
+      hash_key       = "status"
+      range_key      = "created_at"
       range_key_type = "N"
     }
-  ]
-
-  additional_attributes = [
-    { name = "status", type = "S" },
-    { name = "created_at", type = "N" }
   ]
 }
 ```
@@ -112,7 +107,7 @@ module "dynamodb" {
 | Name | Version |
 |------|---------|
 | terraform | >= 1.14.0 |
-| aws | >= 6.0, < 7.0 |
+| aws | >= 6.44, < 7.0 |
 
 ## Inputs
 
@@ -121,7 +116,6 @@ module "dynamodb" {
 | environment | Environment name (dev/staging/production) | `string` | n/a | yes |
 | hash_key | Partition key attribute name | `string` | n/a | yes |
 | name | Name prefix for all resources | `string` | n/a | yes |
-| additional_attributes | Additional attribute definitions (for GSI/LSI keys not in hash/range) | <pre>list(object({<br/>    name = string<br/>    type = string<br/>  }))</pre> | `[]` | no |
 | autoscaling_max_read | Maximum read capacity for auto scaling (overrides tier default) | `number` | `null` | no |
 | autoscaling_max_write | Maximum write capacity for auto scaling (overrides tier default) | `number` | `null` | no |
 | autoscaling_min_read | Minimum read capacity for auto scaling (overrides tier default) | `number` | `null` | no |

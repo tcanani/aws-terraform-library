@@ -75,6 +75,9 @@ locals {
   # ---------------------------------------------------------------------------
   # Resolved Configuration
   # ---------------------------------------------------------------------------
+  manage_password = var.manage_master_user_password && nonsensitive(var.master_password == null)
+  master_password = local.manage_password ? null : coalesce(var.master_password, one(random_password.master[*].result))
+
   engine_mode             = coalesce(var.engine_mode, local.tier_config.engine_mode)
   is_serverless           = local.engine_mode == "serverless"
   serverless_min_capacity = coalesce(var.serverless_min_capacity, local.tier_config.serverless_min_capacity)

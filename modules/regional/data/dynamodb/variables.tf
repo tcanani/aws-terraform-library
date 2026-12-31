@@ -215,15 +215,6 @@ variable "replicas" {
 # Additional Attributes
 # -----------------------------------------------------------------------------
 
-variable "additional_attributes" {
-  description = "Additional attribute definitions (for GSI/LSI keys not in hash/range)"
-  type = list(object({
-    name = string
-    type = string
-  }))
-  default = []
-}
-
 # -----------------------------------------------------------------------------
 # TTL
 # -----------------------------------------------------------------------------

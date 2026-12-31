@@ -50,10 +50,21 @@ variable "tier" {
 # Redis Configuration
 # -----------------------------------------------------------------------------
 
-variable "engine_version" {
-  description = "Redis engine version"
+variable "engine" {
+  description = "Cache engine: redis or valkey. Valkey speaks the same protocol and costs less per node"
   type        = string
-  default     = "7.1"
+  default     = "redis"
+
+  validation {
+    condition     = contains(["redis", "valkey"], var.engine)
+    error_message = "engine must be redis or valkey"
+  }
+}
+
+variable "engine_version" {
+  description = "Engine version (default: 7.1 for Redis, 8.2 for Valkey)"
+  type        = string
+  default     = null
 }
 
 variable "port" {
@@ -75,9 +86,9 @@ variable "num_cache_nodes" {
 }
 
 variable "parameter_group_family" {
-  description = "Parameter group family"
+  description = "Parameter group family (default: the one of the engine version, such as redis7 or valkey8)"
   type        = string
-  default     = "redis7"
+  default     = null
 }
 
 # -----------------------------------------------------------------------------

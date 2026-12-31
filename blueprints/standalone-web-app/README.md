@@ -133,7 +133,7 @@ module "app" {
 | create_database | Create RDS Aurora database | `bool` | `true` | no |
 | create_observability | Create CloudWatch logs, alarms, and dashboard | `bool` | `true` | no |
 | database_engine | Database engine: aurora-postgresql or aurora-mysql | `string` | `"aurora-postgresql"` | no |
-| database_master_password | Database master password (generated if not provided) | `string` | `null` | no |
+| database_master_password | Database master password. It is kept in the Terraform state. When null, RDS manages it in Secrets Manager | `string` | `null` | no |
 | database_master_username | Database master username | `string` | `"dbadmin"` | no |
 | database_name | Database name | `string` | `"app"` | no |
 | desired_capacity | Desired ASG capacity (overrides tier default) | `number` | `null` | no |
@@ -169,10 +169,11 @@ module "app" {
 | config | Resolved configuration summary for this blueprint |
 | data_subnet_ids | Data subnet IDs |
 | database_endpoint | Database writer endpoint |
+| database_master_user_secret_arn | ARN of the secret with the master username and password (null when database_master_password is set) |
 | database_name | Database name |
 | database_port | Database port |
 | database_reader_endpoint | Database reader endpoint |
-| database_secret_arn | Database credentials secret ARN |
+| database_secret_arn | ARN of the secret with the connection details. The password is in database_master_user_secret_arn, unless you set one |
 | ec2_instance_id | EC2 instance ID (null when using ASG) |
 | ec2_public_ip | EC2 public IP / EIP (null when using ASG) |
 | http_url | HTTP URL |

@@ -80,18 +80,24 @@ variable "execution_role_arn" {
 variable "strategies" {
   description = "Map of memory strategies. When empty, tier defaults are used. Max 6 strategies per memory."
   type = map(object({
-    type        = string # SEMANTIC, SUMMARIZATION, USER_PREFERENCE, CUSTOM
-    description = optional(string)
-    namespaces  = optional(list(string))
+    type                  = string # SEMANTIC, SUMMARIZATION, USER_PREFERENCE, EPISODIC, CUSTOM
+    description           = optional(string)
+    namespaces            = list(string)           # exactly one, such as "/facts/{actorId}"
+    reflection_namespaces = optional(list(string)) # only for EPISODIC
     configuration = optional(object({
-      type = string # SEMANTIC_OVERRIDE, SUMMARY_OVERRIDE, USER_PREFERENCE_OVERRIDE
+      type = string # SEMANTIC_OVERRIDE, SUMMARY_OVERRIDE, USER_PREFERENCE_OVERRIDE, EPISODIC_OVERRIDE
       extraction = optional(object({
         model_id         = string
-        append_to_prompt = optional(string)
+        append_to_prompt = string
       }))
       consolidation = optional(object({
         model_id         = string
-        append_to_prompt = optional(string)
+        append_to_prompt = string
+      }))
+      reflection = optional(object({
+        model_id         = string
+        append_to_prompt = string
+        namespaces       = list(string)
       }))
     }))
   }))
@@ -100,6 +106,11 @@ variable "strategies" {
   validation {
     condition     = length(var.strategies) <= 6
     error_message = "Maximum 6 strategies per memory"
+  }
+
+  validation {
+    condition     = alltrue([for strategy in values(var.strategies) : length(strategy.namespaces) == 1])
+    error_message = "Each strategy takes exactly one namespace"
   }
 }
 

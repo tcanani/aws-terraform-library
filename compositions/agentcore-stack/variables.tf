@@ -108,18 +108,24 @@ variable "create_memory" {
 variable "memory_strategies" {
   description = "Custom memory strategies (empty = tier defaults)"
   type = map(object({
-    type        = string
-    description = optional(string)
-    namespaces  = optional(list(string))
+    type                  = string
+    description           = optional(string)
+    namespaces            = list(string)
+    reflection_namespaces = optional(list(string))
     configuration = optional(object({
       type = string
       extraction = optional(object({
         model_id         = string
-        append_to_prompt = optional(string)
+        append_to_prompt = string
       }))
       consolidation = optional(object({
         model_id         = string
-        append_to_prompt = optional(string)
+        append_to_prompt = string
+      }))
+      reflection = optional(object({
+        model_id         = string
+        append_to_prompt = string
+        namespaces       = list(string)
       }))
     }))
   }))

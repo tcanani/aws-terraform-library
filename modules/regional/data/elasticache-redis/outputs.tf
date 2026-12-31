@@ -64,11 +64,11 @@ output "endpoint" {
 }
 
 output "connection_url" {
-  description = "Redis connection URL (without auth token)"
+  description = "Connection URL (without auth token), rediss:// when transit encryption is on"
   value = local.cluster_mode_enabled ? (
-    "redis://${aws_elasticache_replication_group.this.configuration_endpoint_address}:${var.port}"
+    "${local.url_scheme}://${aws_elasticache_replication_group.this.configuration_endpoint_address}:${var.port}"
     ) : (
-    "redis://${aws_elasticache_replication_group.this.primary_endpoint_address}:${var.port}"
+    "${local.url_scheme}://${aws_elasticache_replication_group.this.primary_endpoint_address}:${var.port}"
   )
 }
 
