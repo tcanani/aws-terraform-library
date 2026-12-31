@@ -21,9 +21,7 @@ module "primary_cache" {
 module "global_cache" {
   source = "path/to/modules/cross-region/elasticache-global-datastore"
 
-  providers = {
-    aws = aws.secondary
-  }
+  destination_region = "us-west-2"
 
   name        = "myapp"
   environment = "production"
@@ -40,4 +38,4 @@ module "global_cache" {
 ## Notes
 
 - Primary replication group must have cluster mode enabled or be a single-shard setup
-- Caller must configure provider aliases for the secondary region
+- Use the provider of the source region. `destination_region` places the destination resources, so no provider alias is needed

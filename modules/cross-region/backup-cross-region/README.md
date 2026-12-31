@@ -19,9 +19,7 @@ Creates a cross-region backup copy configuration with an optional destination va
 module "backup_cross_region" {
   source = "../../modules/cross-region/backup-cross-region"
 
-  providers = {
-    aws = aws.destination_region
-  }
+  destination_region = "us-west-2"
 
   name        = "myapp"
   environment = "production"
@@ -50,9 +48,7 @@ module "backup_cross_region" {
 module "backup_cross_region" {
   source = "../../modules/cross-region/backup-cross-region"
 
-  providers = {
-    aws = aws.us_west_2
-  }
+  destination_region = "us-west-2"
 
   name        = "myapp"
   environment = "production"
@@ -108,6 +104,8 @@ module "backup_cross_region" {
 }
 ```
 
+Use the provider of the source region. `destination_region` places the destination vault, so no provider alias is needed.
+
 ## Tier Defaults
 
 | Setting | Starter | Standard | Enterprise |
@@ -135,6 +133,7 @@ module "backup_cross_region" {
 | destination_vault_arn | Existing destination vault ARN | `string` | `null` | no |
 | destination_vault_name | Destination vault name | `string` | auto | no |
 | destination_kms_key_arn | KMS key for destination vault | `string` | `null` | no |
+| destination_region | Region of the destination vault | `string` | `null` (provider region) | no |
 | schedule | Backup schedule expression | `string` | `"cron(0 5 * * ? *)"` | no |
 | source_delete_after_days | Source backup retention | `number` | `90` | no |
 | destination_delete_after_days | Destination copy retention | `number` | tier default | no |

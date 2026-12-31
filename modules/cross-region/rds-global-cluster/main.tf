@@ -30,7 +30,8 @@ resource "aws_rds_global_cluster" "this" {
 # -----------------------------------------------------------------------------
 
 resource "aws_rds_cluster" "secondary" {
-  count = var.create_secondary_cluster ? 1 : 0
+  count  = var.create_secondary_cluster ? 1 : 0
+  region = var.destination_region
 
   cluster_identifier        = local.secondary_cluster_id
   global_cluster_identifier = aws_rds_global_cluster.this.id
@@ -63,7 +64,8 @@ resource "aws_rds_cluster" "secondary" {
 # -----------------------------------------------------------------------------
 
 resource "aws_rds_cluster_instance" "secondary" {
-  count = var.create_secondary_cluster ? var.secondary_instance_count : 0
+  count  = var.create_secondary_cluster ? var.secondary_instance_count : 0
+  region = var.destination_region
 
   identifier         = "${local.secondary_cluster_id}-${count.index}"
   cluster_identifier = aws_rds_cluster.secondary[0].id
@@ -75,4 +77,15 @@ resource "aws_rds_cluster_instance" "secondary" {
     Name = "${local.secondary_cluster_id}-${count.index}"
     Role = "secondary"
   })
+}
+
+# Without this, a copy that should survive the loss of a region would silently
+# stay in the same region as the source.
+data "aws_region" "current" {}
+
+check "destination_is_another_region" {
+  assert {
+    condition     = !var.create_secondary_cluster || coalesce(var.destination_region, data.aws_region.current.region) != data.aws_region.current.region
+    error_message = "The destination is in the same region as the source. Set destination_region."
+  }
 }

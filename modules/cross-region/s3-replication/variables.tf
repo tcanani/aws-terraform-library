@@ -50,6 +50,12 @@ variable "tier" {
 # Destination Bucket
 # -----------------------------------------------------------------------------
 
+variable "destination_region" {
+  description = "Region of the resources on the destination side. When null, they are created in the region of the provider, which is the same region as the source"
+  type        = string
+  default     = null
+}
+
 variable "create_destination_bucket" {
   description = "Create a destination bucket (false to use existing)"
   type        = bool

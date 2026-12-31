@@ -25,7 +25,8 @@ resource "aws_elasticache_global_replication_group" "this" {
 # -----------------------------------------------------------------------------
 
 resource "aws_elasticache_replication_group" "secondary" {
-  count = var.create_secondary ? 1 : 0
+  count  = var.create_secondary ? 1 : 0
+  region = var.destination_region
 
   replication_group_id        = local.secondary_replication_id
   description                 = "Secondary replication group for ${var.name}-${var.environment}"
@@ -43,4 +44,15 @@ resource "aws_elasticache_replication_group" "secondary" {
     Name = local.secondary_replication_id
     Role = "secondary"
   })
+}
+
+# Without this, a copy that should survive the loss of a region would silently
+# stay in the same region as the source.
+data "aws_region" "current" {}
+
+check "destination_is_another_region" {
+  assert {
+    condition     = !var.create_secondary || coalesce(var.destination_region, data.aws_region.current.region) != data.aws_region.current.region
+    error_message = "The destination is in the same region as the source. Set destination_region."
+  }
 }

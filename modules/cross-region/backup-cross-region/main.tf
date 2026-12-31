@@ -7,7 +7,8 @@
 # -----------------------------------------------------------------------------
 
 resource "aws_backup_vault" "destination" {
-  count = var.create_destination_vault ? 1 : 0
+  count  = var.create_destination_vault ? 1 : 0
+  region = var.destination_region
 
   name        = local.destination_vault_name
   kms_key_arn = var.destination_kms_key_arn
@@ -110,5 +111,16 @@ resource "aws_backup_selection" "this" {
       key   = selection_tag.value.key
       value = selection_tag.value.value
     }
+  }
+}
+
+# Without this, a copy that should survive the loss of a region would silently
+# stay in the same region as the source.
+data "aws_region" "current" {}
+
+check "destination_is_another_region" {
+  assert {
+    condition     = !var.create_destination_vault || coalesce(var.destination_region, data.aws_region.current.region) != data.aws_region.current.region
+    error_message = "The destination is in the same region as the source. Set destination_region."
   }
 }

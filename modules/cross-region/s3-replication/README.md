@@ -17,9 +17,7 @@ Configures S3 Cross-Region Replication (CRR) with automatic destination bucket c
 module "s3_replication" {
   source = "path/to/modules/cross-region/s3-replication"
 
-  providers = {
-    aws = aws.secondary
-  }
+  destination_region = "us-west-2"
 
   name        = "myapp"
   environment = "production"
@@ -37,4 +35,4 @@ module "s3_replication" {
 
 - Source bucket must have versioning enabled
 - Both source and destination buckets must have versioning enabled
-- Caller must configure provider aliases for cross-region resources
+- Use the provider of the source region. `destination_region` places the destination resources, so no provider alias is needed
