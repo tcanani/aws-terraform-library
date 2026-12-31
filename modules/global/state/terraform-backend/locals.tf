@@ -64,7 +64,7 @@ locals {
   # Naming
   # ---------------------------------------------------------------------------
   account_id    = data.aws_caller_identity.current.account_id
-  region        = data.aws_region.current.id
+  region        = data.aws_region.current.region
   name_prefix   = "${var.name}-${var.environment}"
   bucket_name   = coalesce(var.bucket_name, "${local.name_prefix}-terraform-state-${local.account_id}")
   dynamodb_name = coalesce(var.dynamodb_table_name, "${local.name_prefix}-terraform-locks")

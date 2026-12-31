@@ -9,7 +9,7 @@ locals {
   # Naming
   # ---------------------------------------------------------------------------
   dashboard_name = "${var.name}-${var.environment}"
-  region         = data.aws_region.current.id
+  region         = data.aws_region.current.region
 
   # ---------------------------------------------------------------------------
   # Widget Row Positioning

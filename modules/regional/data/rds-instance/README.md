@@ -49,7 +49,7 @@ module "rds" {
 
   database_name          = "myapp"
   engine                 = "postgres"
-  engine_version         = "16.4"
+  engine_version         = "16"
   max_allocated_storage  = 200
 
   parameter_group_family = "postgres16"
@@ -136,7 +136,7 @@ module "rds_mysql" {
 | security_group_ids | Security group IDs | `list(string)` | n/a | yes |
 | tier | Preset tier | `string` | `null` | no |
 | engine | Database engine | `string` | `"postgres"` | no |
-| engine_version | Engine version | `string` | `"16.4"` | no |
+| engine_version | Engine version | `string` | `"16"` | no |
 | instance_class | Instance class | `string` | tier default | no |
 | allocated_storage | Storage in GB | `number` | tier default | no |
 | max_allocated_storage | Max storage for autoscaling | `number` | `null` | no |
@@ -150,7 +150,7 @@ module "rds_mysql" {
 | skip_final_snapshot | Skip final snapshot | `bool` | `false` | no |
 | final_snapshot_identifier | Final snapshot name | `string` | auto | no |
 | database_name | Default database name | `string` | `null` | no |
-| master_username | Master username | `string` | `"admin"` | no |
+| master_username | Master username | `string` | `"dbadmin"` | no |
 | manage_master_user_password | Manage password via Secrets Manager | `bool` | `true` | no |
 | storage_encrypted | Enable encryption | `bool` | `true` | no |
 | kms_key_id | KMS key ARN | `string` | `null` | no |

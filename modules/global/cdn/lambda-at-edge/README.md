@@ -33,7 +33,7 @@ module "security_headers" {
   environment = "production"
   tier        = "starter"
 
-  runtime    = "nodejs20.x"
+  runtime    = "nodejs24.x"
   handler    = "index.handler"
   filename   = "security-headers.zip"
   event_type = "viewer-response"
@@ -50,7 +50,7 @@ module "url_rewrite" {
   environment = "production"
   tier        = "standard"
 
-  runtime    = "python3.12"
+  runtime    = "python3.13"
   handler    = "index.handler"
   filename   = "url-rewrite.zip"
   event_type = "origin-request"
@@ -67,7 +67,7 @@ module "edge_function" {
   environment = "production"
   tier        = "standard"
 
-  runtime    = "nodejs20.x"
+  runtime    = "nodejs24.x"
   handler    = "index.handler"
   filename   = "auth.zip"
   event_type = "viewer-request"

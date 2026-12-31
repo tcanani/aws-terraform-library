@@ -88,7 +88,7 @@ module "agent_stack" {
   cognito_allowed_oauth_scopes = ["openid", "email", "profile"]
 
   # Lambda
-  runtime      = "python3.12"
+  runtime      = "python3.13"
   handler      = "index.handler"
   filename     = "lambda.zip"
   package_type = "Zip"

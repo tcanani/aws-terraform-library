@@ -21,7 +21,7 @@ module "serverless" {
   environment = "dev"
   tier        = "starter"
 
-  runtime  = "nodejs20.x"
+  runtime  = "nodejs24.x"
   handler  = "index.handler"
   filename = "function.zip"
 
@@ -48,7 +48,7 @@ module "serverless" {
   environment = "production"
   tier        = "standard"
 
-  runtime  = "python3.12"
+  runtime  = "python3.13"
   handler  = "app.handler"
   filename = "lambda.zip"
 

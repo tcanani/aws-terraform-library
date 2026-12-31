@@ -64,7 +64,7 @@ resource "aws_iam_role_policy" "this" {
           Action = [
             "secretsmanager:GetSecretValue"
           ]
-          Resource = "arn:aws:secretsmanager:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:secret:*"
+          Resource = "arn:aws:secretsmanager:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:secret:*"
         }
       ]
     )

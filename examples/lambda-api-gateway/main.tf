@@ -58,7 +58,7 @@ variable "lambda_filename" {
 variable "lambda_runtime" {
   description = "Lambda runtime"
   type        = string
-  default     = "python3.12"
+  default     = "python3.13"
 }
 
 variable "lambda_handler" {

@@ -76,6 +76,8 @@ module "kubernetes" {
   environment = var.environment
   tier        = "enterprise"
 
+  kubernetes_version = "1.36"
+
   vpc_id     = module.network.vpc_id
   subnet_ids = module.network.private_subnet_ids
 

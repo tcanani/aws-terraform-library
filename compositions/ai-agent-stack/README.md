@@ -24,7 +24,7 @@ module "ai_agent" {
   tier        = "standard"
 
   # Lambda
-  runtime      = "python3.12"
+  runtime      = "python3.13"
   handler      = "index.handler"
   filename     = "lambda.zip"
   package_type = "Zip"

@@ -127,7 +127,7 @@ locals {
         logDriver = "awslogs"
         options = {
           "awslogs-group"         = local.log_group_name
-          "awslogs-region"        = data.aws_region.current.id
+          "awslogs-region"        = data.aws_region.current.region
           "awslogs-stream-prefix" = "ecs"
         }
       }
