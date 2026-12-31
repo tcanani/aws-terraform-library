@@ -33,7 +33,7 @@ resource "aws_opensearchserverless_security_policy" "network" {
   type = "network"
 
   policy = jsonencode([
-    {
+    { for key, value in {
       Rules = [
         {
           ResourceType = "collection"
@@ -44,10 +44,17 @@ resource "aws_opensearchserverless_security_policy" "network" {
           Resource     = ["collection/${local.collection_name}"]
         }
       ]
-      AllowFromPublic    = local.network_policy_type == "public" ? true : false
+      AllowFromPublic    = local.network_policy_type == "public"
       SourceVPCEndpoints = local.network_policy_type == "vpc" ? [var.vpc_endpoint_id] : null
-    }
+    } : key => value if value != null }
   ])
+
+  lifecycle {
+    precondition {
+      condition     = local.network_policy_type != "vpc" || var.vpc_endpoint_id != null
+      error_message = "Private access needs vpc_endpoint_id. It is the default of the standard and enterprise tiers; use network_policy_type = \"public\" to open the collection."
+    }
+  }
 }
 
 # -----------------------------------------------------------------------------

@@ -119,6 +119,7 @@ module "cloudfront" {
 | runtime | Lambda runtime | `string` | n/a | yes |
 | handler | Function entrypoint | `string` | n/a | yes |
 | filename | Local .zip file path | `string` | `null` | no |
+| source_code_hash | Base64 SHA-256 of the package | `string` | calculated from `filename` | no |
 | s3_bucket | S3 bucket for package | `string` | `null` | no |
 | s3_key | S3 key for package | `string` | `null` | no |
 | s3_object_version | S3 object version | `string` | `null` | no |

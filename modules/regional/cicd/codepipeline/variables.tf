@@ -58,6 +58,18 @@ variable "artifact_bucket_name" {
   default     = null
 }
 
+variable "source_bucket_arns" {
+  description = "ARNs of other S3 buckets that the pipeline reads, for S3 source actions"
+  type        = list(string)
+  default     = []
+}
+
+variable "passable_role_arns" {
+  description = "ARNs of the ECS task and execution roles that the pipeline may pass when it deploys. When null, any role of the account, only to ECS tasks"
+  type        = list(string)
+  default     = null
+}
+
 variable "pipeline_type" {
   description = "Pipeline type V1 or V2 (overrides tier default)"
   type        = string

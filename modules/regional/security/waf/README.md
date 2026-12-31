@@ -166,11 +166,11 @@ module "waf" {
 
 | Setting | Starter | Standard | Enterprise |
 |---------|---------|----------|------------|
-| Common Rules | No | Yes | Yes |
-| Known Bad Inputs | No | Yes | Yes |
+| Common Rules | Yes | Yes | Yes |
+| Known Bad Inputs | Yes | Yes | Yes |
 | SQL Injection | No | Yes | Yes |
 | Bot Control | No | No | Yes |
-| Rate Limiting | No | Yes | Yes |
+| Rate Limiting | Yes | Yes | Yes |
 | Rate Limit | 2000/5min | 2000/5min | 1000/5min |
 | Logging | No | Yes | Yes |
 

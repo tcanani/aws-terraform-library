@@ -98,6 +98,9 @@ resource "aws_lambda_function" "this" {
   filename     = var.filename
   image_uri    = var.image_uri
 
+  # Without the hash, a new package under the same file name is never deployed
+  source_code_hash = var.source_code_hash != null ? var.source_code_hash : try(filebase64sha256(var.filename), null)
+
   s3_bucket         = var.s3_bucket
   s3_key            = var.s3_key
   s3_object_version = var.s3_object_version

@@ -86,6 +86,12 @@ variable "build_image" {
   default     = "aws/codebuild/amazonlinux-x86_64-standard:6.0"
 }
 
+variable "build_bucket_arns" {
+  description = "ARNs of other S3 buckets that the builds may read and write. The artifact bucket of the pipeline is always included"
+  type        = list(string)
+  default     = []
+}
+
 variable "environment_variables" {
   description = "Build environment variables"
   type = list(object({

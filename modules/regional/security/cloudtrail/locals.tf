@@ -63,6 +63,7 @@ locals {
   # Derived values
   # ---------------------------------------------------------------------------
   trail_name     = "${var.name}-${var.environment}-trail"
+  trail_arn      = "arn:aws:cloudtrail:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:trail/${local.trail_name}"
   bucket_name    = var.s3_bucket_name != null ? var.s3_bucket_name : "${var.name}-${var.environment}-cloudtrail-logs"
   log_group_name = var.cloudwatch_log_group_name != null ? var.cloudwatch_log_group_name : "/aws/cloudtrail/${var.name}-${var.environment}"
 

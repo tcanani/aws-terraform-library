@@ -42,13 +42,27 @@ resource "aws_iam_role_policy" "codepipeline" {
         {
           Effect = "Allow"
           Action = [
+            "s3:GetBucketAcl",
+            "s3:GetBucketLocation",
+            "s3:GetBucketVersioning"
+          ]
+          Resource = concat([local.artifact_bucket_arn], var.source_bucket_arns)
+        },
+        {
+          Effect = "Allow"
+          Action = [
             "s3:GetObject",
-            "s3:GetObjectVersion",
-            "s3:GetBucketVersioning",
+            "s3:GetObjectVersion"
+          ]
+          Resource = [for arn in concat([local.artifact_bucket_arn], var.source_bucket_arns) : "${arn}/*"]
+        },
+        {
+          Effect = "Allow"
+          Action = [
             "s3:PutObject",
             "s3:PutObjectAcl"
           ]
-          Resource = ["*"]
+          Resource = ["${local.artifact_bucket_arn}/*"]
         },
         {
           Effect = "Allow"
@@ -103,9 +117,9 @@ resource "aws_iam_role_policy" "codepipeline" {
           Action = [
             "iam:PassRole"
           ]
-          Resource = ["*"]
+          Resource = var.passable_role_arns != null ? var.passable_role_arns : ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/*"]
           Condition = {
-            StringEqualsIfExists = {
+            StringEquals = {
               "iam:PassedToService" = [
                 "ecs-tasks.amazonaws.com"
               ]

@@ -118,6 +118,7 @@ module "codebuild" {
 | s3_logs_bucket | S3 log bucket | `string` | `null` | no |
 | artifact_type | Artifact type | `string` | `"CODEPIPELINE"` | no |
 | artifact_location | S3 artifact bucket | `string` | `null` | no |
+| bucket_arns | S3 buckets the builds may read and write; with CodePipeline, its artifact bucket | `list(string)` | `[]` | no |
 | tags | Additional tags | `map(string)` | `{}` | no |
 
 ## Outputs

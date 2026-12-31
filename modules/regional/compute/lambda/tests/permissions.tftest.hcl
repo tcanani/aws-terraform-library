@@ -68,3 +68,16 @@ run "statements_with_an_external_role_are_rejected" {
 
   expect_failures = [var.policy_statements]
 }
+
+run "new_code_triggers_a_deploy" {
+  command = plan
+
+  variables {
+    filename = "versions.tf" # any existing file
+  }
+
+  assert {
+    condition     = aws_lambda_function.this.source_code_hash == filebase64sha256("versions.tf")
+    error_message = "Without the hash, new code under the same file name is never deployed."
+  }
+}

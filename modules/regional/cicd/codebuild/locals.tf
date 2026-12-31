@@ -76,4 +76,10 @@ locals {
   }
 
   tags = merge(local.default_tags, var.tags)
+
+  # Buckets that the builds may read and write
+  bucket_arns = concat(
+    var.bucket_arns,
+    var.artifact_type == "S3" && var.artifact_location != null ? ["arn:aws:s3:::${split("/", var.artifact_location)[0]}"] : []
+  )
 }
