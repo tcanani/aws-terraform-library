@@ -53,7 +53,7 @@ After deploying each account, pass outputs to the next:
 - **Individual modules** (not compositions) for full customization
 - **`for_each` for databases** — 3 Aurora clusters from a local map; add more by editing locals
 - **`for_each` for SQS** — standard + FIFO queues; scale by adding to list
-- **`for_each` for secrets** — auto-create Secrets Manager per database
+- **Database passwords** — RDS creates them in Secrets Manager, one secret per cluster
 - **Cross-account Transit Gateway** via RAM sharing
 - **Cross-account Backup** via vault copy action
 - **Enterprise tier** throughout (`tier = "enterprise"`)

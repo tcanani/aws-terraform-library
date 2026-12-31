@@ -3,11 +3,11 @@
 # =============================================================================
 
 # -----------------------------------------------------------------------------
-# Random Password (if not provided)
+# Random Password (if RDS does not manage it and none was given)
 # -----------------------------------------------------------------------------
 
 resource "random_password" "master" {
-  count = var.master_password == null ? 1 : 0
+  count = !local.manage_password && var.master_password == null ? 1 : 0
 
   length           = 32
   special          = true
@@ -142,8 +142,12 @@ resource "aws_rds_cluster" "this" {
 
   database_name   = local.database_name
   master_username = var.master_username
-  master_password = var.master_password != null ? var.master_password : random_password.master[0].result
-  port            = local.port
+  master_password = local.manage_password ? null : local.master_password
+
+  manage_master_user_password   = local.manage_password ? true : null
+  master_user_secret_kms_key_id = local.manage_password ? var.master_user_secret_kms_key_id : null
+
+  port = local.port
 
   db_subnet_group_name            = aws_db_subnet_group.this.name
   vpc_security_group_ids          = var.security_group_ids

@@ -261,20 +261,6 @@ module "kms_general" {
   tags = local.tags
 }
 
-# Secrets Manager — one per database (for_each pattern)
-module "db_secrets" {
-  source = "../../../modules/regional/secrets/secrets-manager"
-
-  for_each = local.databases
-
-  name        = "${var.name}-${each.key}"
-  environment = var.environment
-  tier        = local.tier
-  kms_key_id  = module.kms_rds.id
-
-  tags = local.tags
-}
-
 # =============================================================================
 # 3. COMPUTE — EKS Kubernetes
 # =============================================================================
@@ -373,7 +359,7 @@ module "irsa_app" {
           Sid      = "DatabaseSecrets"
           Effect   = "Allow"
           Action   = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"]
-          Resource = values(module.db_secrets)[*].arn
+          Resource = values(module.rds_aurora)[*].master_user_secret_arn
         },
         {
           Sid      = "DatabaseSecretsKey"
@@ -410,6 +396,9 @@ module "rds_aurora" {
   database_name  = each.value.database_name
   instance_count = each.value.instance_count
   kms_key_id     = module.kms_rds.id
+
+  # RDS stores the master password in Secrets Manager with this key
+  master_user_secret_kms_key_id = module.kms_rds.arn
 
   deletion_protection          = true
   performance_insights_enabled = true

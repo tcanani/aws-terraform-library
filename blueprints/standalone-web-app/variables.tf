@@ -177,7 +177,7 @@ variable "database_master_username" {
 }
 
 variable "database_master_password" {
-  description = "Database master password (generated if not provided)"
+  description = "Database master password. It is kept in the Terraform state. When null, RDS manages it in Secrets Manager"
   type        = string
   default     = null
   sensitive   = true

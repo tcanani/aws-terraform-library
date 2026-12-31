@@ -37,7 +37,7 @@ resource "aws_elasticache_subnet_group" "this" {
 
 resource "aws_elasticache_parameter_group" "this" {
   name   = local.parameter_group
-  family = var.parameter_group_family
+  family = local.parameter_group_family
 
   dynamic "parameter" {
     for_each = var.parameters
@@ -71,11 +71,11 @@ resource "aws_elasticache_parameter_group" "this" {
 
 resource "aws_elasticache_replication_group" "this" {
   replication_group_id = local.replication_group
-  description          = "Redis cluster for ${var.name} (${var.environment})"
+  description          = "${title(var.engine)} cluster for ${var.name} (${var.environment})"
 
   # Engine
-  engine               = "redis"
-  engine_version       = var.engine_version
+  engine               = var.engine
+  engine_version       = local.engine_version
   port                 = var.port
   parameter_group_name = aws_elasticache_parameter_group.this.name
 

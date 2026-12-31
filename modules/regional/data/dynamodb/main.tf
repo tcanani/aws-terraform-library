@@ -53,23 +53,6 @@ resource "aws_dynamodb_table" "this" {
   stream_enabled   = var.stream_enabled
   stream_view_type = var.stream_enabled ? var.stream_view_type : null
 
-  # Global secondary indexes
-  dynamic "global_secondary_index" {
-    for_each = var.global_secondary_indexes
-    content {
-      name            = global_secondary_index.value.name
-      hash_key        = global_secondary_index.value.hash_key
-      range_key       = global_secondary_index.value.range_key
-      projection_type = global_secondary_index.value.projection_type
-
-      non_key_attributes = global_secondary_index.value.projection_type == "INCLUDE" ? global_secondary_index.value.non_key_attributes : null
-
-      # Provisioned capacity for GSIs
-      read_capacity  = local.billing_mode == "PROVISIONED" ? local.read_capacity : null
-      write_capacity = local.billing_mode == "PROVISIONED" ? local.write_capacity : null
-    }
-  }
-
   # Local secondary indexes
   dynamic "local_secondary_index" {
     for_each = var.local_secondary_indexes
@@ -99,6 +82,51 @@ resource "aws_dynamodb_table" "this" {
       read_capacity,
       write_capacity,
     ]
+  }
+}
+
+# -----------------------------------------------------------------------------
+# Global Secondary Indexes
+# -----------------------------------------------------------------------------
+# Separate from the table so that auto scaling can change the capacity of an
+# index without Terraform setting it back.
+
+resource "aws_dynamodb_global_secondary_index" "this" {
+  for_each = { for index in var.global_secondary_indexes : index.name => index }
+
+  table_name = aws_dynamodb_table.this.name
+  index_name = each.key
+
+  key_schema {
+    attribute_name = each.value.hash_key
+    attribute_type = each.value.hash_key_type
+    key_type       = "HASH"
+  }
+
+  dynamic "key_schema" {
+    for_each = each.value.range_key != null ? [1] : []
+    content {
+      attribute_name = each.value.range_key
+      attribute_type = each.value.range_key_type
+      key_type       = "RANGE"
+    }
+  }
+
+  projection {
+    projection_type    = each.value.projection_type
+    non_key_attributes = each.value.projection_type == "INCLUDE" ? each.value.non_key_attributes : null
+  }
+
+  dynamic "provisioned_throughput" {
+    for_each = local.billing_mode == "PROVISIONED" ? [1] : []
+    content {
+      read_capacity_units  = local.read_capacity
+      write_capacity_units = local.write_capacity
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [provisioned_throughput]
   }
 }
 
@@ -160,6 +188,39 @@ resource "aws_appautoscaling_policy" "write" {
   target_tracking_scaling_policy_configuration {
     predefined_metric_specification {
       predefined_metric_type = "DynamoDBWriteCapacityUtilization"
+    }
+
+    target_value = var.autoscaling_target_value
+  }
+}
+
+# -----------------------------------------------------------------------------
+# Auto Scaling - Global Secondary Indexes
+# -----------------------------------------------------------------------------
+# An index short of write capacity throttles the writes of the whole table.
+
+resource "aws_appautoscaling_target" "index" {
+  for_each = local.index_autoscaling
+
+  max_capacity       = each.value.max
+  min_capacity       = each.value.min
+  resource_id        = "table/${aws_dynamodb_table.this.name}/index/${aws_dynamodb_global_secondary_index.this[each.value.index].index_name}"
+  scalable_dimension = "dynamodb:index:${each.value.capacity}CapacityUnits"
+  service_namespace  = "dynamodb"
+}
+
+resource "aws_appautoscaling_policy" "index" {
+  for_each = local.index_autoscaling
+
+  name               = "${local.name_prefix}-${each.value.index}-${lower(each.value.capacity)}-autoscaling"
+  policy_type        = "TargetTrackingScaling"
+  resource_id        = aws_appautoscaling_target.index[each.key].resource_id
+  scalable_dimension = aws_appautoscaling_target.index[each.key].scalable_dimension
+  service_namespace  = aws_appautoscaling_target.index[each.key].service_namespace
+
+  target_tracking_scaling_policy_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "DynamoDB${each.value.capacity}CapacityUtilization"
     }
 
     target_value = var.autoscaling_target_value

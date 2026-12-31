@@ -65,6 +65,10 @@ locals {
   # ---------------------------------------------------------------------------
   # Resolved Configuration
   # ---------------------------------------------------------------------------
+  engine_version         = coalesce(var.engine_version, var.engine == "valkey" ? "8.2" : "7.1")
+  engine_major           = split(".", local.engine_version)[0]
+  parameter_group_family = coalesce(var.parameter_group_family, var.engine == "redis" && local.engine_major == "6" ? "redis6.x" : "${var.engine}${local.engine_major}")
+
   node_type                = coalesce(var.node_type, local.tier_config.node_type)
   num_cache_nodes          = coalesce(var.num_cache_nodes, local.tier_config.num_cache_nodes)
   cluster_mode_enabled     = coalesce(var.cluster_mode_enabled, local.tier_config.cluster_mode_enabled)
@@ -72,6 +76,9 @@ locals {
   replicas_per_node_group  = coalesce(var.replicas_per_node_group, local.tier_config.replicas_per_node_group)
   multi_az_enabled         = coalesce(var.multi_az_enabled, local.tier_config.multi_az_enabled)
   snapshot_retention_limit = coalesce(var.snapshot_retention_limit, local.tier_config.snapshot_retention_limit)
+
+  # TLS clients need the rediss scheme
+  url_scheme = var.transit_encryption_enabled ? "rediss" : "redis"
 
   # Automatic failover requires at least 2 nodes
   automatic_failover_enabled = coalesce(

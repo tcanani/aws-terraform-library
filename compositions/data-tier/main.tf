@@ -79,14 +79,15 @@ module "database_secret" {
   secret_suffix = "database-credentials"
   description   = "Database credentials for ${var.name}"
 
-  secret_string = jsonencode({
+  # RDS keeps the password in its own secret, and rotates it there
+  secret_string = jsonencode(merge({
     engine   = var.database_engine == "aurora-postgresql" ? "postgres" : "mysql"
     host     = module.database[0].endpoint
     port     = module.database[0].port
     dbname   = module.database[0].database_name
     username = module.database[0].master_username
-    password = module.database[0].master_password
-  })
+    }, var.database_master_password == null ? tomap({ password_secret_arn = module.database[0].master_user_secret_arn }) : tomap({ password = module.database[0].master_password })
+  ))
 
   kms_key_id = var.secrets_kms_key_id
 

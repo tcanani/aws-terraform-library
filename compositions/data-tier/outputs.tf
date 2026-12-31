@@ -42,8 +42,13 @@ output "database_master_username" {
   sensitive   = true
 }
 
+output "database_master_user_secret_arn" {
+  description = "ARN of the secret with the master username and password (null when database_master_password is set)"
+  value       = var.create_database ? module.database[0].master_user_secret_arn : null
+}
+
 output "database_master_password" {
-  description = "Database master password"
+  description = "Database master password (null when RDS manages it)"
   value       = var.create_database ? module.database[0].master_password : null
   sensitive   = true
 }
@@ -89,7 +94,7 @@ output "cache_auth_token" {
 # -----------------------------------------------------------------------------
 
 output "database_secret_arn" {
-  description = "Database credentials secret ARN"
+  description = "ARN of the secret with the connection details. The password is in database_master_user_secret_arn, unless you set one"
   value       = var.create_database && var.create_secrets ? module.database_secret[0].arn : null
 }
 

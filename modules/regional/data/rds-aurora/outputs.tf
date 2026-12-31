@@ -66,9 +66,14 @@ output "master_username" {
 }
 
 output "master_password" {
-  description = "Master password"
-  value       = var.master_password != null ? var.master_password : random_password.master[0].result
+  description = "Master password (null when RDS manages it)"
+  value       = local.master_password
   sensitive   = true
+}
+
+output "master_user_secret_arn" {
+  description = "ARN of the secret with the username and password (null unless RDS manages the password)"
+  value       = local.manage_password ? one(aws_rds_cluster.this.master_user_secret[*].secret_arn) : null
 }
 
 # -----------------------------------------------------------------------------

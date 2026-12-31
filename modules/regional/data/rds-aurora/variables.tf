@@ -141,8 +141,20 @@ variable "master_username" {
   default     = "dbadmin"
 }
 
+variable "manage_master_user_password" {
+  description = "Let RDS create, store and rotate the master password in Secrets Manager, out of the Terraform state. Ignored when master_password is set"
+  type        = bool
+  default     = true
+}
+
+variable "master_user_secret_kms_key_id" {
+  description = "KMS key for the secret RDS manages (default: the AWS key of Secrets Manager)"
+  type        = string
+  default     = null
+}
+
 variable "master_password" {
-  description = "Master password (generated if not provided)"
+  description = "Master password. It is kept in the Terraform state. When null, RDS manages it, or one is generated if manage_master_user_password is false"
   type        = string
   default     = null
   sensitive   = true

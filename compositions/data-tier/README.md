@@ -148,7 +148,7 @@ module "data" {
 | database_instance_class | Database instance class (overrides tier default) | `string` | `null` | no |
 | database_instance_count | Number of database instances (overrides tier default) | `number` | `null` | no |
 | database_kms_key_id | KMS key ID for database encryption | `string` | `null` | no |
-| database_master_password | Database master password (generated if not provided) | `string` | `null` | no |
+| database_master_password | Database master password. It is kept in the Terraform state. When null, RDS manages it in Secrets Manager | `string` | `null` | no |
 | database_master_username | Database master username | `string` | `"dbadmin"` | no |
 | database_name | Database name | `string` | `"app"` | no |
 | database_serverless | Use Aurora Serverless v2 (overrides tier default) | `bool` | `null` | no |
@@ -172,11 +172,12 @@ module "data" {
 | database_connection_string | Database connection string |
 | database_endpoint | Database writer endpoint |
 | database_id | Database cluster ID |
-| database_master_password | Database master password |
+| database_master_password | Database master password (null when RDS manages it) |
+| database_master_user_secret_arn | ARN of the secret with the master username and password (null when database_master_password is set) |
 | database_master_username | Database master username |
 | database_name | Database name |
 | database_port | Database port |
 | database_reader_endpoint | Database reader endpoint |
-| database_secret_arn | Database credentials secret ARN |
+| database_secret_arn | ARN of the secret with the connection details. The password is in database_master_user_secret_arn, unless you set one |
 | database_secret_name | Database credentials secret name |
 <!-- END_TF_DOCS -->

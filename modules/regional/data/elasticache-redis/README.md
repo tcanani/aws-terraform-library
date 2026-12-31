@@ -68,6 +68,24 @@ module "redis" {
 }
 ```
 
+### Valkey
+
+Valkey is the open source fork of Redis. AWS charges 20% less per node for it, and Redis clients work without changes.
+
+```hcl
+module "cache" {
+  source = "git::https://github.com/tcanani/aws-terraform-library.git//modules/regional/data/elasticache-redis?ref=main"
+
+  name        = "myapp"
+  environment = "production"
+  tier        = "standard"
+  engine      = "valkey"
+
+  subnet_ids         = module.vpc.data_subnet_ids
+  security_group_ids = [module.cache_sg.id]
+}
+```
+
 ### Custom Configuration
 
 ```hcl
@@ -135,7 +153,8 @@ module "redis" {
 | auth_token | Auth token for Redis AUTH (generated if transit encryption enabled and not provided) | `string` | `null` | no |
 | automatic_failover_enabled | Enable automatic failover (requires multi-node) | `bool` | `null` | no |
 | cluster_mode_enabled | Enable cluster mode (overrides tier default) | `bool` | `null` | no |
-| engine_version | Redis engine version | `string` | `"7.1"` | no |
+| engine | Cache engine: redis or valkey. Valkey speaks the same protocol and costs less per node | `string` | `"redis"` | no |
+| engine_version | Engine version (default: 7.1 for Redis, 8.2 for Valkey) | `string` | `null` | no |
 | final_snapshot_identifier | Final snapshot identifier on deletion | `string` | `null` | no |
 | kms_key_id | KMS key ID for encryption | `string` | `null` | no |
 | maintenance_window | Weekly maintenance window (e.g., mon:04:00-mon:05:00) | `string` | `"mon:04:00-mon:05:00"` | no |
@@ -143,7 +162,7 @@ module "redis" {
 | node_type | Node type (overrides tier default) | `string` | `null` | no |
 | num_cache_nodes | Number of cache nodes (for non-cluster mode, overrides tier default) | `number` | `null` | no |
 | num_node_groups | Number of node groups (shards) for cluster mode | `number` | `null` | no |
-| parameter_group_family | Parameter group family | `string` | `"redis7"` | no |
+| parameter_group_family | Parameter group family (default: the one of the engine version, such as redis7 or valkey8) | `string` | `null` | no |
 | parameters | List of Redis parameters | <pre>list(object({<br/>    name  = string<br/>    value = string<br/>  }))</pre> | `[]` | no |
 | port | Redis port | `number` | `6379` | no |
 | replicas_per_node_group | Number of replicas per node group for cluster mode | `number` | `null` | no |
@@ -162,7 +181,7 @@ module "redis" {
 | auth_token_enabled | Whether auth token is enabled |
 | config | Resolved configuration for this cluster |
 | configuration_endpoint_address | Configuration endpoint address (for cluster mode) |
-| connection_url | Redis connection URL (without auth token) |
+| connection_url | Connection URL (without auth token), rediss:// when transit encryption is on |
 | endpoint | Primary endpoint (address:port) |
 | id | Replication group ID |
 | name | Replication group ID (alias for id) |
