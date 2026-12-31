@@ -269,7 +269,7 @@ security-baseline (tier = "enterprise")
 rds-global-cluster
 elasticache-global-datastore
 s3-replication
-secrets-replication
+secrets-manager (replica_regions = [{ region = "eu-west-1" }])
 
 # CDN + WAF
 cloudfront-alb + waf (tier = "enterprise")

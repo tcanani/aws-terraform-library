@@ -133,7 +133,6 @@ Modules that set up replication between two or more regions. Used primarily by t
 - `rds-global-cluster` -- Aurora Global Database
 - `elasticache-global-datastore` -- ElastiCache Global Datastore
 - `s3-replication` -- S3 Cross-Region Replication
-- `secrets-replication` -- Secrets Manager multi-region replication
 - `backup-cross-region` -- Cross-region backup copy
 - `backup-cross-account` -- Cross-account backup sharing
 
