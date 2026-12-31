@@ -21,7 +21,7 @@ variable "aws_region" {
 
 variable "aws_profile" {
   type    = string
-  default = "example"
+  default = null
 }
 
 variable "name" {
