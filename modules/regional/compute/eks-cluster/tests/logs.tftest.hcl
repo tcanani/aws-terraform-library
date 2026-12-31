@@ -28,6 +28,7 @@ mock_provider "aws" {
 mock_provider "tls" {}
 
 variables {
+  public_access_cidrs       = ["198.51.100.0/24"]
   name                      = "app"
   environment               = "dev"
   subnet_ids                = ["subnet-a", "subnet-b"]

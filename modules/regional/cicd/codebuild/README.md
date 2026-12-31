@@ -103,7 +103,7 @@ module "codebuild" {
 | source_type | Source type | `string` | `"CODEPIPELINE"` | no |
 | source_location | Source location/URL | `string` | `null` | no |
 | buildspec | Buildspec content or path | `string` | `null` | no |
-| build_image | Docker image | `string` | `"aws/codebuild/amazonlinux2-x86_64-standard:5.0"` | no |
+| build_image | Docker image | `string` | `"aws/codebuild/amazonlinux-x86_64-standard:6.0"` | no |
 | build_compute_type | Compute type | `string` | tier default | no |
 | build_timeout | Build timeout (min) | `number` | tier default | no |
 | queued_timeout | Queue timeout (min) | `number` | tier default | no |

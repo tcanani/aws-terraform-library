@@ -75,7 +75,7 @@ variable "max_retention_days" {
 }
 
 variable "changeable_for_days" {
-  description = "Number of days the vault lock can be changed before becoming immutable (overrides tier default, only used if vault lock is enabled)"
+  description = "Turns on compliance mode: after this number of days (3 or more) nobody, not even AWS, can remove the lock. When null, the lock is in governance mode and an administrator can remove it"
   type        = number
   default     = null
 }

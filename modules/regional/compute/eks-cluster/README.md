@@ -114,7 +114,7 @@ module "eks_cluster" {
 |---------|-------|---------|----------|------------|
 | Enabled | No (disabled) | Yes | Yes | Yes |
 | Public Endpoint | - | Yes | Yes | No |
-| Private Endpoint | - | No | Yes | Yes |
+| Private Endpoint | - | Yes | Yes | Yes |
 | Log Types | - | api, audit | All 5 | All 5 |
 | Secrets Encryption | - | No | Yes | Yes |
 | OIDC Provider | - | Yes | Yes | Yes |
@@ -135,12 +135,12 @@ module "eks_cluster" {
 | environment | Environment | `string` | n/a | yes |
 | tier | Preset tier | `string` | `null` | no |
 | enabled | Create the cluster | `bool` | tier default | no |
-| kubernetes_version | EKS Kubernetes version | `string` | `"1.32"` | no |
+| kubernetes_version | EKS Kubernetes version | `string` | `"1.36"` | no |
 | subnet_ids | Subnet IDs for the cluster | `list(string)` | `[]` | when enabled |
 | security_group_ids | Additional security groups | `list(string)` | `[]` | no |
 | endpoint_public_access | Enable public API endpoint | `bool` | tier default | no |
 | endpoint_private_access | Enable private API endpoint | `bool` | tier default | no |
-| public_access_cidrs | CIDRs for public endpoint | `list(string)` | `["0.0.0.0/0"]` | no |
+| public_access_cidrs | Networks that can reach the public endpoint | `list(string)` | `null` | when the public endpoint is on |
 | enabled_cluster_log_types | Control plane log types | `list(string)` | tier default | no |
 | enable_secrets_encryption | Enable secrets encryption | `bool` | tier default | no |
 | kms_key_arn | KMS key ARN for encryption | `string` | auto-created | no |

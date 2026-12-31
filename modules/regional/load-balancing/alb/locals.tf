@@ -10,25 +10,25 @@ locals {
     basic = {
       idle_timeout               = 60
       enable_deletion_protection = false
-      ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+      ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
       enable_access_logs         = false
     }
     starter = {
       idle_timeout               = 60
       enable_deletion_protection = false
-      ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+      ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
       enable_access_logs         = false
     }
     standard = {
       idle_timeout               = 60
       enable_deletion_protection = true
-      ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+      ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
       enable_access_logs         = false
     }
     enterprise = {
       idle_timeout               = 120
       enable_deletion_protection = true
-      ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+      ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
       enable_access_logs         = true
     }
   }
@@ -36,7 +36,7 @@ locals {
   defaults = {
     idle_timeout               = 60
     enable_deletion_protection = false
-    ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+    ssl_policy                 = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
     enable_access_logs         = false
   }
 

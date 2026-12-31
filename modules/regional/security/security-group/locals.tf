@@ -71,7 +71,7 @@ locals {
       from_port        = 80
       to_port          = 80
       protocol         = "tcp"
-      cidr_blocks      = var.allowed_cidr_blocks
+      cidr_blocks      = coalesce(var.allowed_cidr_blocks, ["0.0.0.0/0"])
       ipv6_cidr_blocks = []
       source_sg_id     = null
       self             = false
@@ -81,7 +81,7 @@ locals {
       from_port        = 443
       to_port          = 443
       protocol         = "tcp"
-      cidr_blocks      = var.allowed_cidr_blocks
+      cidr_blocks      = coalesce(var.allowed_cidr_blocks, ["0.0.0.0/0"])
       ipv6_cidr_blocks = []
       source_sg_id     = null
       self             = false
@@ -165,7 +165,7 @@ locals {
   ] : []
 
   # Bastion: SSH from allowed CIDRs
-  bastion_ingress = var.type == "bastion" ? [
+  bastion_ingress = var.type == "bastion" && try(length(var.allowed_cidr_blocks) > 0, false) ? [
     {
       description      = "SSH from allowed CIDRs"
       from_port        = 22

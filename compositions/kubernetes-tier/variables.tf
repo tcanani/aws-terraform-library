@@ -53,7 +53,7 @@ variable "tier" {
 variable "kubernetes_version" {
   description = "Kubernetes version for the EKS cluster"
   type        = string
-  default     = "1.32"
+  default     = "1.36"
 }
 
 variable "enabled" {
@@ -85,12 +85,12 @@ variable "endpoint_private_access" {
 }
 
 variable "public_access_cidrs" {
-  description = "List of CIDR blocks that can access the EKS public API server endpoint"
+  description = "List of CIDR blocks that can access the EKS public API server endpoint. Required when the public endpoint is on: use [\"0.0.0.0/0\"] to open it to the internet on purpose"
   type        = list(string)
-  default     = ["0.0.0.0/0"]
+  default     = null
 
   validation {
-    condition     = length(var.public_access_cidrs) > 0
+    condition     = var.public_access_cidrs == null || try(length(var.public_access_cidrs) > 0, false)
     error_message = "public_access_cidrs cannot be empty, because AWS reads that as 0.0.0.0/0. Use endpoint_public_access = false to close the endpoint"
   }
 }

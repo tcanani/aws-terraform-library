@@ -47,6 +47,11 @@ variable "environment" {
   default     = "dev"
 }
 
+variable "admin_cidrs" {
+  description = "Networks allowed to reach the Kubernetes API"
+  type        = list(string)
+}
+
 # -----------------------------------------------------------------------------
 # Network (required for EKS)
 # -----------------------------------------------------------------------------
@@ -74,7 +79,8 @@ module "kubernetes" {
   environment = var.environment
   tier        = "starter"
 
-  kubernetes_version = "1.36"
+  kubernetes_version  = "1.36"
+  public_access_cidrs = var.admin_cidrs
 
   vpc_id     = module.network.vpc_id
   subnet_ids = module.network.private_subnet_ids

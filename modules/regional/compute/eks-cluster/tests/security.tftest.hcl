@@ -27,10 +27,11 @@ mock_provider "aws" {
 mock_provider "tls" {}
 
 variables {
-  name        = "app"
-  environment = "dev"
-  tier        = "standard"
-  subnet_ids  = ["subnet-a", "subnet-b"]
+  public_access_cidrs = ["198.51.100.0/24"]
+  name                = "app"
+  environment         = "dev"
+  tier                = "standard"
+  subnet_ids          = ["subnet-a", "subnet-b"]
 }
 
 run "defaults_leave_new_settings_unset" {
@@ -252,4 +253,14 @@ run "defaults_send_no_new_setting_to_aws" {
     condition     = length(aws_eks_cluster.this[0].upgrade_policy) == 0 && length(aws_eks_cluster.this[0].access_config) == 0
     error_message = "Existing clusters must not receive an upgrade policy or an access config."
   }
+}
+
+run "public_endpoint_needs_named_networks" {
+  command = plan
+
+  variables {
+    public_access_cidrs = null
+  }
+
+  expect_failures = [aws_eks_cluster.this]
 }

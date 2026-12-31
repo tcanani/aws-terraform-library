@@ -82,7 +82,7 @@ resource "aws_lb_listener" "this" {
   port              = each.value.port
   protocol          = each.value.protocol
 
-  ssl_policy      = each.value.protocol == "TLS" ? coalesce(each.value.ssl_policy, "ELBSecurityPolicy-TLS13-1-2-2021-06") : null
+  ssl_policy      = each.value.protocol == "TLS" ? coalesce(each.value.ssl_policy, "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09") : null
   certificate_arn = each.value.protocol == "TLS" ? each.value.certificate_arn : null
 
   default_action {

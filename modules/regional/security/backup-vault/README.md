@@ -40,7 +40,8 @@ module "backup_vault" {
   kms_key_arn = module.kms.arn
 
   # Vault lock is enabled by default for enterprise tier
-  # Lock becomes immutable after 3 days (changeable_for_days)
+  # Governance mode: administrators can still remove the lock.
+  # Set changeable_for_days to make it permanent
 }
 ```
 
@@ -119,7 +120,7 @@ module "backup_vault" {
 | enable_vault_lock | Enable vault lock | `bool` | tier default | no |
 | min_retention_days | Min retention for vault lock | `number` | tier default | no |
 | max_retention_days | Max retention for vault lock | `number` | tier default | no |
-| changeable_for_days | Days before lock is immutable | `number` | tier default | no |
+| changeable_for_days | Days before the lock becomes permanent (compliance mode) | `number` | `null` (governance mode) | no |
 | access_policy | Vault access policy JSON | `string` | `null` | no |
 | notification_sns_topic_arn | SNS topic ARN for notifications | `string` | `null` | no |
 | notification_events | Events to notify on | `list(string)` | `["BACKUP_JOB_FAILED", "RESTORE_JOB_FAILED"]` | no |

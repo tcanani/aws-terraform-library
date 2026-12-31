@@ -33,7 +33,7 @@ locals {
       enable_vault_lock   = true
       min_retention_days  = 7
       max_retention_days  = 1825
-      changeable_for_days = 3
+      changeable_for_days = null # governance mode; setting it makes the lock permanent
     }
   }
 

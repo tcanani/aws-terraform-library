@@ -93,7 +93,7 @@ module "cicd" {
 
   # CodeBuild: Docker build configuration
   source_type = "CODEPIPELINE"
-  build_image = "aws/codebuild/amazonlinux2-x86_64-standard:5.0"
+  build_image = "aws/codebuild/amazonlinux-x86_64-standard:6.0"
 
   environment_variables = [
     {
