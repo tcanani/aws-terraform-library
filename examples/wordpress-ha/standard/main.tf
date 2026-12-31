@@ -5,8 +5,8 @@
 # Estimated cost: ~$350-500/month
 #
 # What you get:
-#   - VPC with 2 AZs, public + private + data subnets
-#   - NAT Gateway (single) for private subnet internet access
+#   - VPC with 3 AZs, public + private + data subnets
+#   - NAT gateways in 2 AZs for private subnet internet access
 #   - ALB (HTTPS) with ACM certificate
 #   - ASG with 2-4 instances running WordPress + Nginx
 #   - RDS MySQL Multi-AZ with Secrets Manager password
@@ -92,26 +92,6 @@ module "sg_db" {
   source_security_group_ids = [module.sg_app.id]
 }
 
-module "sg_efs" {
-  source = "../../../modules/regional/security/security-group"
-
-  name        = "${var.name}-efs"
-  environment = var.environment
-  vpc_id      = module.vpc.id
-  type        = "custom"
-  description = "EFS access for WordPress instances"
-
-  ingress_rules = [
-    {
-      description              = "NFS from app instances"
-      from_port                = 2049
-      to_port                  = 2049
-      protocol                 = "tcp"
-      source_security_group_id = module.sg_app.id
-    }
-  ]
-}
-
 # =============================================================================
 # Load Balancer
 # =============================================================================
@@ -124,9 +104,9 @@ module "alb" {
   vpc_id                   = module.vpc.id
   subnet_ids               = module.vpc.public_subnet_ids
   security_group_ids       = [module.sg_alb.id]
-  enable_https             = true
+  enable_https             = var.certificate_arn != null
   certificate_arn          = var.certificate_arn
-  http_to_https_redirect   = true
+  http_to_https_redirect   = var.certificate_arn != null
   default_action_type      = "forward"
   default_target_group_arn = module.tg.arn
 }
@@ -154,7 +134,7 @@ module "rds" {
   name                        = var.name
   environment                 = var.environment
   engine                      = "mysql"
-  engine_version              = "8.0"
+  engine_version              = "8.4"
   instance_class              = var.db_instance_class
   database_name               = var.database_name
   master_username             = "wpadmin"
@@ -179,23 +159,6 @@ module "efs" {
   subnet_ids                        = module.vpc.private_subnet_ids
   allowed_security_group_ids        = [module.sg_app.id]
   lifecycle_policy_transition_to_ia = "AFTER_30_DAYS"
-
-  access_points = {
-    uploads = {
-      posix_user = {
-        uid = 101
-        gid = 101
-      }
-      root_directory = {
-        path = "/uploads"
-        creation_info = {
-          owner_uid   = 101
-          owner_gid   = 101
-          permissions = "0755"
-        }
-      }
-    }
-  }
 }
 
 # =============================================================================
@@ -245,7 +208,8 @@ module "asg" {
     aws_iam_policy.secrets_access.arn,
   ]
 
-  depends_on = [module.nat]
+  # The instances need the internet and the EFS mount targets when they start
+  depends_on = [module.nat, module.efs]
 }
 
 # =============================================================================
@@ -255,12 +219,47 @@ module "asg" {
 module "cdn" {
   source = "../../../modules/global/cdn/cloudfront-alb"
 
-  name                   = var.name
-  environment            = var.environment
-  alb_domain_name        = module.alb.dns_name
-  origin_protocol_policy = "http-only"
-  aliases                = var.domain_aliases
+  name            = var.name
+  environment     = var.environment
+  alb_domain_name = module.alb.dns_name
+  aliases         = local.domain_aliases
+
+  # CloudFront must use the protocol the load balancer serves. Over HTTP, the
+  # redirect to HTTPS would send visitors back to CloudFront, in a loop.
+  origin_protocol_policy = var.certificate_arn != null ? "https-only" : "http-only"
   certificate_arn        = var.cloudfront_certificate_arn
+
+  # Pages are not cached: they change with the visitor's session
+  ordered_cache_behaviors = [
+    for extension in ["css", "js", "png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "woff2"] : {
+      path_pattern             = "*.${extension}"
+      cache_policy_id          = aws_cloudfront_cache_policy.static.id
+      origin_request_policy_id = "216adef6-5c7f-47e4-b989-5492eafa07d3" # AllViewer
+    }
+  ]
+}
+
+# Static files change address (?ver=) when they change, so the address is the key
+resource "aws_cloudfront_cache_policy" "static" {
+  name        = "${var.name}-${var.environment}-static"
+  min_ttl     = 0
+  default_ttl = 86400
+  max_ttl     = 31536000
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_brotli = true
+    enable_accept_encoding_gzip   = true
+
+    cookies_config {
+      cookie_behavior = "none"
+    }
+    headers_config {
+      header_behavior = "none"
+    }
+    query_strings_config {
+      query_string_behavior = "all"
+    }
+  }
 }
 
 # =============================================================================
@@ -276,6 +275,9 @@ module "waf" {
   scope                  = "REGIONAL"
   resource_arns          = [module.alb.arn]
   enable_wordpress_rules = true
+
+  # This rule blocks bodies over 8 KB, which would refuse most images
+  common_rules_to_count = ["SizeRestrictions_BODY"]
 }
 
 # =============================================================================
@@ -345,71 +347,79 @@ module "backup_plan" {
 # =============================================================================
 
 locals {
+  # The main domain must be one of the names CloudFront answers for
+  domain_aliases = distinct(concat(var.domain_name != null ? [var.domain_name] : [], var.domain_aliases))
+
   wp_url = var.domain_name != null ? "https://${var.domain_name}" : "https://${module.cdn.domain_name}"
 
   user_data = <<-EOF
     #!/bin/bash
-    set -euxo pipefail
+    # No "set -x": it would write the passwords below to the instance log.
+    set -euo pipefail
 
     # --- Install packages ---
-    dnf install -y nginx php8.2-fpm php8.2-mysqlnd php8.2-gd php8.2-xml \
-      php8.2-mbstring php8.2-curl php8.2-zip php8.2-intl unzip amazon-efs-utils
-
-    # --- Mount EFS for shared uploads ---
-    mkdir -p /var/www/wordpress/wp-content/uploads
-    mount -t efs -o tls ${module.efs.id}:/ /var/www/wordpress/wp-content/uploads
-    echo "${module.efs.id}:/ /var/www/wordpress/wp-content/uploads efs _netdev,tls 0 0" >> /etc/fstab
-
-    # --- Get DB credentials from Secrets Manager ---
-    REGION=$(ec2-metadata --availability-zone | sed 's/placement: \(.*\).$/\1/')
-    SECRET_ARN="${module.rds.master_user_secret_arn}"
-    DB_CREDS=$(aws secretsmanager get-secret-value --secret-id "$SECRET_ARN" \
-      --region "$REGION" --query SecretString --output text)
-    DB_HOST=$(echo "$DB_CREDS" | python3 -c "import sys,json; print(json.loads(sys.stdin.read())['host'])")
-    DB_USER=$(echo "$DB_CREDS" | python3 -c "import sys,json; print(json.loads(sys.stdin.read())['username'])")
-    DB_PASS=$(echo "$DB_CREDS" | python3 -c "import sys,json; print(json.loads(sys.stdin.read())['password'])")
-    DB_NAME="${var.database_name}"
+    dnf install -y nginx php8.4-cli php8.4-fpm php8.4-mysqlnd php8.4-gd php8.4-xml \
+      php8.4-mbstring php8.4-zip php8.4-intl tar gzip amazon-efs-utils
 
     # --- Download WordPress ---
     cd /var/www
-    curl -sO https://wordpress.org/latest.tar.gz
-    tar xzf latest.tar.gz && rm latest.tar.gz
-    chown -R nginx:nginx wordpress
+    curl -fsSL https://wordpress.org/latest.tar.gz | tar xz
+
+    # PHP must run as the owner of the files, or uploads and updates fail
+    chown -R nginx:nginx /var/www/wordpress /var/lib/php/session
+    sed -i 's/^user = .*/user = nginx/; s/^group = .*/group = nginx/' /etc/php-fpm.d/www.conf
 
     # --- Install WP-CLI ---
-    curl -sO https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
-    chmod +x wp-cli.phar && mv wp-cli.phar /usr/local/bin/wp
+    curl -fsSL -o /usr/local/bin/wp \
+      https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+    chmod +x /usr/local/bin/wp
+
+    # --- Mount EFS for shared uploads ---
+    UPLOADS=/var/www/wordpress/wp-content/uploads
+    mkdir -p "$UPLOADS"
+    echo "${module.efs.id}:/ $UPLOADS efs _netdev,tls 0 0" >> /etc/fstab
+    mount "$UPLOADS"
+    chown nginx:nginx "$UPLOADS"
+
+    # --- Database credentials ---
+    # The secret that RDS manages is only trusted for the user and the password
+    DB_CREDS=$(aws secretsmanager get-secret-value --region "${var.aws_region}" \
+      --secret-id "${module.rds.master_user_secret_arn}" --query SecretString --output text)
+    DB_USER=$(echo "$DB_CREDS" | python3 -c "import sys, json; print(json.load(sys.stdin)['username'])")
+    DB_PASS=$(echo "$DB_CREDS" | python3 -c "import sys, json; print(json.load(sys.stdin)['password'])")
 
     # --- Configure WordPress ---
     cd /var/www/wordpress
-    sudo -u nginx wp config create \
-      --dbname="$DB_NAME" --dbuser="$DB_USER" --dbpass="$DB_PASS" --dbhost="$DB_HOST" \
-      --extra-php <<'PHPEOF'
-    define('WP_MEMORY_LIMIT', '256M');
-    define('DISALLOW_FILE_EDIT', true);
-    define('WP_HOME', '${local.wp_url}');
-    define('WP_SITEURL', '${local.wp_url}');
-    PHPEOF
+    wp() { sudo -u nginx /usr/local/bin/wp "$@"; }
 
-    # --- Install WordPress (only first instance) ---
-    if ! sudo -u nginx wp core is-installed 2>/dev/null; then
-      sudo -u nginx wp core install \
-        --url="${local.wp_url}" \
-        --title="${var.site_title}" \
-        --admin_user="${var.wp_admin_user}" \
-        --admin_password="${var.wp_admin_password}" \
-        --admin_email="${var.wp_admin_email}" \
-        --skip-email
+    # WP-CLI prints the answers to its prompts, hence /dev/null
+    echo "$DB_PASS" | wp config create --prompt=dbpass \
+      --dbname="${var.database_name}" --dbuser="$DB_USER" --dbhost="${module.rds.config.address}" > /dev/null
+    wp config set WP_MEMORY_LIMIT 256M
+    wp config set DISALLOW_FILE_EDIT true --raw
+    wp config set WP_HOME '${local.wp_url}'
+    wp config set WP_SITEURL '${local.wp_url}'
+
+    # Visitors always reach CloudFront over HTTPS. Without this, wp-admin redirects forever.
+    sed -i "1a \$_SERVER['HTTPS'] = 'on';" wp-config.php
+
+    # --- Install WordPress, one instance at a time ---
+    exec 9> "$UPLOADS/.install.lock"
+    flock 9
+    if ! wp core is-installed; then
+      echo '${base64encode(var.wp_admin_password)}' | base64 -d | wp core install --prompt=admin_password \
+        --url='${local.wp_url}' \
+        --title="$(echo '${base64encode(var.site_title)}' | base64 -d)" \
+        --admin_user='${var.wp_admin_user}' \
+        --admin_email='${var.wp_admin_email}' \
+        --skip-email > /dev/null
     fi
-
-    # --- Set EFS uploads ownership ---
-    chown -R nginx:nginx /var/www/wordpress/wp-content/uploads
+    flock -u 9
 
     # --- Configure Nginx ---
     cat > /etc/nginx/conf.d/wordpress.conf <<'NGINXEOF'
     server {
-        listen 80;
-        server_name _;
+        listen 80 default_server;
         root /var/www/wordpress;
         index index.php;
 
@@ -437,7 +447,6 @@ locals {
     }
     NGINXEOF
 
-    rm -f /etc/nginx/conf.d/default.conf
     systemctl enable --now php-fpm nginx
   EOF
 }

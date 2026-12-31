@@ -44,3 +44,20 @@ run "allowlist_rule_uses_an_action" {
     error_message = "override_action only applies to rule groups."
   }
 }
+
+run "one_common_rule_can_be_relaxed" {
+  command = plan
+
+  variables {
+    tier                  = "standard"
+    common_rules_to_count = ["SizeRestrictions_BODY"]
+  }
+
+  assert {
+    condition = [
+      for rule in aws_wafv2_web_acl.this.rule : one(rule.statement[0].managed_rule_group_statement[0].rule_action_override).name
+      if try(rule.statement[0].managed_rule_group_statement[0].name, "") == "AWSManagedRulesCommonRuleSet"
+    ] == ["SizeRestrictions_BODY"]
+    error_message = "The rule must count, and the others keep blocking."
+  }
+}

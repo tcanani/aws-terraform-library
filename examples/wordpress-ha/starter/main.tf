@@ -137,7 +137,7 @@ module "rds" {
   name                        = var.name
   environment                 = var.environment
   engine                      = "mysql"
-  engine_version              = "8.0"
+  engine_version              = "8.4"
   instance_class              = var.db_instance_class
   database_name               = var.database_name
   master_username             = "wpadmin"
@@ -202,55 +202,57 @@ module "asg" {
 locals {
   user_data = <<-EOF
     #!/bin/bash
-    set -euxo pipefail
+    # No "set -x": it would write the passwords below to the instance log.
+    set -euo pipefail
 
     # --- Install packages ---
-    dnf install -y nginx php8.2-fpm php8.2-mysqlnd php8.2-gd php8.2-xml \
-      php8.2-mbstring php8.2-curl php8.2-zip php8.2-intl unzip
-
-    # --- Get DB credentials from Secrets Manager ---
-    REGION=$(ec2-metadata --availability-zone | sed 's/placement: \(.*\).$/\1/')
-    SECRET_ARN="${module.rds.master_user_secret_arn}"
-    DB_CREDS=$(aws secretsmanager get-secret-value --secret-id "$SECRET_ARN" \
-      --region "$REGION" --query SecretString --output text)
-    DB_HOST=$(echo "$DB_CREDS" | python3 -c "import sys,json; print(json.loads(sys.stdin.read())['host'])")
-    DB_USER=$(echo "$DB_CREDS" | python3 -c "import sys,json; print(json.loads(sys.stdin.read())['username'])")
-    DB_PASS=$(echo "$DB_CREDS" | python3 -c "import sys,json; print(json.loads(sys.stdin.read())['password'])")
-    DB_NAME="${var.database_name}"
+    dnf install -y nginx php8.4-cli php8.4-fpm php8.4-mysqlnd php8.4-gd php8.4-xml \
+      php8.4-mbstring php8.4-zip php8.4-intl tar gzip
 
     # --- Download WordPress ---
     cd /var/www
-    curl -sO https://wordpress.org/latest.tar.gz
-    tar xzf latest.tar.gz && rm latest.tar.gz
-    chown -R nginx:nginx wordpress
+    curl -fsSL https://wordpress.org/latest.tar.gz | tar xz
+
+    # PHP must run as the owner of the files, or uploads and updates fail
+    chown -R nginx:nginx /var/www/wordpress /var/lib/php/session
+    sed -i 's/^user = .*/user = nginx/; s/^group = .*/group = nginx/' /etc/php-fpm.d/www.conf
 
     # --- Install WP-CLI ---
-    curl -sO https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
-    chmod +x wp-cli.phar && mv wp-cli.phar /usr/local/bin/wp
+    curl -fsSL -o /usr/local/bin/wp \
+      https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+    chmod +x /usr/local/bin/wp
+
+    # --- Database credentials ---
+    # The secret that RDS manages is only trusted for the user and the password
+    DB_CREDS=$(aws secretsmanager get-secret-value --region "${var.aws_region}" \
+      --secret-id "${module.rds.master_user_secret_arn}" --query SecretString --output text)
+    DB_USER=$(echo "$DB_CREDS" | python3 -c "import sys, json; print(json.load(sys.stdin)['username'])")
+    DB_PASS=$(echo "$DB_CREDS" | python3 -c "import sys, json; print(json.load(sys.stdin)['password'])")
 
     # --- Configure WordPress ---
     cd /var/www/wordpress
-    sudo -u nginx wp config create \
-      --dbname="$DB_NAME" --dbuser="$DB_USER" --dbpass="$DB_PASS" --dbhost="$DB_HOST" \
-      --extra-php <<'PHPEOF'
-    define('WP_MEMORY_LIMIT', '256M');
-    define('DISALLOW_FILE_EDIT', true);
-    PHPEOF
+    wp() { sudo -u nginx /usr/local/bin/wp "$@"; }
+
+    # WP-CLI prints the answers to its prompts, hence /dev/null
+    echo "$DB_PASS" | wp config create --prompt=dbpass \
+      --dbname="${var.database_name}" --dbuser="$DB_USER" --dbhost="${module.rds.config.address}" > /dev/null
+    wp config set WP_MEMORY_LIMIT 256M
+    wp config set DISALLOW_FILE_EDIT true --raw
 
     # --- Install WordPress ---
-    sudo -u nginx wp core install \
-      --url="http://${module.alb.dns_name}" \
-      --title="${var.site_title}" \
-      --admin_user="${var.wp_admin_user}" \
-      --admin_password="${var.wp_admin_password}" \
-      --admin_email="${var.wp_admin_email}" \
-      --skip-email
+    if ! wp core is-installed; then
+      echo '${base64encode(var.wp_admin_password)}' | base64 -d | wp core install --prompt=admin_password \
+        --url='http://${module.alb.dns_name}' \
+        --title="$(echo '${base64encode(var.site_title)}' | base64 -d)" \
+        --admin_user='${var.wp_admin_user}' \
+        --admin_email='${var.wp_admin_email}' \
+        --skip-email > /dev/null
+    fi
 
     # --- Configure Nginx ---
     cat > /etc/nginx/conf.d/wordpress.conf <<'NGINXEOF'
     server {
-        listen 80;
-        server_name _;
+        listen 80 default_server;
         root /var/www/wordpress;
         index index.php;
 
@@ -278,7 +280,6 @@ locals {
     }
     NGINXEOF
 
-    rm -f /etc/nginx/conf.d/default.conf
     systemctl enable --now php-fpm nginx
   EOF
 }

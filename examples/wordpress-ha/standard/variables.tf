@@ -56,8 +56,14 @@ variable "database_name" {
 # -----------------------------------------------------------------------------
 
 variable "certificate_arn" {
-  description = "ACM certificate ARN for ALB HTTPS listener"
+  description = "ACM certificate ARN for the load balancer, valid for domain_name. When null, CloudFront reaches the load balancer over HTTP"
   type        = string
+  default     = null
+
+  validation {
+    condition     = var.certificate_arn == null || var.domain_name != null
+    error_message = "certificate_arn needs domain_name: CloudFront checks the certificate against the domain of the site."
+  }
 }
 
 variable "cloudfront_certificate_arn" {
@@ -71,7 +77,7 @@ variable "cloudfront_certificate_arn" {
 # -----------------------------------------------------------------------------
 
 variable "domain_aliases" {
-  description = "Custom domain names for CloudFront"
+  description = "Other domain names for CloudFront, besides domain_name"
   type        = list(string)
   default     = []
 }

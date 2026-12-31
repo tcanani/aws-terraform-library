@@ -380,7 +380,7 @@ module "rds_aurora" {
   security_group_ids = [module.sg_database.id]
 
   engine         = "aurora-postgresql"
-  engine_version = "15.4"
+  engine_version = "17"
   database_name  = each.value.database_name
   instance_count = each.value.instance_count
   kms_key_id     = module.kms_rds.id
